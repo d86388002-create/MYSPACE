@@ -3,150 +3,243 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MYSPACE — Общее пространство</title>
+  <title>MYSPACE — Элитное Пространство</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+    
     body {
-      background-color: #0f0c1b;
+      background: #070510;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(99, 102, 241, 0.12) 0%, transparent 40%);
       color: #ffffff !important;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       margin: 0;
-      padding: 20px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
     .container {
       width: 100%;
-      max-width: 500px;
+      max-width: 480px;
       text-align: center;
     }
+    .logo-container {
+      margin: 20px 0 10px;
+    }
     h1 {
-      font-size: 28px;
-      margin-bottom: 5px;
-      background: linear-gradient(135deg, #a855f7, #6366f1);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin: 0;
+      background: linear-gradient(135deg, #c084fc 0%, #818cf8 50%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(192, 132, 252, 0.3);
+    }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 24px;
+      letter-spacing: 0.5px;
     }
     .card {
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      padding: 20px;
-      margin: 15px 0;
-      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-      backdrop-filter: blur(4px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 22px;
+      margin: 16px 0;
+      box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.06);
       text-align: left;
-      color: #ffffff !important;
     }
     p, span, div, h3 {
-      color: #ffffff !important;
+      color: #f8fafc !important;
     }
-    input[type="text"] {
+    input[type="text"], textarea {
       width: 100%;
-      padding: 12px;
+      padding: 14px;
       margin-bottom: 12px;
-      border-radius: 12px;
-      border: 1px solid #555;
-      background: #1a1a2e;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 13, 27, 0.8);
       color: white;
       box-sizing: border-box;
       outline: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      transition: border-color 0.2s;
     }
-    button {
-      background: linear-gradient(135deg, #a855f7, #6366f1);
+    input[type="text"]:focus, textarea:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.2);
+    }
+    .btn-custom {
+      background: linear-gradient(135deg, #9333ea 0%, #4f46e5 100%);
       color: white;
       border: none;
-      padding: 12px 20px;
-      border-radius: 12px;
+      padding: 14px 20px;
+      border-radius: 14px;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 700;
       cursor: pointer;
       width: 100%;
       box-sizing: border-box;
       text-align: center;
+      box-shadow: 0 4px 20px rgba(147, 51, 234, 0.4);
+      transition: transform 0.1s;
+    }
+    .btn-custom:active {
+      transform: scale(0.98);
+    }
+    .btn-custom:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
     .memory-media {
       width: 100%;
-      border-radius: 12px;
-      margin-bottom: 10px;
+      border-radius: 16px;
+      margin-bottom: 12px;
       display: block;
+      object-fit: cover;
+      max-height: 350px;
     }
     .user-info {
       font-size: 14px;
-      color: #c084fc !important;
-      margin-bottom: 8px;
-      font-weight: bold;
+      color: #d8b4fe !important;
+      margin-bottom: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
     .section-title {
       font-size: 20px;
-      margin: 25px 0 10px;
-      color: #e9d5ff !important;
+      font-weight: 700;
+      margin: 32px 0 14px;
+      color: #e2e8f0 !important;
+      text-align: left;
+      padding-left: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(168, 85, 247, 0.15);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      margin-bottom: 8px;
+    }
+    .reactions-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .reaction-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 6px 12px;
+      color: white;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .reaction-btn:hover {
+      background: rgba(168, 85, 247, 0.2);
     }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>MYSPACE</h1>
-  <p style="color: #aaa; font-size: 14px;">Общаемся. Уважаем. Создаём уют.</p>
+  <div class="logo-container">
+    <h1>MYSPACE</h1>
+    <div class="subtitle">Элитный вайб закрытого сообщества ✨</div>
+  </div>
 
   <!-- Блок авторизации Telegram -->
   <div class="card" id="auth-card" style="text-align: center;">
-    <h3>Вход в систему</h3>
-    <p style="font-size: 13px; color: #ccc;">Авторизуйтесь через Telegram, чтобы добавлять общие воспоминания.</p>
+    <div class="badge">Авторизация</div>
+    <h3 style="margin: 8px 0 6px;">Вход для своих</h3>
+    <p style="font-size: 13px; color: #94a3b8 !important; margin-bottom: 16px;">Войди через Telegram, чтобы оставлять следы в истории.</p>
     <div id="telegram-login-container" style="display: flex; justify-content: center; margin-top: 10px;"></div>
   </div>
 
   <!-- Блок профиля -->
   <div class="card" id="profile-card" style="display: none; text-align: center;">
-    <h3 id="welcome-user">Привет!</h3>
-    <p style="font-size: 13px; color: #4ade80;">Вы успешно вошли через Telegram ✅</p>
+    <div class="badge" style="background: rgba(34, 197, 94, 0.15); color: #4ade80; border-color: rgba(34, 197, 94, 0.3);">Статус: В сети</div>
+    <h3 id="welcome-user" style="margin: 8px 0 4px;">Привет!</h3>
+    <p style="font-size: 13px; color: #4ade80 !important; margin: 0;">Ты в системе под защитой Telegram ✅</p>
   </div>
 
   <!-- Правила -->
   <div class="card">
-    <h3 style="color: #c084fc;">📌 Правила сообщества</h3>
-    <p style="font-size: 14px; color: #ddd;">1. Уважение превыше всего.<br>2. Никакого спама и токсичности.<br>3. Создаем теплую атмосферу вместе.</p>
+    <div class="badge">Кодекс</div>
+    <h3 style="margin: 8px 0 10px; color: #c084fc !important;">📌 Правила сообщества</h3>
+    <p style="font-size: 13px; color: #cbd5e1 !important; line-height: 1.6; margin: 0;">1. Уважение превыше всего.<br>2. Никакого спама и токсичности.<br>3. Создаем теплую атмосферу вместе.</p>
   </div>
 
   <!-- Администрация и друзья -->
   <div class="card">
-    <h3 style="color: #c084fc;">👑 Администрация</h3>
-    <p style="font-size: 14px; margin: 5px 0;"><b>Рената</b> — Самая главная<br><span style="color: #aaa; font-size: 13px;">@renetamurtazina</span></p>
-    <p style="font-size: 14px; margin: 15px 0 5px;"><b>Лена 💕 Администратор</b><br><span style="color: #aaa; font-size: 13px;">@sportrun_05</span></p>
+    <div class="badge">Элита</div>
+    <h3 style="margin: 8px 0 12px; color: #c084fc !important;">👑 Администрация</h3>
+    <p style="font-size: 14px; margin: 6px 0;"><b>Рената</b> — Самая главная<br><span style="color: #94a3b8 !important; font-size: 12px;">@renetamurtazina</span></p>
+    <p style="font-size: 14px; margin: 12px 0 0;"><b>Лена 💕 Администратор</b><br><span style="color: #94a3b8 !important; font-size: 12px;">@sportrun_05</span></p>
   </div>
 
   <div class="card">
-    <h3 style="color: #c084fc;">⭐ Наши друзья</h3>
-    <p style="font-size: 14px; margin: 5px 0;"><b>Дилшод</b> — Главный</p>
-    <p style="font-size: 14px; margin: 10px 0 5px;"><b>Егор ⚡</b><br><span style="color: #aaa; font-size: 13px;">@STIMUL000</span></p>
-    <p style="font-size: 14px; margin: 10px 0 5px;"><b>Итан ✨</b></p>
+    <div class="badge">Ближний круг</div>
+    <h3 style="margin: 8px 0 12px; color: #c084fc !important;">⭐ Наши друзья</h3>
+    <p style="font-size: 14px; margin: 6px 0;"><b>Дилшод</b> — Главный</p>
+    <p style="font-size: 14px; margin: 8px 0;"><b>Егор ⚡</b><br><span style="color: #94a3b8 !important; font-size: 12px;">@STIMUL000</span></p>
+    <p style="font-size: 14px; margin: 8px 0 0;"><b>Итан ✨</b></p>
   </div>
 
-  <!-- Добавление воспоминаний -->
+  <!-- Стена мыслей -->
+  <div class="card">
+    <div class="badge">Интерактив</div>
+    <h3 style="margin: 8px 0 6px; color: #c084fc !important;">💬 Стена мыслей</h3>
+    <p style="font-size: 13px; color: #94a3b8 !important; margin-bottom: 12px;">Напиши пару слов, которые увидят все посетители сайта.</p>
+    <textarea id="shoutText" placeholder="Оставь свой вайб здесь..." rows="2" style="resize: none;"></textarea>
+    <button type="button" class="btn-custom" id="shoutBtn" style="padding: 10px; font-size: 14px;">Опубликовать мысль</button>
+  </div>
+
+  <div id="shouts-feed"></div>
+
+  <!-- Загрузка воспоминаний -->
   <div class="card" id="upload-card">
-    <h3>Воспоминания 📸</h3>
-    <p style="font-size: 13px; color: #aaa; margin-bottom: 12px;">Лучшие моменты чата. Добавь фото или видео и напиши, что на нём.</p>
+    <div class="badge">Галерея</div>
+    <h3 style="margin: 8px 0 6px;">Воспоминания 📸</h3>
+    <p style="font-size: 13px; color: #94a3b8 !important; margin-bottom: 14px;">Поделись фото или видео момента с друзьями.</p>
     <input type="text" id="memoryCaption" placeholder="Подпись к фото или видео...">
     <input type="file" id="mediaFileInput" accept="image/*,video/*" style="display: none;">
-    <button type="button" onclick="document.getElementById('mediaFileInput').click()" style="margin-bottom: 10px;">Выбрать фото / видео</button>
-    <div id="file-name" style="font-size: 12px; color: #aaa; margin-bottom: 10px; text-align: center;">Файл не выбран</div>
-    <button type="button" id="publishBtn" style="background: #22c55e;" disabled>Опубликовать для всех</button>
+    <button type="button" class="btn-custom" onclick="document.getElementById('mediaFileInput').click()" style="margin-bottom: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">Выбрать файл</button>
+    <div id="file-name" style="font-size: 12px; color: #94a3b8 !important; margin-bottom: 12px; text-align: center;">Файл не выбран</div>
+    <button type="button" class="btn-custom" id="publishBtn" disabled>Закинуть в общую ленту</button>
   </div>
 
   <!-- Лента воспоминаний -->
   <h2 class="section-title">Лента воспоминаний</h2>
   <div id="memories-feed">
-    <p style="color: #777; text-align: center;">Загрузка воспоминаний...</p>
+    <p style="color: #64748b; text-align: center; padding: 20px;">Загружаем магию...</p>
   </div>
 </div>
-  <!-- Подключаем Firebase и логику сайта -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, increment, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
   import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
-  // Ваши настоящие ключи Firebase
   const firebaseConfig = {
     apiKey: "AIzaSyCgh4qMeaR1XGVtmzwt1OylT6qdyLnmybc",
     authDomain: "myspase-ea203.firebaseapp.com",
@@ -184,10 +277,12 @@
     script.src = "https://telegram.org/js/telegram-widget.js?22";
     script.setAttribute('data-telegram-login', 'ChatSpaceAuthBot');
     script.setAttribute('data-size', 'large');
+    script.setAttribute('data-auth-url', window.location.origin + window.location.pathname);
     script.setAttribute('data-onauth', 'onTelegramAuth(user)');
     document.getElementById('telegram-login-container').appendChild(script);
   }
 
+  // Загрузка файлов
   const fileInput = document.getElementById('mediaFileInput');
   const fileNameDiv = document.getElementById('file-name');
   const publishBtn = document.getElementById('publishBtn');
@@ -203,11 +298,11 @@
   publishBtn.addEventListener('click', async () => {
     if (!selectedFile) return;
     if (!currentUser) {
-      alert('Сначала войдите через Telegram!');
+      alert('Сначала войди через Telegram!');
       return;
     }
 
-    publishBtn.textContent = 'Загрузка в облако...';
+    publishBtn.textContent = 'Загружаем в облако...';
     publishBtn.disabled = true;
 
     try {
@@ -222,33 +317,105 @@
         caption: caption,
         author: currentUser.first_name || 'Аноним',
         username: currentUser.username ? `@${currentUser.username}` : '',
-        timestamp: Date.now()
+        timestamp: Date.now(),
+        likes: 0,
+        fires: 0,
+        rockets: 0
       });
 
-      alert('Воспоминание успешно опубликовано для всех!');
+      alert('Успешно опубликовано для всех!');
       location.reload();
     } catch (error) {
       console.error(error);
-      alert('Ошибка при загрузке: ' + error.message);
-      publishBtn.textContent = 'Опубликовать для всех';
+      alert('Ошибка: ' + error.message);
+      publishBtn.textContent = 'Закинуть в общую ленту';
       publishBtn.disabled = false;
     }
   });
 
+  // Стена мыслей
+  const shoutBtn = document.getElementById('shoutBtn');
+  shoutBtn.addEventListener('click', async () => {
+    const text = document.getElementById('shoutText').value.trim();
+    if (!text) {
+      alert('Напиши хоть что-нибудь!');
+      return;
+    }
+    if (!currentUser) {
+      alert('Сначала войди через Telegram, чтобы оставить мысль!');
+      return;
+    }
+
+    shoutBtn.textContent = 'Публикуем...';
+    shoutBtn.disabled = true;
+
+    try {
+      await addDoc(collection(db, "shouts"), {
+        text: text,
+        author: currentUser.first_name || 'Аноним',
+        username: currentUser.username ? `@${currentUser.username}` : '',
+        timestamp: Date.now()
+      });
+      document.getElementById('shoutText').value = '';
+      loadFeed();
+      shoutBtn.textContent = 'Опубликовать мысль';
+      shoutBtn.disabled = false;
+    } catch (e) {
+      console.error(e);
+      alert('Не удалось отправить мысль.');
+      shoutBtn.textContent = 'Опубликовать мысль';
+      shoutBtn.disabled = false;
+    }
+  });
+
+  // Функция добавления реакций
+  window.reactToMemory = async function(docId, type) {
+    try {
+      const docRef = doc(db, "memories", docId);
+      const field = type === 'like' ? 'likes' : type === 'fire' ? 'fires' : 'rockets';
+      await updateDoc(docRef, {
+        [field]: increment(1)
+      });
+      loadFeed();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  // Загрузка общей ленты и мыслей
   async function loadFeed() {
     const feedContainer = document.getElementById('memories-feed');
+    const shoutsContainer = document.getElementById('shouts-feed');
+
     try {
+      const shoutsQ = query(collection(db, "shouts"), orderBy("timestamp", "desc"));
+      const shoutsSnap = await getDocs(shoutsQ);
+      shoutsContainer.innerHTML = '';
+      
+      shoutsSnap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const div = document.createElement('div');
+        div.className = 'card';
+        div.style.background = 'rgba(168, 85, 247, 0.05)';
+        div.innerHTML = `
+          <div class="user-info">💬 ${data.author} ${data.username ? `<span style="color:#94a3b8; font-weight:normal; font-size:12px;">(${data.username})</span>` : ''}</div>
+          <p style="margin: 4px 0 0; font-size: 14px; color: #f1f5f9 !important;">${data.text}</p>
+        `;
+        shoutsContainer.appendChild(div);
+      });
+
       const q = query(collection(db, "memories"), orderBy("timestamp", "desc"));
       const querySnapshot = await getDocs(q);
       
       if (querySnapshot.empty) {
-        feedContainer.innerHTML = '<p style="color: #777; text-align: center;">Пока пусто. Добавьте первое воспоминание!</p>';
+        feedContainer.innerHTML = '<p style="color: #64748b; text-align: center; padding: 20px;">Пока пусто. Добавь первое фото или видео!</p>';
         return;
       }
 
       feedContainer.innerHTML = '';
-      querySnapshot.forEach((doc) => {
-        const item = doc.data();
+      querySnapshot.forEach((docSnap) => {
+        const item = docSnap.data();
+        const id = docSnap.id;
         const card = document.createElement('div');
         card.className = 'card';
 
@@ -257,15 +424,21 @@
           : `<img src="${item.fileUrl}" class="memory-media" alt="Фото">`;
 
         card.innerHTML = `
-          <div class="user-info">${item.author} ${item.username ? `<span style="color:#aaa; font-weight:normal;">(${item.username})</span>` : ''}</div>
+          <div class="user-info">🔥 ${item.author} ${item.username ? `<span style="color:#94a3b8; font-weight:normal; font-size:12px;">(${item.username})</span>` : ''}</div>
           ${mediaHtml}
-          ${item.caption ? `<p style="margin: 8px 0 0; font-size: 14px;">${item.caption}</p>` : ''}
+          ${item.caption ? `<p style="margin: 8px 0 0; font-size: 14px; color: #e2e8f0 !important;">${item.caption}</p>` : ''}
+          
+          <div class="reactions-bar">
+            <button class="reaction-btn" onclick="reactToMemory('${id}', 'like')">❤️ <span>${item.likes || 0}</span></button>
+            <button class="reaction-btn" onclick="reactToMemory('${id}', 'fire')">🔥 <span>${item.fires || 0}</span></button>
+            <button class="reaction-btn" onclick="reactToMemory('${id}', 'rocket')">🚀 <span>${item.rockets || 0}</span></button>
+          </div>
         `;
         feedContainer.appendChild(card);
       });
     } catch (e) {
       console.error(e);
-      feedContainer.innerHTML = '<p style="color: #ff6b6b; text-align: center;">Ошибка загрузки ленты. Убедитесь, что в Firebase включены Firestore и Storage в режиме Test Mode.</p>';
+      feedContainer.innerHTML = '<p style="color: #ef4444; text-align: center; padding: 20px;">Ошибка загрузки ленты.</p>';
     }
   }
 
@@ -274,4 +447,3 @@
 
 </body>
 </html>
-
