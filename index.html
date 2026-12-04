@@ -102,10 +102,128 @@ footer{text-align:center;color:var(--mu);padding:30px 18px 50px;border-top:1px s
 
 <section id="reviews"><div class="center"><div class="tag">Feedback</div><h2>Отзывы о сайте 💬</h2><p class="sub">Впечатления и добрые слова.</p></div><div class="grid" id="revGrid"></div>
   <div class="stars">✦ ✦ ✦ ✦ ✦</div>
-  <div class="grid"><div class="card"><h3>Первое впечатление</h3><p>Уютный тёмный дизайн, забавные достижения и карточки участников делают сайт похожим на маленькое сообщество.</p></div><div class="card"><h3>Что есть на сайте</h3><p>Правила, администрация, друзья, Telegram-ссылки и истории, которые превращаются в достижения.</p></div></div></section>
+  <div class="grid"><div class="card"><h3>Первое впечатление</h3><p>Уютный тёмный дизайн, забавные достижения и карточки участников делают сайт похожим на маленькое сообщество.</p></div><div class="card"><h3>Что есть на сайте</h3><p>Правила, администрация, друзья, Telegram-ссылки и истории, которые превращаются в достижения.</p></div></div></
+<!-- БЛОК ВОСПОМИНАНИЙ -->
+<section id="memories-section" style="max-width: 600px; margin: 40px auto; padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 20px; text-align: center; color: white; font-family: sans-serif;">
+  <h2 style="margin-bottom: 10px;">Воспоминания 📸</h2>
+  <p style="color: #aaa; font-size: 14px; margin-bottom: 20px;">Лучшие моменты чата. Добавляй фото или видео и пиши, что на нём.</p>
 
-<section id="memories"><div class="center"><div class="tag">Memories</div><h2>Воспоминания 📸</h2><p class="sub">Лучшие моменты чата. Добавляй фото и пиши, что на нём.</p><button class="btn" id="addMem">＋ Добавить фото</button><div class="mode" id="mode"></div></div><div class="grid" id="memGrid"></div></section>
+  <!-- Поле для подписи к фото -->
+  <input type="text" id="memoryCaption" placeholder="Подпись к моменту (необязательно)..." 
+         style="width: 100%; max-width: 350px; padding: 12px; margin-bottom: 15px; border-radius: 12px; border: 1px solid #444; background: #1a1a2e; color: white; outline: none;">
+  <br>
 
+  <!-- Кнопка выбора файла -->
+  <button id="addMediaBtn" 
+          style="background: linear-gradient(135deg, #a855f7, #6366f1); color: white; border: none; padding: 12px 24px; border-radius: 12px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);">
+    + Добавить фото или видео
+  </button>
+
+  <!-- Скрытый выбор файла из галереи -->
+  <input type="file" id="mediaFileInput" accept="image/*,video/*" style="display: none;">
+
+  <p style="color: #777; font-size: 12px; margin-top: 10px;">Сохраняется в памяти этого устройства</p>
+
+  <!-- Контейнер, куда будут добавляться карточки -->
+  <div id="memoriesList" style="margin-top: 25px; display: flex; flex-direction: column; gap: 20px;"></div>
+</section>
+
+<script>
+  const addMediaBtn = document.getElementById('addMediaBtn');
+  const mediaFileInput = document.getElementById('mediaFileInput');
+  const memoryCaption = document.getElementById('memoryCaption');
+  const memoriesList = document.getElementById('memoriesList');
+
+  // Ключ для сохранения в памяти браузера
+  const STORAGE_KEY = 'myspace_memories_v1';
+
+  // 1. Загружаем сохраненные фото при открытии сайта
+  let savedMemories = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  renderMemories();
+
+  // 2. Открываем галерею при нажатии на красивую кнопку
+  addMediaBtn.addEventListener('click', () => {
+    mediaFileInput.click();
+  });
+
+  // 3. Обрабатываем выбранный файл
+  mediaFileInput.addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Проверка размера (чтобы браузер не завис от слишком большого видео)
+    if (file.size > 4 * 1024 * 1024) {
+      alert('Файл слишком большой! Для сохранения в браузере выбери фото или короткое видео до 4 МБ.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const newMemory = {
+        id: Date.now(),
+        type: file.type.startsWith('video/') ? 'video' : 'image',
+        dataUrl: e.target.result,
+        caption: memoryCaption.value.trim(),
+        date: new Date().toLocaleDateString('ru-RU')
+      };
+
+      // Добавляем в начало списка и сохраняем
+      savedMemories.unshift(newMemory);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(savedMemories));
+        memoryCaption.value = ''; // Очищаем поле подписи
+        mediaFileInput.value = ''; // Сбрасываем выбор файла
+        renderMemories();
+      } catch (err) {
+        alert('Память браузера заполнена! Удали старые воспоминания, чтобы добавить новые.');
+        savedMemories.shift();
+      }
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  // 4. Функция отрисовки всех карточек на странице
+  function renderMemories() {
+    if (savedMemories.length === 0) {
+      memoriesList.innerHTML = '<p style="color: #888; font-size: 14px;">Пока пусто. Добавь первое воспоминание ✨</p>';
+      return;
+    }
+
+    memoriesList.innerHTML = '';
+    savedMemories.forEach(item => {
+      const card = document.createElement('div');
+      card.style.cssText = 'background: rgba(255,255,255,0.07); padding: 15px; border-radius: 16px; text-align: left; position: relative;';
+
+      let mediaTag = '';
+      if (item.type === 'video') {
+        mediaTag = `<video src="${item.dataUrl}" controls style="width: 100%; border-radius: 12px; display: block;"></video>`;
+      } else {
+        mediaTag = `<img src="${item.dataUrl}" alt="Воспоминание" style="width: 100%; border-radius: 12px; display: block;">`;
+      }
+
+      const captionHTML = item.caption ? `<p style="margin: 12px 0 5px; font-size: 15px; color: #fff;">${item.caption}</p>` : '';
+
+      card.innerHTML = `
+        ${mediaTag}
+        ${captionHTML}
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: #888;">
+          <span>Добавлено: ${item.date}</span>
+          <button onclick="deleteMemory(${item.id})" style="background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 12px;">Удалить</button>
+        </div>
+      `;
+      memoriesList.appendChild(card);
+    });
+  }
+
+  // 5. Функция удаления карточки
+  window.deleteMemory = function(id) {
+    savedMemories = savedMemories.filter(m => m.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedMemories));
+    renderMemories();
+  };
+</script>
+  
 <section id="admins"><div class="center"><div class="tag">Administration</div><h2>Администрация ♛</h2><p class="sub">Команда, которая помогает сообществу оставаться дружелюбным и безопасным.</p></div><div class="grid" id="admGrid"></div></section>
 
 <section><div class="center"><h2>Новеньким рады! 👋</h2></div><div class="grid" id="newGrid"></div></section>
