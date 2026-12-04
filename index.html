@@ -73,6 +73,11 @@
       margin-bottom: 8px;
       font-weight: bold;
     }
+    .section-title {
+      font-size: 20px;
+      margin: 25px 0 10px;
+      color: #e9d5ff;
+    }
   </style>
 </head>
 <body>
@@ -94,9 +99,30 @@
     <p style="font-size: 13px; color: #4ade80;">Вы успешно вошли через Telegram ✅</p>
   </div>
 
-  <!-- Блок добавления воспоминаний -->
+  <!-- Правила -->
+  <div class="card">
+    <h3 style="color: #c084fc;">📌 Правила сообщества</h3>
+    <p style="font-size: 14px; color: #ddd;">1. Уважение превыше всего.<br>2. Никакого спама и токсичности.<br>3. Создаем теплую атмосферу вместе.</p>
+  </div>
+
+  <!-- Администрация и друзья -->
+  <div class="card">
+    <h3 style="color: #c084fc;">👑 Администрация</h3>
+    <p style="font-size: 14px; margin: 5px 0;"><b>Рената</b> — Самая главная<br><span style="color: #aaa; font-size: 13px;">@renetamurtazina</span></p>
+    <p style="font-size: 14px; margin: 15px 0 5px;"><b>Лена 💕 Администратор</b><br><span style="color: #aaa; font-size: 13px;">@sportrun_05</span></p>
+  </div>
+
+  <div class="card">
+    <h3 style="color: #c084fc;">⭐ Наши друзья</h3>
+    <p style="font-size: 14px; margin: 5px 0;"><b>Дилшод</b> — Главный</p>
+    <p style="font-size: 14px; margin: 10px 0 5px;"><b>Егор ⚡</b><br><span style="color: #aaa; font-size: 13px;">@STIMUL000</span></p>
+    <p style="font-size: 14px; margin: 10px 0 5px;"><b>Итан ✨</b></p>
+  </div>
+
+  <!-- Добавление воспоминаний -->
   <div class="card" id="upload-card">
-    <h3>Добавить воспоминание 📸</h3>
+    <h3>Воспоминания 📸</h3>
+    <p style="font-size: 13px; color: #aaa; margin-bottom: 12px;">Лучшие моменты чата. Добавь фото или видео и напиши, что на нём.</p>
     <input type="text" id="memoryCaption" placeholder="Подпись к фото или видео...">
     <input type="file" id="mediaFileInput" accept="image/*,video/*" style="display: none;">
     <button type="button" onclick="document.getElementById('mediaFileInput').click()" style="margin-bottom: 10px;">Выбрать фото / видео</button>
@@ -104,8 +130,8 @@
     <button type="button" id="publishBtn" style="background: #22c55e;" disabled>Опубликовать для всех</button>
   </div>
 
-  <!-- Общая лента воспоминаний -->
-  <h2>Воспоминания чата</h2>
+  <!-- Лента воспоминаний -->
+  <h2 class="section-title">Лента воспоминаний</h2>
   <div id="memories-feed">
     <p style="color: #777; text-align: center;">Загрузка воспоминаний...</p>
   </div>
