@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head> <script src="https://telegram.org"></script>
 <meta charset="utf-8">
 <meta name="color-scheme" content="dark light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1780,6 +1780,23 @@ async function handleLetter(request, env) {
 
   return reply({ ok: r.ok }, r.ok ? 200 : 502);
 }
-</script>
+</script> if (window.Telegram && window.Telegram.WebApp) {
+  const tg = window.Telegram.WebApp;
+  tg.ready(); // сообщает Telegram, что приложение загрузилось
+  tg.expand(); // разворачивает окно на 100% высоты экрана телефона
+  tg.setHeaderColor('#090c13'); // делает верхнюю полоску Telegram в цвет твоего дизайна
+  tg.setBackgroundColor('#090c13');
+
+  // Авто-подстановка имени и аватарки пользователя без лишней кнопки входа
+  const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u && typeof renderAuth === 'function') {
+    renderAuth({
+      id: u.id,
+      first_name: u.first_name,
+      username: u.username || '',
+      photo_url: u.photo_url || ''
+    });
+  }
+}
 </body>
 </html>
