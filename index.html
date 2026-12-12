@@ -635,13 +635,25 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   <div class="seg" data-g="feed"><button data-p="wall" class="on">💌 Стена</button><button data-p="news">📣 Новости<span class="notice-badge hide" data-notice-badge></span></button><button data-p="rev">⭐ Отзывы</button></div>
   <div class="pane on" data-g="feed" data-p="wall">
     <p class="sub" style="margin-top:12px">Оставь тёплые слова. Их увидят все.</p>
-    <div class="card form"><input type="text" id="wName" maxlength="40" placeholder="Твоё имя"><textarea id="wText" maxlength="200" placeholder="Напиши пожелание…"></textarea><button class="btn" id="wSend">Отправить</button><div class="msg" id="wMsg"></div></div>
+    <div class="card form"><input type="text" id="wName" maxlength="40" placeholder="Твоё имя"><textarea id="wText" maxlength="200" placeholder="Напиши пожелание…"></textarea><div class="muted" id="wCnt" style="margin:4px 2px;font-size:12px">0 / 200</div><button class="btn" id="wSend">Отправить</button><div class="msg" id="wMsg"></div></div>
     <div class="notes" id="wGrid"></div>
   </div>
   <div class="pane" data-g="feed" data-p="news">    <div class="card"><small>ПОСЛЕДНИЕ СОБЫТИЯ · <span id="noticeUnread">Всё прочитано</span></small><div id="notificationList" class="muted">Пока уведомлений нет.</div></div>
     <p class="muted">Уведомления появятся здесь, когда сайт или администратор отправит событие.</p>
   </div>
   <div class="pane" data-g="feed" data-p="rev"><h2 style="margin-top:14px">Отзывы о сайте 💬</h2><div class="grid" id="revGrid"></div><button class="btn" id="toWall" style="margin-top:14px">Оставить своё слово на Стене</button></div>
+</section>
+
+<!-- ЧАТ -->
+<section class="tab" id="t-chat">
+  <div class="center" style="margin:20px 0 18px"><div class="tag">Общий чат</div><h2>Чат 🗨️</h2><p class="sub">Общайся с участниками сообщества в реальном времени.</p></div>
+  <div class="card" style="display:flex;flex-direction:column;padding:0;overflow:hidden">
+    <div id="chatBox" style="display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:56vh;overflow-y:auto;padding:16px;scroll-behavior:smooth"></div>
+    <form id="chatForm" style="display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln);background:var(--card)">
+      <input id="chatIn" type="text" maxlength="300" autocomplete="off" placeholder="Напиши сообщение…" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:99px;padding:11px 16px;font:inherit">
+      <button type="submit" id="chatSend" class="btn" style="margin:0;padding:11px 18px;border-radius:99px">➤</button>
+    </form>
+  </div>
 </section>
 
 <!-- ИГРАТЬ -->
@@ -747,20 +759,55 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </footer>
 <section class="tab" id="t-ai">
   <div class="center" style="margin:20px 0 18px"><div class="tag">MYSPACE AI</div><h2>🤖 MYSPACE AI</h2><p class="sub">Помощник сообщества. Пока он отвечает на готовые вопросы: выбери один из них ниже.</p></div>
-  <div class="card"><div id="aiChat" style="display:flex;flex-direction:column;gap:8px;min-height:90px"><div class="aiB ai">Привет! Я MYSPACE AI 👋 Выбери вопрос, и я отвечу.</div></div>
-    <div id="aiQs" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div></div>
+  <div class="card" style="display:flex;flex-direction:column;padding:0;overflow:hidden">
+    <div id="aiChat" style="display:flex;flex-direction:column;gap:8px;min-height:220px;max-height:52vh;overflow-y:auto;padding:16px;scroll-behavior:smooth"></div>
+    <div id="aiQs" style="display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px"></div>
+    <form id="aiForm" style="display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln);background:var(--card)">
+      <input id="aiIn" type="text" maxlength="200" autocomplete="off" placeholder="Напиши вопрос…" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:99px;padding:11px 16px;font:inherit">
+      <button type="submit" id="aiSend" class="btn" style="margin:0;padding:11px 18px;border-radius:99px">➤</button>
+    </form>
+  </div>
   <div class="card center"><small>🔮 ПРЕДСКАЗАНИЕ ДНЯ</small><p class="muted" style="margin:6px 0">Одно предсказание в день. Оно для тебя на сегодня.</p><button class="btn" id="fcBtn" type="button">🥠 Открыть печенье</button><div id="fcOut" style="font-weight:700;font-size:17px;margin-top:8px"></div></div>
   <div class="card center" style="border-style:dashed"><b>🚀 MYSPACE AI скоро</b><p class="muted" style="margin:6px 0 0">Настоящий ИИ-помощник появится позже. Это ещё не скоро.</p></div>
 </section>
-<style>.aiB{max-width:88%;padding:10px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--card);word-wrap:break-word}.aiB.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}.aiQ{padding:8px 14px;border-radius:99px;border:1px solid var(--ln);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:inherit}</style>
+<style>.aiB{max-width:88%;padding:10px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--card);word-wrap:break-word}.aiB.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}.aiQ{padding:8px 14px;border-radius:99px;border:1px solid var(--ln);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:inherit}
+.cb{display:flex;gap:8px;align-items:flex-end;max-width:85%;animation:in .35s both}
+.cb.me{align-self:flex-end;flex-direction:row-reverse}
+.cb .mini{flex:0 0 auto;width:30px;height:30px;font-size:13px;margin-right:0;display:inline-grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;overflow:hidden}
+.cb .mini img{width:100%;height:100%;object-fit:cover}
+.cbB{background:var(--card2);border-radius:14px 14px 14px 4px;padding:8px 12px;min-width:0}
+.cb.me .cbB{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-radius:14px 14px 4px 14px}
+.cbB b{display:block;font-size:12px;opacity:.75;margin-bottom:2px}
+.cbB p{margin:0;line-height:1.35;word-break:break-word}
+.cbB small{display:block;font-size:10px;opacity:.6;margin-top:3px;text-align:right}
+</style>
 <script>
 (function(){
-var QA=[["Что такое MYSPACE?","MYSPACE — наш закрытый чат для своих: правила, люди, лента, игры и воспоминания в одном месте."],["Как заработать XP?","Заходи каждый день, играй в игры, выполняй задания и отвечай на вопрос дня. За это начисляется XP."],["Что можно купить в магазине?","За XP можно купить рамки, значки, фоны, эффекты, титулы и фото на аватар, а ещё открыть сундук-сюрприз."],["Как написать администрации?","Открой раздел с обращениями и опиши вопрос или жалобу. Администраторы увидят её в своей панели."],["Какой девиз у MYSPACE?","«Действуем смело, побеждаем уверенно!» Мы растём вместе, поддерживаем друг друга и делаем MYSPACE уютным. «Вместе мы сила — вместе мы победа!»"],["Когда выйдет настоящий ИИ?","Скоро, но это ещё не скоро. Пока я отвечаю только на готовые вопросы 🙂"]];
-var chat=document.getElementById("aiChat"),qs=document.getElementById("aiQs");
-function add(c,t){var d=document.createElement("div");d.className="aiB "+c;d.textContent=t;chat.appendChild(d)}
-QA.forEach(function(q){var b=document.createElement("button");b.type="button";b.className="aiQ";b.textContent=q[0];
-b.onclick=function(){add("me",q[0]);setTimeout(function(){add("ai",q[1]);d=chat.lastChild;d.scrollIntoView({block:"nearest",behavior:"smooth"})},350)};qs.appendChild(b)});
-var d;
+var KB=[
+ {k:["что такое myspace","myspace","сайт","это"],q:"Что такое MYSPACE?",a:"MYSPACE — наш закрытый чат для своих: правила, люди, лента, игры и воспоминания в одном месте."},
+ {k:["xp","заработать","очки","опыт","баллы"],q:"Как заработать XP?",a:"Заходи каждый день, играй в игры, выполняй задания и отвечай на вопрос дня. За это начисляется XP."},
+ {k:["магазин","купить","потратить","рамка","значок","фон","титул","эффект","сундук"],q:"Что можно купить в магазине?",a:"За XP можно купить рамки, значки, фоны, эффекты, титулы и фото на аватар, а ещё открыть сундук-сюрприз."},
+ {k:["админ","администрация","написать","жалоба","обращение","помощь"],q:"Как написать администрации?",a:"Открой раздел с обращениями и опиши вопрос или жалобу. Администраторы увидят её в своей панели."},
+ {k:["девиз","лозунг","motto"],q:"Какой девиз у MYSPACE?",a:"«Действуем смело, побеждаем уверенно!» Мы растём вместе, поддерживаем друг друга и делаем MYSPACE уютным. «Вместе мы сила — вместе мы победа!»"},
+ {k:["правила","правило","запрещено","что можно"],q:"Какие правила?",a:"Уважай участников, не оскорбляй и не трави людей, не спамь и не публикуй чужие личные данные без разрешения. Полный список — во вкладке «Правила» 📜"},
+ {k:["вход","войти","telegram","авторизация","зайти"],q:"Как войти?",a:"На главной нажми «Войти через Telegram» и подтверди вход. Можно также войти по нику."},
+ {k:["профиль","имя","редактировать","аватар","сменить"],q:"Как изменить профиль?",a:"Нажми на свою иконку вверху — там можно обновить имя, описание и интересы."},
+ {k:["воспоминание","фото","альбом","добавить","снимок"],q:"Как добавить воспоминание?",a:"Перейди во вкладку «Воспоминания» и нажми «Добавить фото». Делиться можно только тем, что имеешь право публиковать."},
+ {k:["приватность","личные","данные","безопасность","скрыть"],q:"Как защитить данные?",a:"Не публикуй пароли, номера телефонов, адреса и чужие переписки. Перед публикацией чужого фото спроси разрешение."},
+ {k:["игра","играть","рекорд","сухарик","ловец","викторина","мемори"],q:"Во что поиграть?",a:"Во вкладке «Играть» есть игра на скорость, викторина, мемори, колесо судьбы и опросы. Набирай XP и поднимайся в рейтинге 🎮"},
+ {k:["праздник","новый год","тема","гирлянда","частицы"],q:"Что за праздничная тема?",a:"Сайт сам чувствует праздники: меняет цвета, включает гирлянду и частицы. Кнопка с эмодзи в шапке включает/выключает настроение ✨"},
+ {k:["привет","здравствуй","hello","салют","как дела","прив"],q:"Привет!",a:"Привет! Рад тебя видеть 💜 Спрашивай про правила, XP, магазин, вход или разделы сайта — помогу."}
+];
+var chat=document.getElementById("aiChat"),qs=document.getElementById("aiQs"),form=document.getElementById("aiForm"),inp=document.getElementById("aiIn");
+function who(){try{return String((typeof user!=="undefined"&&user&&(user.name||user.username))||"гость").split(" ")[0]}catch(e){return"гость"}}
+function add(c,t){var d=document.createElement("div");d.className="aiB "+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+function typing(on){var t=document.getElementById("aiTyping");if(!t){if(!on)return;t=document.createElement("div");t.id="aiTyping";t.className="aiB ai";t.textContent="печатает…";chat.appendChild(t)}else{t.style.display=on?"":"none"}chat.scrollTop=chat.scrollHeight}
+function norm(s){return s.toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9 ]/g," ")}
+function find(q){var n=norm(q),best=null,bestScore=0;KB.forEach(function(k){var sc=0;k.k.forEach(function(w){if(n.indexOf(w)>=0)sc++});if(sc>bestScore){bestScore=sc;best=k}});return best}
+function answer(q){if(!q.trim())return;add("me",q);typing(true);setTimeout(function(){typing(false);var k=find(q);var a=k?k.a:"Хм, я пока не знаю ответа на это 🙈 Но могу рассказать про правила, XP, магазин, вход и разделы сайта. Попробуй спросить иначе.";add("ai",a)},600)}
+form.addEventListener("submit",function(e){e.preventDefault();var v=inp.value.trim();if(!v)return;inp.value="";answer(v)});
+KB.forEach(function(k){var b=document.createElement("button");b.type="button";b.className="aiQ";b.textContent=k.q;b.onclick=function(){answer(k.q)};qs.appendChild(b)});
+add("ai","Привет, "+who()+"! Я MYSPACE AI 👋 Задай вопрос или выбери один из вариантов ниже.");
 })();
 </script>
 <script>
@@ -802,7 +849,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button>
 </nav>
 <div id="musicDock" style="display:none"></div>
 
@@ -997,7 +1044,7 @@ $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/
   $("nickErr").textContent="";setUser({name:v,username:v,photo:"",verified:false,manual:true})};
 
 /* ---------- навигация ---------- */
-const TABS=["home","rules","people","photos","feed","play","activity","admin","ai"];
+const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai"];
 $("admTab").addEventListener("click",()=>go("admin"));
 function canAdmin(){try{return isCommunityAdmin()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
@@ -1183,7 +1230,36 @@ $("wSend").onclick=async()=>{const text=$("wText").value.trim(),name=$("wName").
   $("wSend").disabled=true;
   if(await add("wall",{text:text.slice(0,200),name,ts:Date.now()})){$("wText").value="";$("wMsg").textContent="Отправлено 💜";LS.s("wallLast",Date.now());confetti(innerWidth/2,innerHeight/2,["💌","💜"]);xp(10);unlock("wall")}
   $("wSend").disabled=false};
+$("wText").addEventListener("input",()=>{$("wCnt").textContent=$("wText").value.length+" / 200"});
+$("wText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("wSend").click()}});
 $("toWall").onclick=()=>go("feed","wall");
+
+/* ---------- чат ---------- */
+const chatSelf=()=>user?(user.name||user.username||"Участник"):"Гость";
+watch("chat",{by:"ts",n:60},list=>{
+  const box=$("chatBox");if(!box)return;
+  if(!list.length){box.innerHTML='<div class="empty">Пока тихо. Напиши первое сообщение! 💜</div>';return}
+  box.innerHTML="";
+  list.forEach(x=>{
+    const who=String(x.name||"Аноним").trim(),mine=x.uid===activityId();
+    const d=document.createElement("div");d.className="cb "+(mine?"me":"them");
+    const letter=esc(who[0]||"?").toUpperCase();
+    const img=(x.photo&&photoOk(x.photo))?'<img src="'+esc(x.photo)+'" alt="">':letter;
+    const t=new Date(x.ts||Date.now()).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+    d.innerHTML='<span class="mini">'+img+'</span><div class="cbB"><b>'+esc(who)+'</b><p>'+esc(x.text)+'</p><small>'+t+'</small></div>';
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+});
+$("chatForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const text=$("chatIn").value.trim();if(!text)return;
+  $("chatSend").disabled=true;
+  const ok=await add("chat",{text:text.slice(0,300),name:chatSelf(),uid:activityId(),username:(user&&user.username)||"",photo:(user&&photoOk(user.photo))?user.photo:"",ts:Date.now()});
+  if(ok){$("chatIn").value="";xp(2)}
+  $("chatSend").disabled=false;
+});
+$("chatIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatSend").click()}});
 
 /* ---------- воспоминания ---------- */
 watch("memories",{by:"ts",n:60},list=>{const g=$("memGrid");$("memCnt").textContent=list.length?"Фото в архиве: "+list.length+(live?" · общие":" · только на этом устройстве"):"";
