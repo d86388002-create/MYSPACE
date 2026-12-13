@@ -157,7 +157,12 @@ h1 em,.grad{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--a
 .hide{display:none!important}
 /* livelier */
 .card{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .3s}
-.card:hover{transform:translateY(-3px)}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 36px -16px var(--ac)}
+.notice-badge{animation:pulse-b 2.2s ease-in-out infinite}
+@keyframes pulse-b{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+#chatSend:hover{transform:translateY(-2px) scale(1.06);box-shadow:0 12px 26px -10px var(--ac)}
+#chatSend:active{transform:scale(.96)}
+.cb{animation:in .4s cubic-bezier(.2,.8,.2,1) both}
 .person .av{animation:pulse-av 3s ease-in-out infinite}
 @keyframes pulse-av{0%,100%{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac),0 10px 30px -6px var(--ac2)}50%{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ac2),0 14px 40px -4px var(--ac)}}
 .btn{position:relative;overflow:hidden}
@@ -1296,7 +1301,7 @@ watch("chat",{by:"ts",n:60},list=>{
   const box=$("chatBox");if(!box)return;
   if(!list.length){box.innerHTML='<div class="empty">Пока тихо. Напиши первое сообщение! 💜</div>';return}
   box.innerHTML="";
-  list.forEach(x=>{
+  list.slice().reverse().forEach(x=>{
     const who=String(x.name||"Аноним").trim(),mine=x.uid===activityId();
     const d=document.createElement("div");d.className="cb "+(mine?"me":"them");
     const letter=esc(who[0]||"?").toUpperCase();
