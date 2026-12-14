@@ -14,20 +14,6 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="description" content="MYSPACE — правила, люди, лента и игры нашего чата.">
 <title>MYSPACE — наш чат</title>
-<script>
-/* reveal-анимация: контент виден по умолчанию, анимация — только если JS работает */
-document.documentElement.classList.add("js");
-document.addEventListener("DOMContentLoaded",function(){
-  var els=document.querySelectorAll(".reveal");
-  function showAll(){els.forEach(function(e){e.classList.add("in-view")})}
-  if(!("IntersectionObserver" in window)){showAll();return}
-  var io=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in-view");io.unobserve(en.target)}});
-  },{threshold:.15});
-  els.forEach(function(e){io.observe(e)});
-  setTimeout(showAll,900);
-});
-</script>
 <style>
 :root{--bg:#090714;--card:rgba(255,255,255,.055);--card2:rgba(155,123,255,.14);--tx:#f5f2ff;--mu:#b3acd6;--ac:#9b7bff;--ac2:#ff6fb5;--ac3:#4de1ff;--ln:rgba(255,255,255,.11);--nav:rgba(9,7,20,.78);color-scheme:dark;box-sizing:border-box}
 :root[data-theme="light"]{--bg:#f6f3ff;--card:rgba(255,255,255,.85);--card2:rgba(122,85,240,.1);--tx:#1d1738;--mu:#625b8a;--ac:#7a55f0;--ac2:#e0489c;--ac3:#0a9fc9;--ln:rgba(60,40,140,.15);--nav:rgba(246,243,255,.8);color-scheme:light}
@@ -195,9 +181,8 @@ h1 em,.grad{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--a
 @keyframes blink{50%{opacity:.35}}
 .float-btn{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:25;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:22px;display:grid;place-items:center;box-shadow:0 8px 24px -6px var(--ac);border:0;transition:.2s}
 .float-btn:active{transform:scale(.9)}
-.reveal{opacity:1}
-.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
-.js .reveal.in-view{opacity:1;transform:none}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.reveal.in-view{opacity:1;transform:none}
 .compliment{font-size:18px;font-weight:700;min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;background:var(--card2);border-radius:16px;border:1px solid var(--ln);margin:10px 0}
 
 
@@ -301,7 +286,7 @@ body.arrive>main{animation:arr 1.2s cubic-bezier(.2,.7,.2,1) .45s both}
 .tab.on>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) backwards}
 .tab.on>*:nth-child(2){animation-delay:.04s}.tab.on>*:nth-child(3){animation-delay:.08s}.tab.on>*:nth-child(4){animation-delay:.12s}.tab.on>*:nth-child(5){animation-delay:.16s}.tab.on>*:nth-child(n+6){animation-delay:.2s}
 .pane.on{animation:rise .3s cubic-bezier(.2,.7,.2,1) backwards}
-.aurora i{filter:blur(60px);will-change:transform;opacity:.3;transform:translateZ(0)}
+.aurora i{filter:none;will-change:transform;opacity:.3}
 .aurora i:nth-child(1){background:radial-gradient(circle,var(--ac) 0%,transparent 62%);width:80vmax;height:80vmax}
 .aurora i:nth-child(2){background:radial-gradient(circle,var(--ac2) 0%,transparent 62%);width:80vmax;height:80vmax}
 .aurora i:nth-child(3){background:radial-gradient(circle,var(--ac3) 0%,transparent 62%);width:55vmax;height:55vmax;opacity:.1}
@@ -1257,7 +1242,7 @@ const ST=[[C.rules.length,"правил"],[C.admins.length,"админов"],[C.
 $("stats").innerHTML=ST.map(s=>'<div><b data-n="'+s[0]+'">0</b><span>'+s[1]+'</span></div>').join("");
 $$("#stats b").forEach(b=>{const n=+b.dataset.n;let i=0;const t=setInterval(()=>{i++;b.textContent=i;if(i>=n)clearInterval(t)},120)});
 const ph=[C.tagline,"Добро пожаловать 💜","Здесь все свои ✨","Будь собой 🔥"];let pi=0;
-setInterval(()=>{if(!$("t-home").classList.contains("on"))return;const t=$("heroTag");t.style.opacity=0;setTimeout(()=>{pi=(pi+1)%ph.length;t.textContent=ph[pi];t.style.opacity=1},400)},3300);
+setInterval(()=>{const t=$("heroTag");t.style.opacity=0;setTimeout(()=>{pi=(pi+1)%ph.length;t.textContent=ph[pi];t.style.opacity=1},400)},3300);
 /* серия ежедневных визитов: считается автоматически при входе в аккаунт */
 const dailyKey=()=>"daily_"+String(user&&(user.username||user.name)||"guest").toLowerCase().replace(/[^a-z0-9_@.-]/g,"_");
 function drawDaily(){
@@ -1282,7 +1267,7 @@ function drawDay(){const a=C.achievements[di];$("dayBox").innerHTML='<span class
 /* таймеры и дни рождения */
 const evCards=EVENTS.map(ev=>{const c=document.createElement("div");c.className="card ctr";c.innerHTML="<small>"+esc(ev.t)+'</small><div class="big"></div>';$("eGrid").appendChild(c);return{ev,b:c.lastChild}});
 function tick(){evCards.forEach(({ev,b})=>{const s=Math.floor((new Date(ev.d)-Date.now())/1000);b.textContent=s<=0?"🎉 Уже наступило!":Math.floor(s/86400)+" д "+Math.floor(s%86400/3600)+" ч "+Math.floor(s%3600/60)+" мин "+(s%60)+" с"})}
-tick();setInterval(()=>{if($("t-home").classList.contains("on"))tick()},1000);
+tick();setInterval(tick,1000);
 BDAYS.forEach(p=>{const n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());let dt=new Date(n.getFullYear(),p.m-1,p.d);if(dt<t0)dt=new Date(n.getFullYear()+1,p.m-1,p.d);const dd=Math.round((dt-t0)/864e5);
   const c=document.createElement("div");c.className="card ctr";c.innerHTML="<small>День рождения 🎂</small><div class='big'>"+esc(p.n)+(dd===0?": 🎉 сегодня!":": через "+dd+" дн.")+"</div>";$("eGrid").appendChild(c)});
 if(!EVENTS.length&&!BDAYS.length)$("eventsWrap").classList.add("hide");
@@ -2288,6 +2273,15 @@ async function handleLetter(request, env) {
 
   return reply({ ok: r.ok }, r.ok ? 200 : 502);
 }
+/* reveal-анимация при прокрутке */
+(function(){
+  const els=document.querySelectorAll(".reveal");
+  if(!("IntersectionObserver" in window)){els.forEach(e=>e.classList.add("in-view"));return}
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in-view");io.unobserve(en.target)}});
+  },{threshold:.15});
+  els.forEach(e=>io.observe(e));
+})();
 </script>
 </body>
 </html>
