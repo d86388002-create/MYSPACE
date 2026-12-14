@@ -14,6 +14,20 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="description" content="MYSPACE — правила, люди, лента и игры нашего чата.">
 <title>MYSPACE — наш чат</title>
+<script>
+/* reveal-анимация: контент виден по умолчанию, анимация — только если JS работает */
+document.documentElement.classList.add("js");
+document.addEventListener("DOMContentLoaded",function(){
+  var els=document.querySelectorAll(".reveal");
+  function showAll(){els.forEach(function(e){e.classList.add("in-view")})}
+  if(!("IntersectionObserver" in window)){showAll();return}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in-view");io.unobserve(en.target)}});
+  },{threshold:.15});
+  els.forEach(function(e){io.observe(e)});
+  setTimeout(showAll,900);
+});
+</script>
 <style>
 :root{--bg:#090714;--card:rgba(255,255,255,.055);--card2:rgba(155,123,255,.14);--tx:#f5f2ff;--mu:#b3acd6;--ac:#9b7bff;--ac2:#ff6fb5;--ac3:#4de1ff;--ln:rgba(255,255,255,.11);--nav:rgba(9,7,20,.78);color-scheme:dark;box-sizing:border-box}
 :root[data-theme="light"]{--bg:#f6f3ff;--card:rgba(255,255,255,.85);--card2:rgba(122,85,240,.1);--tx:#1d1738;--mu:#625b8a;--ac:#7a55f0;--ac2:#e0489c;--ac3:#0a9fc9;--ln:rgba(60,40,140,.15);--nav:rgba(246,243,255,.8);color-scheme:light}
@@ -181,8 +195,9 @@ h1 em,.grad{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--a
 @keyframes blink{50%{opacity:.35}}
 .float-btn{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:25;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:22px;display:grid;place-items:center;box-shadow:0 8px 24px -6px var(--ac);border:0;transition:.2s}
 .float-btn:active{transform:scale(.9)}
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
-.reveal.in-view{opacity:1;transform:none}
+.reveal{opacity:1}
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.in-view{opacity:1;transform:none}
 .compliment{font-size:18px;font-weight:700;min-height:60px;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;background:var(--card2);border-radius:16px;border:1px solid var(--ln);margin:10px 0}
 
 
@@ -2273,18 +2288,6 @@ async function handleLetter(request, env) {
 
   return reply({ ok: r.ok }, r.ok ? 200 : 502);
 }
-/* reveal-анимация при прокрутке (с безопасным фолбэком) */
-(function(){
-  const els=document.querySelectorAll(".reveal");
-  const showAll=()=>els.forEach(e=>e.classList.add("in-view"));
-  if(!("IntersectionObserver" in window)){showAll();return}
-  const io=new IntersectionObserver(entries=>{
-    entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in-view");io.unobserve(en.target)}});
-  },{threshold:.15});
-  els.forEach(e=>io.observe(e));
-  /* гарантия: показываем всё, даже если observer не сработал (фоновая вкладка, медленная загрузка) */
-  setTimeout(showAll,900);
-})();
 </script>
 </body>
 </html>
