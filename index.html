@@ -786,7 +786,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </section>
 
 <!-- ===== ДОБРЫЕ НОВОСТИ ===== -->
-<section class="tab reveal" id="t-goodnews">
+<section class="tab" id="t-goodnews">
   <div class="center" style="margin:20px 0 18px"><div class="tag">ДОБРЫЕ НОВОСТИ</div><h2>🌍 Добрые новости мира</h2><p class="sub">Хорошие новости со всего света, переведённые на русский. Добавляй свои — они сохранятся у тебя на устройстве.</p></div>
 
   <div class="card"><small>НОВОСТИ СЕГОДНЯ</small><div id="goodNewsGrid" style="display:grid;gap:12px;margin-top:12px"></div></div>
@@ -805,7 +805,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </section>
 
 <!-- ===== ПОМОЧЬ ПЛАНЕТЕ ===== -->
-<section class="tab reveal" id="t-help">
+<section class="tab" id="t-help">
   <div class="center" style="margin:20px 0 18px"><div class="tag">ПОМОЩЬ ПЛАНЕТЕ</div><h2>💚 Помочь планете и людям</h2><p class="sub">Фонды, способы помочь и сбор средств внутри сообщества. Каждое действие важно.</p></div>
 
   <div class="card"><small>ПРОВЕРЕННЫЕ ФОНДЫ</small><p class="muted" style="margin:6px 0 12px">Переходи по ссылкам — помощь идёт напрямую в фонд.</p><div id="fundGrid" style="display:grid;gap:12px"></div></div>
@@ -1158,6 +1158,8 @@ $("admTab").addEventListener("click",()=>go("admin"));
 function canAdmin(){try{return isCommunityAdmin()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
 function go(t,sub){if(!TABS.includes(t))t="home";$$ (".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  if(t==="goodnews")goodNewsRender();
+  if(t==="help"){helpFundsRender();helpFundsListRender();}
   if(t==="community"&&sub==="notifications"){LS.s("noticeReadAt",Date.now());updateNoticeBadges();}
   if(sub&&sub!=="ach")seg(t,sub);try{history.replaceState(null,"","#"+t+(sub?"/"+sub:""))}catch(e){}
   if(sub==="ach")setTimeout(()=>$("ach").scrollIntoView({behavior:"smooth"}),60);else scrollTo({top:0,behavior:"instant"})}
