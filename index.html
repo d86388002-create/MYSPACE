@@ -784,6 +784,53 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <div>🤖 <b>Отвечать за тебя</b> — если ты занят, ответит в чате вместо тебя (кнопка в чате).</div>
   </div></div>
 </section>
+
+<!-- ===== ДОБРЫЕ НОВОСТИ ===== -->
+<section class="tab reveal" id="t-goodnews">
+  <div class="center" style="margin:20px 0 18px"><div class="tag">ДОБРЫЕ НОВОСТИ</div><h2>🌍 Добрые новости мира</h2><p class="sub">Хорошие новости со всего света, переведённые на русский. Добавляй свои — они сохранятся у тебя на устройстве.</p></div>
+
+  <div class="card"><small>НОВОСТИ СЕГОДНЯ</small><div id="goodNewsGrid" style="display:grid;gap:12px;margin-top:12px"></div></div>
+
+  <div class="card"><small>ДОБАВИТЬ СВОЮ НОВОСТЬ</small>
+    <form id="goodNewsForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <input id="gnTitle" type="text" maxlength="120" placeholder="Заголовок новости" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
+      <textarea id="gnText" maxlength="500" placeholder="Что хорошего произошло?" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit;min-height:70px"></textarea>
+      <div style="display:flex;gap:8px">
+        <button type="submit" class="btn">Опубликовать</button>
+        <button type="button" class="btn alt" id="gnClear">Очистить мои</button>
+      </div>
+      <div id="gnMsg" style="font-size:13px;color:var(--ac);margin-top:6px"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== ПОМОЧЬ ПЛАНЕТЕ ===== -->
+<section class="tab reveal" id="t-help">
+  <div class="center" style="margin:20px 0 18px"><div class="tag">ПОМОЩЬ ПЛАНЕТЕ</div><h2>💚 Помочь планете и людям</h2><p class="sub">Фонды, способы помочь и сбор средств внутри сообщества. Каждое действие важно.</p></div>
+
+  <div class="card"><small>ПРОВЕРЕННЫЕ ФОНДЫ</small><p class="muted" style="margin:6px 0 12px">Переходи по ссылкам — помощь идёт напрямую в фонд.</p><div id="fundGrid" style="display:grid;gap:12px"></div></div>
+
+  <div class="card"><small>БЕЗ ДЕНЕГ, НО С ДУШОЙ</small><div style="display:grid;gap:8px;margin-top:10px;font-size:14px">
+    <div>♻️ Раздельный сбор мусора — пластик, стекло, батарейки в пункты приёма.</div>
+    <div>🐾 Помоги приюту: корм, лекарства, выгул собак или уход за кошками.</div>
+    <div>🌱 Посади дерево или цветок — даже один горшок на окне считается.</div>
+    <div>🧑‍🤝‍🧑 Пожилому соседу — сходи в магазин или просто позвони, поинтересуйся.</div>
+    <div>📚 Поделись книгами, вещами или едой с тем, кому это нужно.</div>
+  </div></div>
+
+  <div class="card"><small>СБОР СРЕДСТВ В СООБЩЕСТВЕ</small><p class="muted" style="margin:6px 0 10px">Укажи сумму и цель — сбор сохранится у тебя на устройстве.</p>
+    <form id="helpFundForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <input id="hfGoal" type="text" maxlength="100" placeholder="Например: помощь приюту «Ласка»" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
+      <div style="display:flex;gap:8px">
+        <input id="hfAmount" type="number" min="1" placeholder="Сумма" style="flex:1;background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
+        <button type="submit" class="btn">Добавить сбор</button>
+      </div>
+      <div id="hfMsg" style="font-size:13px;color:var(--ac);margin-top:6px"></div>
+    </form>
+    <div id="helpFundsList" style="margin-top:12px"></div>
+  </div>
+</section>
+
 <style>.aiB{max-width:88%;padding:10px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--card);word-wrap:break-word}.aiB.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}.aiQ{padding:8px 14px;border-radius:99px;border:1px solid var(--ln);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:inherit}
 .cb{display:flex;gap:8px;align-items:flex-end;max-width:85%;animation:in .35s both}
 .cb.me{align-self:flex-end;flex-direction:row-reverse}
@@ -911,7 +958,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button>
 </nav>
 <div id="musicDock" style="display:none"></div>
 
@@ -1106,7 +1153,7 @@ $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/
   $("nickErr").textContent="";setUser({name:v,username:v,photo:"",verified:false,manual:true})};
 
 /* ---------- навигация ---------- */
-const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai"];
+const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai","goodnews","help"];
 $("admTab").addEventListener("click",()=>go("admin"));
 function canAdmin(){try{return isCommunityAdmin()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
@@ -2274,6 +2321,82 @@ async function handleLetter(request, env) {
 
   return reply({ ok: r.ok }, r.ok ? 200 : 502);
 }
+
+/* ===== ДОБРЫЕ НОВОСТИ ===== */
+const GOOD_NEWS_KEY = "myspace_goodnews";
+const DEFAULT_GOOD_NEWS = [
+  { title: "В Китае запустили самую мощную в мире ветроэлектростанцию", text: "Новая станция обеспечивает чистой энергией миллионы домов и сокращает выбросы CO₂ на миллионы тонн в год.", src: "Китай" },
+  { title: "Учёные нашли способ перерабатывать пластик за часы, а не за столетия", text: "Новый фермент расщепляет пластиковые бутылки в короткие сроки, открывая путь к безотходному производству.", src: "Великобритания" },
+  { title: "Популяция тигров в Индии выросла на 30% за последние годы", text: "Благодаря программам охраны и национальным паркам число тигров steadily растёт.", src: "Индия" },
+  { title: "В Эквадоре леса получили статус субъектов права", text: "Природа теперь может быть истцом в суде — экосистемам юридически защищено право на существование и восстановление.", src: "Эквадор" },
+  { title: "Масштабная посадка мангровых лесов в Индонезии", text: "Тысячи volontёров высадили мангровые деревья, защищающие берега и дающие убежище морской жизни.", src: "Индонезия" },
+];
+
+function goodNewsLoad(){
+  const stored=LS.g(GOOD_NEWS_KEY,[]);
+  return [...DEFAULT_GOOD_NEWS,...stored];
+}
+function goodNewsSave(item){
+  const stored=LS.g(GOOD_NEWS_KEY,[]);
+  stored.unshift(item);
+  LS.s(GOOD_NEWS_KEY,stored.slice(0,50));
+}
+function goodNewsRender(){
+  const grid=$("goodNewsGrid");if(!grid)return;
+  const news=goodNewsLoad();
+  grid.innerHTML=news.map(n=>`<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div style="font-size:12px;color:var(--ac);font-weight:700;text-transform:uppercase;letter-spacing:.1em">${esc(n.src||"Мир")}</div><div style="font-size:11px;color:var(--mu)">Сегодня</div></div><h3 style="margin:8px 0 6px;font-size:16px">${esc(n.title)}</h3><p style="margin:0;color:var(--mu);font-size:14px;line-height:1.4">${esc(n.text)}</p></div>`).join("");
+}
+function goodNewsAdd(title,text){
+  if(!title||!text)return;
+  goodNewsSave({title,text,src:"Ты",at:Date.now()});
+  goodNewsRender();
+  $("gnMsg").textContent="Новость опубликована 💚";
+  setTimeout(()=>{$("gnMsg").textContent=""},2500);
+}
+
+/* ===== ПОМОЩЬ ПЛАНЕТЕ ===== */
+const FUNDS=[
+  {name:"WWF (Всемирный фонд дикой природы)",desc:"Защита редких животных, лесов и океанов по всему миру.",url:"https://www.wwf.org.ru/"},
+  {name:"Greenpeace",desc:"Борьба за климат, сохранение лесов и морей, экологическое производство.",url:"https://www.greenpeace.org/"},
+  {name:"UNICEF",desc:"Помощь детям: образование, здоровье, защита от насилия и нищеты.",url:"https://www.unicef.org/"},
+  {name:"Красный Крест",desc:"Гуманитарная помощь, поддержка в кризисных ситуациях и бедствиях.",url:"https://www.icrc.org/ru/"},
+  {name:"Океана",desc:"Защита океанов и морских млекопитающих, борьба с пластиковым загрязнением.",url:"https://oceana.org/"},
+];
+function helpFundsRender(){
+  const grid=$("fundGrid");if(!grid)return;
+  grid.innerHTML=FUNDS.map(f=>`<div class="card" style="padding:14px"><h3 style="margin:0 0 6px;font-size:16px">${esc(f.name)}</h3><p style="margin:0 0 10px;color:var(--mu);font-size:14px">${esc(f.desc)}</p><a href="${esc(f.url)}" target="_blank" rel="noopener" class="btn" style="font-size:13px;padding:8px 14px">Перейти в фонд ↗</a></div>`).join("");
+}
+function helpFundAdd(goal,amount){
+  const stored=LS.g("myspace_helpfunds",[]);
+  stored.unshift({goal,amount,at:Date.now()});
+  LS.s("myspace_helpfunds",stored.slice(0,50));
+  helpFundsListRender();
+  $("hfMsg").textContent="Сбор добавлен 💚";
+  setTimeout(()=>{$("hfMsg").textContent=""},2500);
+}
+function helpFundsListRender(){
+  const box=$("helpFundsList");if(!box)return;
+  const stored=LS.g("myspace_helpfunds",[]);
+  if(!stored.length){box.innerHTML="<p class='muted'>Пока нет сборов. Добавь первый выше 👆</p>";return}
+  box.innerHTML="<div style='font-size:12px;color:var(--ac);font-weight:700;text-transform:uppercase;margin-bottom:6px'>Твои сборы</div>"+stored.map(x=>`<div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;align-items:center"><div>${esc(x.goal)}</div><div style="font-weight:700;color:var(--ac2)">${x.amount} ₽</div></div></div>`).join("");
+}
+
+/* ---------- инициализация новых разделов ---------- */
+(function(){
+  goodNewsRender();
+  helpFundsRender();
+  helpFundsListRender();
+
+  const gnForm=$("goodNewsForm");if(gnForm){
+    gnForm.addEventListener("submit",e=>{e.preventDefault();goodNewsAdd($("gnTitle").value.trim(),$("gnText").value.trim());$("gnTitle").value="";$("gnText").value=""});
+  }
+  const gnClear=$("gnClear");if(gnClear){
+    gnClear.addEventListener("click",()=>{LS.s(GOOD_NEWS_KEY,[]);goodNewsRender();});
+  }
+  const hfForm=$("helpFundForm");if(hfForm){
+    hfForm.addEventListener("submit",e=>{e.preventDefault();helpFundAdd($("hfGoal").value.trim(),$("hfAmount").value.trim());$("hfGoal").value="";$("hfAmount").value=""});
+  }
+})();
 </script>
 </body>
 </html>
