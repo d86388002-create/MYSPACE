@@ -958,7 +958,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-push class="on" style="color:var(--ac);">${LS.g("pushAllowed","")?"🔔":"🔔"}</button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-push class="on" style="color:var(--ac);">🔔</button>
 </nav>
 <div id="musicDock" style="display:none"></div>
 
@@ -2464,6 +2464,9 @@ function helpFundsListRender(){
 /* ---------- push-уведомления ---------- */
 const pushAllowed=LS.g("pushAllowed");
 const pushBtn=$("button[data-push]");if(pushBtn){
+  // Устанавливаем текст кнопки при загрузке
+  pushBtn.textContent=pushAllowed?"🔔":"🔔";
+  pushBtn.classList.toggle("on",!!pushAllowed);
   pushBtn.onclick=async()=>{
     const currentlyAllowed=Notification.permission==="granted";
     if(!currentlyAllowed&&!pushAllowed){
@@ -2479,7 +2482,6 @@ const pushBtn=$("button[data-push]");if(pushBtn){
   }
   if(pushAllowed||Notification.permission==="granted"){
     pushBtn.classList.add("on");
-    pushBtn.textContent="🔔";
   }
 }
 
