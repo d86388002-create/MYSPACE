@@ -958,7 +958,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-push class="on" style="color:var(--ac);">${LS.g("pushAllowed","")?"🔔":"🔔"}</button>
 </nav>
 <div id="musicDock" style="display:none"></div>
 
@@ -1096,7 +1096,37 @@ const mid=()=>[innerWidth/2,innerHeight/2];
 const BADGES={first:["👋","Первый визит"],rules:["📜","Знаток правил"],tg:["✈️","Свой человек"],wall:["💌","Автор пожелания"],vote:["🗳️","Избиратель"],game:["🥨","Ловец сухариков"],photo:["📸","Фотограф"],react:["❤️","Реакция"],secret:["🕵️","Нашёл секрет"],wheel:["🎡","Испытал удачу"],quiz:["🧠","Знаток чата"],streak:["🔥","Серия 3 дня"],streak100:["🏆","Легенда MYSPACE · 100 дней"]};
 const RANKS=["Новичок","Свой","Друг чата","Звезда","Легенда"];
 let xpv=LS.g("xp",0),have=LS.g("badges",[]),user=LS.g("user",null);
-let cloudProfileBusy=false;
+
+/* ===== СИСТЕМА ДРУЗЕЙ ===== */
+const FRIENDS_KEY = "myspace_friends";
+function friendsLoad(){return LS.g(FRIENDS_KEY,[])}
+function friendsSave(arr){LS.s(FRIENDS_KEY,arr)}
+function friendsToggle(uid){
+  const list=friendsLoad();
+  const idx=list.indexOf(uid);
+  if(idx>=0){list.splice(idx,1)}else{list.push(uid)}
+  friendsSave(list);friendsRender();friendsUpdateBadge()
+}
+function friendsIsFriend(uid){return friendsLoad().includes(uid)}
+function friendsRender(){
+  const list=friendsLoad()
+  const grid=$("friGrid");if(!grid)return
+  const friendsData=[...C.admins.map(([n,u,p])=>({uid:n,displayName:n})),
+                     ...publicProfiles.filter(p=>p.uid&&!p.uid.startsWith("bot"))].filter(p=>friendsIsFriend(p.uid||""))
+  grid.innerHTML=friendsData.map(f=>`
+    <div class="person-row" style="padding:8px 10px;border-radius:12px;margin:4px 0;background:var(--card2);border:1px solid var(--ln)">
+      <span class="ph" style="width:30px;height:30px;font-size:18px;margin-right:8px;">${f.displayName?.[0]?.toUpperCase()||"?"}</span>
+      <div style="flex:1"><b style="font-size:13px">${esc(f.displayName||"Участник")}</b><div class="muted" style="font-size:11px">${f.uid||"UID: "+f.uid}</div></div>
+      <button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle('${f.uid||f.displayName}')">${friendsIsFriend(f.uid||f.displayName)?"Отменить":"Добавить"}</button>
+    </div>`).join("")
+}
+function friendsUpdateBadge(){
+  const badge=$("friHead");if(!badge)return
+  const count=friendsLoad().length
+  badge.innerHTML=`💜 Друзья <span style="color:var(--ac);font-weight:700">${count}</span>`
+}
+
+/* ---------- эффекты ---------- */
 async function saveCloudProfile(){
   if(!fb||!user||!user.verified||!user.telegramId||cloudProfileBusy)return false;
   cloudProfileBusy=true;
@@ -1352,13 +1382,17 @@ watch("chat",{by:"ts",n:60},list=>{
   const box=$("chatBox");if(!box)return;
   if(!list.length){box.innerHTML='<div class="empty">Пока тихо. Напиши первое сообщение! 💜</div>';return}
   box.innerHTML="";
-  list.slice().reverse().forEach(x=>{
+  list.slice().reverse().forEach((x,i)=>{
     const who=String(x.name||"Аноним").trim(),mine=x.uid===activityId();
     const d=document.createElement("div");d.className="cb "+(mine?"me":"them");
     const letter=esc(who[0]||"?").toUpperCase();
     const img=(x.photo&&photoOk(x.photo))?'<img src="'+esc(x.photo)+'" alt="">':letter;
     const t=new Date(x.ts||Date.now()).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-    d.innerHTML='<span class="mini">'+img+'</span><div class="cbB"><b>'+esc(who)+'</b><p>'+esc(x.text)+'</p><small>'+t+'</small></div>';
+    const msgId=x.ts||i;
+    const stored=LS.g("myspace_reactions",{});
+    const r=stored[msgId]||"";
+    const hasReact=r?.[who]?true:false;
+    d.innerHTML='<span class="mini">'+img+'</span><div class="cbB"><b>'+esc(who)+'</b><p>'+esc(x.text)+'</p><small>'+t+'</small><div class="reacts" data-msg-id="'+msgId+'">'+(r?Object.entries(r).map(([u,em])=>`<span class="react-emoji" title="${esc(u)}">${esc(em)}</span>`).join(""):'')+'<div class="react-btns" style="margin-top:4px;display:flex;gap:2px;flex-wrap:wrap"><button class="react-btn" data-emoji="👍" title="Понравилось" ${hasReact?"style":""}><span class="react-count" data-react="👍">0</span></button><button class="react-btn" data-emoji="❤️" title="Любовь" ${hasReact?"style":""}><span class="react-count" data-react="❤️">0</span></button><button class="react-btn" data-emoji="🔥" title="Фишка" ${hasReact?"style":""}><span class="react-count" data-react="🔥">0</span></button><button class="react-btn" data-emoji="😂" title="Смех" ${hasReact?"style":""}><span class="react-count" data-react="😂">0</span></button></div></div>';
     box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
@@ -1380,6 +1414,41 @@ const aiBtn=$("chatAi");
 function aiBtnSync(){if(!aiBtn)return;aiBtn.classList.toggle("on",aiAutoOn);aiBtn.textContent=aiAutoOn?"🤖✓":"🤖";aiBtn.title=aiAutoOn?"ИИ отвечает за тебя — нажми, чтобы выключить":"ИИ отвечает в чате вместо тебя — нажми, чтобы включить"}
 aiBtnSync();
 aiBtn.addEventListener("click",()=>{aiAutoOn=!aiAutoOn;LS.s("aiAutoReply",aiAutoOn);aiBtnSync();toast(aiAutoOn?"🤖 ИИ теперь отвечает в чате за тебя":"ИИ больше не отвечает за тебя")});
+
+/* ---------- реакции на сообщения ---------- */
+function reactUpdate(msgId,emoji,uid){
+  const stored=LS.g("myspace_reactions",{});
+  if(!stored[msgId])stored[msgId]={};
+  stored[msgId][uid]=emoji;
+  LS.s("myspace_reactions",stored);
+  const box=$(`reacts[data-msg-id="`+msgId+`"]`);
+  if(!box)return;
+  const counts={};
+  Object.values(stored[msgId]||{}).forEach(e=>counts[e]=Object.values(counts||{}).concat(e).length||1);
+  box.querySelectorAll(".react-count").forEach(el=>{const r=el.dataset.react;el.textContent=counts[r]||0})
+  // мигание кнопки
+  const btn=box.querySelector(`.react-btn[data-emoji="`+emoji+`"]`);
+  if(btn){btn.style.transition="background .2s";btn.style.background="var(--ac)";setTimeout(()=>btn.style.background="",200)}
+}
+document.body.addEventListener("click",e=>{
+  const b=e.target.closest(".react-btn");
+  if(!b)return;
+  const em=b.dataset.emoji;
+  const msgId=b.closest(".reacts").dataset.msgId;
+  const who=user?(user.username||user.name||"Участник"):"Гость";
+  reactUpdate(msgId,emoji,who);
+  // обновляем интерфейс: ставим галочку/крестик у своего ника
+  const stored=LS.g("myspace_reactions",{});
+  const r=stored[msgId]||{};
+  const emojiSpan=b.querySelector(".react-count");
+  if(r[who]){r[who]=undefined;b.style.background=""}// убрать свою реакцию
+  else{r[who]=em;b.style.background="var(--ac)"}// поставить свою
+  // считаем общее кол-во
+  const total=Object.values(r||{}).length;
+  r[who]=em;
+  LS.s("myspace_reactions",stored);
+  if(emojiSpan)emojiSpan.textContent=total||0;
+})
 
 /* ---------- ИИ: модерация и автоответ ---------- */
 const AI_NSFW=[
@@ -1586,8 +1655,9 @@ const isCommunityAdmin=()=>!!(user&&user.verified&&user.username&&ADMIN_HANDLES.
 const safePhoto=u=>photoOk(u)?u:"";
 const profileMarkup=p=>{
   const nm=String(p.displayName||p.name||p.username||"Участник").slice(0,40),un=String(p.username||"").replace(/^@/,"");
+  const uid=p.uid||"";const isF=friendsIsFriend(uid)
   const ph=safePhoto(p.photo),dc=decoOf(p.deco);const avatarHtml='<span class="ph"'+dc.attr+'>'+(dc.photo||(ph?'<img src="'+esc(ph)+'" alt="">':esc(nm.trim()[0]||"?").toUpperCase()))+'</span>';const ttl=dc.title?' <span class="pill">'+esc(dc.title)+'</span>':"";
-  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'');return a;
+  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>');return a;
 };
 watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory()});
 watch("notifications",{by:"ts",n:30},list=>{communityNotices=list;drawNotifications();updateNoticeBadges()});
@@ -2356,7 +2426,6 @@ function goodNewsAdd(title,text){
   setTimeout(()=>{$("gnMsg").textContent=""},2500);
 }
 
-/* ===== ПОМОЩЬ ПЛАНЕТЕ ===== */
 const FUNDS=[
   {name:"WWF (Всемирный фонд дикой природы)",desc:"Защита редких животных, лесов и океанов по всему миру.",url:"https://www.wwf.org.ru/"},
   {name:"Greenpeace",desc:"Борьба за климат, сохранение лесов и морей, экологическое производство.",url:"https://www.greenpeace.org/"},
@@ -2388,17 +2457,45 @@ function helpFundsListRender(){
   goodNewsRender();
   helpFundsRender();
   helpFundsListRender();
-
-  const gnForm=$("goodNewsForm");if(gnForm){
-    gnForm.addEventListener("submit",e=>{e.preventDefault();goodNewsAdd($("gnTitle").value.trim(),$("gnText").value.trim());$("gnTitle").value="";$("gnText").value=""});
-  }
-  const gnClear=$("gnClear");if(gnClear){
-    gnClear.addEventListener("click",()=>{LS.s(GOOD_NEWS_KEY,[]);goodNewsRender();});
-  }
-  const hfForm=$("helpFundForm");if(hfForm){
-    hfForm.addEventListener("submit",e=>{e.preventDefault();helpFundAdd($("hfGoal").value.trim(),$("hfAmount").value.trim());$("hfGoal").value="";$("hfAmount").value=""});
-  }
+  friendsRender();
+  friendsUpdateBadge();
 })();
+
+/* ---------- push-уведомления ---------- */
+const pushAllowed=LS.g("pushAllowed");
+const pushBtn=$("button[data-push]");if(pushBtn){
+  pushBtn.onclick=async()=>{
+    const currentlyAllowed=Notification.permission==="granted";
+    if(!currentlyAllowed&&!pushAllowed){
+      const perm=await Notification.requestPermission();
+      LS.s("pushAllowed",perm==="granted");
+      pushBtn.classList.toggle("on",perm==="granted");
+      pushBtn.textContent=perm==="granted"?"🔔":"🔔";
+    }else{
+      LS.s("pushAllowed",!pushAllowed);
+      pushBtn.classList.toggle("on",!pushAllowed);
+      pushBtn.textContent=!pushAllowed?"🔔":"🔔";
+    }
+  }
+  if(pushAllowed||Notification.permission==="granted"){
+    pushBtn.classList.add("on");
+    pushBtn.textContent="🔔";
+  }
+}
+
+// функция показа уведомления
+function showPush(title,text){
+  if(Notification.permission==="granted"){
+    new Notification(title,{body:text,icon:"icon-192.png"});
+  }
+}
+
+/* ---------- пример показа при новом сообщении в чате ---------- */
+// можно вызывать из чата: showPush("Новое сообщение", "Кто-то написал в чат")
+// Показываем пример при загрузке, если разрешено:
+if(Notification.permission==="granted"&&Math.random()<0.1){
+  showPush("MYSPACE","Привет! Это тестовое уведомление.")
+}
 </script>
 </body>
 </html>
