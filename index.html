@@ -408,6 +408,18 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 #t-admin .adm-item-actions .danger{color:#e77b83}
 #t-admin .adm-status{font-size:10px;font-weight:800;border-radius:99px;padding:4px 8px;background:#d9a64a22;color:#d9a64a;width:max-content}
 #t-admin .adm-status.done{background:#45bf8a22;color:#45bf8a}
+.status-pill{border:none;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.25s;white-space:nowrap;letter-spacing:.3px}
+.status-pill:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.status-pill.on{border:2px solid rgba(255,255,255,.35);transform:scale(1.05)}
+.status-pill span:last-child{font-size:12px}
+.status-pulse{animation:pulse 2s infinite}
+.status-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--ln);color:var(--tx);margin-left:6px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.status-badge.online{color:#4ade80;border-color:#4ade80;box-shadow:0 0 12px rgba(74,222,128,.35)}
+.status-badge.away{color:#fbbf24;border-color:#fbbf24;box-shadow:0 0 12px rgba(251,191,36,.35)}
+.status-badge.sleeping{color:#a855f7;border-color:#a855f7;box-shadow:0 0 12px rgba(168,85,247,.35)}
+.status-badge.online .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;animation:pulse 2s infinite}
+.status-badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 #t-admin .adm-analytics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 #t-admin .adm-metric{padding:15px;border:1px solid var(--ln);border-radius:16px;background:var(--card)}
 #t-admin .adm-metric b{font-size:25px;display:block;font-variant-numeric:tabular-nums}
@@ -579,11 +591,11 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <input class="field" id="profileDisplayName" maxlength="40" placeholder="Как тебя называть">
       <textarea class="field" id="profileAbout" maxlength="180" rows="3" placeholder="Немного о себе — до 180 символов"></textarea>
       <input class="field" id="profileInterests" maxlength="100" placeholder="Интересы через запятую">
-      <div class="center" style="margin:10px 0 6px"><small>ТВОЙ СТАТУС</small></div>
-      <div class="seg" style="justify-content:center">
-        <button type="button" class="seg-btn on" data-status="online">🟢 Онлайн</button>
-        <button type="button" class="seg-btn" data-status="away">🟡 Не беспокоить</button>
-        <button type="button" class="seg-btn" data-status="sleeping">🟣 Сплю</button>
+      <div class="center" style="margin:12px 0 8px"><small style="color:var(--mu);letter-spacing:.5px;text-transform:uppercase">твой статус</small></div>
+      <div class="status-pills" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="status-pill on" data-status="online" style="background:linear-gradient(135deg,#4ade80,#22c55e);color:#fff;box-shadow:0 0 14px rgba(34,197,94,.45)"><span style="font-size:16px">🟢</span><span>Онлайн</span></button>
+        <button type="button" class="status-pill" data-status="away" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;box-shadow:0 0 14px rgba(251,191,36,.45)"><span style="font-size:16px">🟡</span><span>Не беспокоить</span></button>
+        <button type="button" class="status-pill" data-status="sleeping" style="background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 0 14px rgba(168,85,247,.45)"><span style="font-size:16px">🟣</span><span>Сплю</span></button>
       </div>
       <button class="btn" id="savePublicProfile">Сохранить профиль</button><div class="msg" id="profileMsg"></div>
       <div class="note">Публичный профиль не подтверждает личность. Настоящая проверка Telegram выполняется отдельно через сервер.</div>
@@ -1653,9 +1665,9 @@ function drawAdminDesk(){const box=$("adminDeskContent");if(!box)return;if(!admi
 const STATUS_LABELS={online:"🟢 Онлайн",away:"🟡 Не беспокоить",sleeping:"🟣 Сплю"};
 function statusEmoji(s){return s==="online"?"🟢":s==="away"?"🟡":"🟣"};
 function statusText(s){return STATUS_LABELS[s]||"🟢 Онлайн"};
-function renderStatusBadge(s){return `<span class="status-badge" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--ln);color:var(--tx);margin-left:6px">${statusEmoji(s)}<small>${statusText(s)}</small></span>`;}
-$$(".seg-btn[data-status]").forEach(b=>b.addEventListener("click",function(){$$(".seg-btn[data-status]").forEach(x=>x.classList.remove("on"));this.classList.add("on")}));
-function curStatus(){const b=document.querySelector(".seg-btn[data-status].on");return b?b.dataset.status:"online"}
+function renderStatusBadge(s){return `<span class="status-badge ${s}"><span class="dot"></span>${statusEmoji(s)}<small>${statusText(s)}</small></span>`;}
+$$(".status-pill[data-status]").forEach(b=>b.addEventListener("click",function(){$$(".status-pill[data-status]").forEach(x=>x.classList.remove("on"));this.classList.add("on")}));
+function curStatus(){const b=document.querySelector(".status-pill[data-status].on");return b?b.dataset.status:"online"}
 
 $("savePublicProfile").onclick=async()=>{if(!user){$("profileMsg").textContent="Сначала войди в аккаунт.";return}
   const displayName=$("profileDisplayName").value.trim().slice(0,40)||user.name||"Участник",about=$("profileAbout").value.trim().slice(0,180),interests=$("profileInterests").value.trim().slice(0,100),status=curStatus();
