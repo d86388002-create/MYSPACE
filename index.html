@@ -558,7 +558,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 <!-- ЛЮДИ -->
 <section class="tab" id="t-people">
   <div class="tag">Our people</div><h2>Люди сообщества 👥</h2>
-  <div class="seg" data-g="people"><button data-p="team" class="on">👑 Команда</button><button data-p="members">🔎 Участники</button><button data-p="me">👤 Профиль</button><button data-p="faq">❓ Вопросы</button><button data-p="letter">✉️ Письмо</button><button data-p="report">🚩 Жалоба</button></div>
+  <div class="seg" data-g="people"><button data-p="team" class="on">👑 Команда</button><button data-p="members">🔎 Участники</button><button data-p="me">👤 Профиль</button><button data-p="faq">❓ Вопросы</button><button data-p="letter">✉️ Письмо</button><button data-p="report">🚩 Жалоба</button><button data-p="pms">💌 Личные сообщения</button></div>
   <div class="pane on" data-g="people" data-p="team">
   <div class="card" style="margin-top:14px;padding:12px 14px"><small>КТО ЕСТЬ КТО</small><table class="tbl who"></table></div>
     <h3 class="grp">👑 Админы</h3><p class="sub" style="margin-top:12px">Команда, которая следит за порядком и уютом. Нажми на круг с буквой, чтобы узнать больше.</p><div class="grid" id="admGrid"></div>
@@ -622,6 +622,25 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <div class="note">Важно: скрытие кнопок в интерфейсе — не защита. Реальные права модерации должны быть закреплены правилами Firebase и серверной проверкой.</div>
   </div>
 
+  <div class="pane" data-g="people" data-p="pms">
+    <div class="card form" style="margin-top:14px">
+      <small>ЛИЧНЫЕ СООБЩЕНИЯ</small>
+      <p class="muted">Напиши конкретному человеку из сообщества. Только он увидит это сообщение — оно не попадёт в общий чат.</p>
+      <div style="margin:10px 0">
+        <label style="font-size:12px;color:var(--mu);margin-right:8px">Кому:</label>
+        <select id="pmTo" class="field" style="width:auto;min-width:140px;display:inline-block;padding:8px 10px;font:inherit"></select>
+      </div>
+      <textarea class="field" id="pmText" maxlength="500" rows="4" placeholder="Напиши сообщение…"></textarea>
+      <div class="muted" id="pmCnt">0 / 500</div>
+      <button class="btn" id="pmSend">Отправить личное сообщение</button><div class="msg" id="pmMsg"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <small>ВХОДЯЩИЕ ЛИЧНЫЕ СООБЩЕНИЯ</small>
+      <div id="pmInbox" style="margin-top:8px"></div>
+    </div>
+  </div>
+
 </section>
 
 <!-- ВОСПОМИНАНИЯ -->
@@ -650,7 +669,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 
 <!-- ЧАТ -->
 <section class="tab" id="t-chat">
-  <div class="center" style="margin:20px 0 18px"><div class="tag">Общий чат</div><h2>Чат 🗨️</h2><p class="sub">Общайся с участниками сообщества в реальном времени.</p></div>
+  <div class="center" style="margin:20px 0 18px"><div class="tag">Общий чат</div><h2>Чат 🗨️</h2><p class="sub">Общайся с участниками сообщества в реальном времени.</p><button class="btn alt" style="margin-top:10px" onclick="go('people','letter')">📩 Написать админу</button></div>
   <div class="card" style="display:flex;flex-direction:column;padding:0;overflow:hidden">
     <div id="chatBox" style="display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:56vh;overflow-y:auto;padding:16px;scroll-behavior:smooth"></div>
     <form id="chatForm" style="display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln);background:var(--card)">
@@ -1640,7 +1659,7 @@ const profileMarkup=p=>{
   const ph=safePhoto(p.photo),dc=decoOf(p.deco);const avatarHtml='<span class="ph"'+dc.attr+'>'+(dc.photo||(ph?'<img src="'+esc(ph)+'" alt="">':esc(nm.trim()[0]||"?").toUpperCase()))+'</span>';const ttl=dc.title?' <span class="pill">'+esc(dc.title)+'</span>':"";
   const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>');return a;
 };
-watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory()});
+watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory();drawPMSelect();});
 watch("notifications",{by:"ts",n:30},list=>{communityNotices=list;drawNotifications();updateNoticeBadges()});
 watch("reports",{by:"ts",n:40},list=>{communityReports=list;setTimeout(drawAdminDesk,0)});
 watch("wall",{by:"ts",n:30},list=>{communityWall=list;drawSearch()});
@@ -1986,6 +2005,59 @@ setInterval(()=>{if(Math.random()>0.7&&document.visibilityState==="visible"){
     $("letterSend").disabled=false;
   };
 }
+
+/* ---------- личные сообщения между участниками ---------- */
+let pms=[];
+
+function pmUsers(){
+  const out=[];
+  C.admins.forEach(([e,n,role,h,txt])=>{if(h)out.push({uid:h.replace(/^@/,""),name:n,photo:""})});
+  C.friends.forEach(([e,n,role,h,txt])=>{const m=String(h||"").match(/^@([A-Za-z][A-Za-z0-9_]{4,31})$/);if(m)out.push({uid:m[1],name:n,photo:""})});
+  publicProfiles.forEach(p=>{const u=String(p.username||"").replace(/^@/,"");if(u&&!out.find(x=>x.uid===u))out.push({uid:u,name:p.displayName||p.name||"Участник",photo:p.photo||""})});
+  const me=activityId();
+  return out.filter(x=>x.uid!==me);
+}
+
+function drawPMSelect(){
+  const sel=$("pmTo");if(!sel)return;
+  const users=pmUsers();
+  sel.innerHTML='<option value="">Выбери получателя…</option>'+users.map(u=>'<option value="'+esc(u.uid)+'">'+esc(u.name)+' (@'+esc(u.uid)+')</option>').join("");
+}
+
+function drawPMInbox(){
+  const box=$("pmInbox");if(!box)return;
+  const me=activityId();
+  const mine=pms.filter(x=>x.to===me||x.uid===me);
+  if(!mine.length){box.innerHTML='<p class="muted">Пока нет личных сообщений. Напиши первым!</p>';return}
+  box.innerHTML='';
+  [...mine].reverse().forEach(x=>{
+    const d=document.createElement("div");
+    d.className="cb "+(x.to===me?"me":"them");
+    const img=(x.photo&&photoOk(x.photo))?'<img src="'+esc(x.photo)+'" alt="">':esc((x.name||"?").trim()[0]||"?").toUpperCase();
+    const t=new Date(x.ts||Date.now()).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+    d.innerHTML='<span class="mini">'+img+'</span><div class="cbB"><b>'+esc(x.name||"Участник")+'</b><p>'+esc(x.text||"")+'</p><small>'+t+' · '+(x.to===me?"тебе":"от тебя")+'</small></div>';
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+
+watch("pms",{by:"ts",n:100},list=>{pms=list;drawPMSelect();drawPMInbox();});
+
+$("pmText").addEventListener("input",()=>{$("pmCnt").textContent=$("pmText").value.length+" / 500"});
+
+$("pmSend").onclick=async()=>{
+  const to=$("pmTo").value.trim();
+  const text=$("pmText").value.trim();
+  if(!to){$("pmMsg").textContent="Выбери получателя.";return}
+  if(text.length<2){$("pmMsg").textContent="Напиши хоть пару слов.";return}
+  const recipient=pmUsers().find(u=>u.uid===to);
+  if(!recipient){$("pmMsg").textContent="Получатель не найден.";return}
+  $("pmSend").disabled=true;$("pmMsg").textContent="Отправляю…";
+  const ok=await add("pms",{to,text,name:curName()||"Участник",photo:user&&user.photo?user.photo:"",uid:activityId(),ts:Date.now()});
+  if(ok){$("pmText").value="";$("pmCnt").textContent="0 / 500";$("pmMsg").textContent="Отправлено "+recipient.name+" ✓";confetti(innerWidth/2,innerHeight/2,["💌","💜"]);xp(5);drawPMInbox()}
+  else $("pmMsg").textContent=(lastErr||"Не удалось отправить.");
+  $("pmSend").disabled=false;
+};
 
 /* ---------- админ-панель ---------- */
 // Вход по персональному специальному нику. Это клиентский замок, не серверная авторизация.
