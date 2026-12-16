@@ -1423,8 +1423,7 @@ watch("chat",{by:"ts",n:60},list=>{
     const msgId=x.ts||i;
     const stored=LS.g("myspace_reactions",{});
     const r=stored[msgId]||"";
-    const hasReact=r?.[who]?true:false;
-    d.innerHTML='<span class="mini">'+img+'</span><div class="cbB"><b>'+esc(who)+'</b><p>'+esc(x.text)+'</p><small>'+t+'</small><div class="reacts" data-msg-id="'+msgId+'">'+(r?Object.entries(r).map(([u,em])=>`<span class="react-emoji" title="${esc(u)}">${esc(em)}</span>`).join(""):'')+'<div class="react-btns" style="margin-top:4px;display:flex;gap:2px;flex-wrap:wrap"><button class="react-btn" data-emoji="👍" title="Понравилось" ${hasReact?"style":""}><span class="react-count" data-react="👍">0</span></button><button class="react-btn" data-emoji="❤️" title="Любовь" ${hasReact?"style":""}><span class="react-count" data-react="❤️">0</span></button><button class="react-btn" data-emoji="🔥" title="Фишка" ${hasReact?"style":""}><span class="react-count" data-react="🔥">0</span></button><button class="react-btn" data-emoji="😂" title="Смех" ${hasReact?"style":""}><span class="react-count" data-react="😂">0</span></button></div></div>';
+    d.innerHTML='<span class="mini">'+img+'</span><div class="cbB"><b>'+esc(who)+'</b><p>'+esc(x.text)+'</p><small>'+t+'</small><div class="reacts" data-msg-id="'+msgId+'">'+(r?Object.entries(r).map(([u,em])=>`<span class="react-emoji" title="${esc(u)}">${esc(em)}</span>`).join(""):'')+'</div>';
     box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
