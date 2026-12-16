@@ -1132,8 +1132,6 @@ $("admTab").addEventListener("click",()=>go("admin"));
 function canAdmin(){try{return isCommunityAdmin()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
 function go(t,sub){if(!TABS.includes(t))t="home";$$ (".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-  if(t==="goodnews")goodNewsRender();
-  if(t==="help"){helpFundsRender();helpFundsListRender();}
   if(t==="community"&&sub==="notifications"){LS.s("noticeReadAt",Date.now());updateNoticeBadges();}
   if(sub&&sub!=="ach")seg(t,sub);try{history.replaceState(null,"","#"+t+(sub?"/"+sub:""))}catch(e){}
   if(sub==="ach")setTimeout(()=>$("ach").scrollIntoView({behavior:"smooth"}),60);else scrollTo({top:0,behavior:"instant"})}
