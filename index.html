@@ -1307,11 +1307,12 @@ watch("chat",{by:"ts",n:60},list=>{
   box.innerHTML="";
   list.slice().reverse().forEach((x,i)=>{
     const who=String(x.name||"Аноним").trim(),mine=x.uid===activityId();
-    const d=document.createElement("div");d.className="cb "+(mine?"me":"them");
+    const d=document.createElement("div");d.className="cb "+(mine?"me":"");
     const letter=esc(who[0]||"?").toUpperCase();
     const img=(x.photo&&photoOk(x.photo))?'<img src="'+esc(x.photo)+'" alt="">':letter;
     const t=new Date(x.ts||Date.now()).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
     const msgId=x.ts||i;
+    d.innerHTML='<div class="mini">'+img+'</div><div class="cbB"><b>'+esc(who)+'</b><p>'+esc(x.text||"")+'</p><small>'+t+'</small></div>';
     box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
