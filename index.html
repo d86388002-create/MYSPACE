@@ -957,10 +957,30 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
   <div class="card" style="margin-top:14px"><small>🏆 РЕЙТИНГ УЧАСТНИКОВ</small><div id="activityBoard" style="margin-top:10px"><p class="muted">Загружаем активность…</p></div><p class="muted" style="font-size:12px;margin-bottom:0">В рейтинг попадают участники, которые вошли через Telegram или по нику. Данные обновляются по мере активности.</p></div>
 </section>
 
+<!-- РЕКЛАМНЫЕ БЛОКИ -->
+<section class="tab" id="t-ads">
+  <div class="center" style="margin:20px 0 18px"><div class="tag">РЕКЛАМА</div><h2>📢 Наши проекты</h2><p class="sub">Подписывайся и добавляй в мини-приложения Telegram.</p></div>
+  <div class="grid" style="gap:12px">
+    <a href="https://t.me/myspase2" target="_blank" rel="noopener" class="card ad-card" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;padding:20px 14px;border:1px solid var(--ac);border-radius:18px;background:linear-gradient(135deg,rgba(155,123,255,.15),rgba(255,111,181,.1))">
+      <div style="font-size:34px;margin-bottom:10px">📢</div>
+      <div style="font-weight:800;font-size:16px;color:var(--ac);margin-bottom:6px">Канал MYSPACE</div>
+      <p class="sub" style="text-align:center;font-size:13px;margin:0 0 12px">Последние новости, анонсы обновлений, розыгрыши и только важное от команды.</p>
+      <div class="btn" style="font-size:13px;padding:8px 16px;box-shadow:none">Перейти в канал →</div>
+    </a>
+    <a href="https://t.me/MySpaceOfficial_Bot" target="_blank" rel="noopener" class="card ad-card" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;padding:20px 14px;border:1px solid var(--ac3);border-radius:18px;background:linear-gradient(135deg,rgba(77,225,255,.15),rgba(155,123,255,.1))">
+      <div style="font-size:34px;margin-bottom:10px">🤖</div>
+      <div style="font-weight:800;font-size:16px;color:var(--ac3);margin-bottom:6px">Бот MYSPACE</div>
+      <p class="sub" style="text-align:center;font-size:13px;margin:0 0 12px">Сайт работает как мини-приложение прямо в Telegram. Общайся, следи за XP и не выходи из мессенджера.</p>
+      <div class="btn" style="font-size:13px;padding:8px 16px;box-shadow:none">Открыть бота →</div>
+    </a>
+  </div>
+  <p class="center sub" style="margin-top:14px;font-size:12px">Реклама своих проектов. Без навязчивости, только для своих.</p>
+</section>
+
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-push class="on" style="color:var(--ac);">🔔</button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-t="ads"><b>📢</b>Реклама</button><button data-push class="on" style="color:var(--ac);">🔔</button>
 </nav>
 <div id="musicDock" style="display:none"></div>
 
@@ -1215,7 +1235,7 @@ $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/
   $("nickErr").textContent="";setUser({name:v,username:v,photo:"",verified:false,manual:true})};
 
 /* ---------- навигация ---------- */
-const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai","goodnews","help"];
+const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai","goodnews","help","ads"];
 $("admTab").addEventListener("click",()=>go("admin"));
 function canAdmin(){try{return isCommunityAdmin()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
