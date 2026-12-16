@@ -39,11 +39,14 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px
 main{max-width:1000px;margin:0 auto;padding:18px 16px calc(100px + env(safe-area-inset-bottom,0px))}
 .tab{display:none;animation:in .4s}.tab.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
-#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--nav);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--ln)}
-#tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 1px;border-radius:14px;color:var(--mu);font-size:10px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;transition:.2s}
-#tabbar b{font-size:21px;transition:.2s}
-#tabbar button.on{color:var(--tx);background:var(--card2)}
-#tabbar button.on b{transform:translateY(-2px) scale(1.15)}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));background:var(--nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--ln);box-shadow:0 -12px 32px -12px rgba(0,0,0,.35)}
+#tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:16px;color:var(--mu);font-size:9px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;transition:.25s cubic-bezier(.2,.8,.2,1);border:none;background:transparent;cursor:pointer;position:relative}
+#tabbar button:active{transform:scale(.92)}
+#tabbar b{font-size:20px;transition:.25s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+#tabbar button.on{color:var(--ac);background:rgba(108,140,255,.12);border:1px solid rgba(108,140,255,.35);box-shadow:0 0 16px rgba(108,140,255,.25),inset 0 0 8px rgba(108,140,255,.15)}
+#tabbar button.on b{transform:translateY(-2px) scale(1.25);filter:drop-shadow(0 0 8px var(--ac))}
+#tabbar .badge{position:absolute;top:6px;right:4px;width:7px;height:7px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d;opacity:0;transition:opacity .2s;pointer-events:none}
+#tabbar .badge.show{opacity:1}
 .tag{color:var(--ac);font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;transition:opacity .4s}
 h1{font-size:clamp(34px,9vw,70px);line-height:1.05;margin:10px 0;font-weight:800;letter-spacing:-.02em}
 h2{font-size:clamp(24px,5vw,36px);margin:4px 0 6px;font-weight:800}
@@ -211,9 +214,7 @@ h1 em,.grad{background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac3));ba
 .btn::after{display:block}
 .card{border-radius:18px;backdrop-filter:blur(10px)}
 .card:hover{transform:translateY(-3px);box-shadow:0 16px 36px -16px var(--ac);border-color:var(--ac)}
-#tabbar{overflow-x:auto;justify-content:flex-start;gap:4px;scrollbar-width:none}#tabbar::-webkit-scrollbar{display:none}#tabbar button{font-size:10px;flex:0 0 auto;min-width:64px}
-#tabbar button.on{background:var(--card2)}
-#tabbar b{font-size:19px}
+
 .person .av{animation:none}
 .nm{background:linear-gradient(90deg,var(--tx),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
 .role{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff}
@@ -499,6 +500,16 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .stats b{animation:statPop 3s ease-in-out infinite}
 @keyframes statPop{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 
+/* панель «Ещё» — выезжает поверх контента */
+#moreSheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);animation:sheetIn .25s ease}
+#moreSheet.on{display:flex}
+#moreSheet .card{width:min(92%,420px);max-height:85vh;overflow-y:auto;border-radius:20px 20px 0 0;background:var(--bg);border-top:1px solid var(--ln);border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-shadow:0 -20px 40px -16px rgba(0,0,0,.4);margin:0}
+#moreSheet .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding-bottom:6px}
+#moreSheet .seg button{flex:none;padding:8px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--mu);font-size:13px;font-weight:700;white-space:nowrap;transition:.2s}
+#moreSheet .seg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(108,140,255,.35)}
+#moreSheet .pane{padding:0 14px 14px}
+#moreSheet .pane.hide{display:none}
+@keyframes sheetIn{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
 /* ===== /ОЖИВЛЕНИЕ СТИЛЯ ===== */
 </style>
 <script>
@@ -995,8 +1006,29 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button>
+  <button data-t="home" class="on"><b>🏠</b><span>Главная</span></button>
+  <button data-t="feed"><b>💬</b><span>Лента</span><span class="badge" id="badgeFeed"></span></button>
+  <button data-t="chat"><b>🗨️</b><span>Чат</span></button>
+  <button data-t="play"><b>🎮</b><span>Играть</span></button>
+  <button data-t="people"><b>👥</b><span>Люди</span></button>
+  <button data-t="more"><b>⋯</b><span>Ещё</span></button>
 </nav>
+<div class="hide" id="moreSheet">
+  <div class="card" style="padding:14px;margin:10px 0">
+    <div class="seg" style="margin-bottom:10px">
+      <button data-p="rules" class="on">📜 Правила</button>
+      <button data-p="photos">📸 Воспоминания</button>
+      <button data-p="activity">🏅 Активность</button>
+      <button data-p="ai">🤖 AI</button>
+      <button data-p="admin" id="admMoreBtn">🔐 Админка</button>
+    </div>
+    <div class="pane on" data-g="more" data-p="rules" id="moreRules"></div>
+    <div class="pane hide" data-g="more" data-p="photos" id="morePhotos"></div>
+    <div class="pane hide" data-g="more" data-p="activity" id="moreActivity"></div>
+    <div class="pane hide" data-g="more" data-p="ai" id="moreAI"></div>
+    <div class="pane hide" data-g="more" data-p="admin" id="moreAdmin"></div>
+  </div>
+</div>
 <div id="musicDock" style="display:none"></div>
 
 <div class="modal" id="sheetM"><div class="sheet">
@@ -1192,16 +1224,23 @@ $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/
 
 /* ---------- навигация ---------- */
 const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai"];
-$("admTab").addEventListener("click",()=>go("admin"));
+const MORE_PAGES=["rules","photos","activity","ai","admin"];
+$("admTab").addEventListener("click",()=>{go("admin");$("moreSheet").classList.remove("on")});
 function canAdmin(){try{return isCommunityAdmin()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
-function go(t,sub){if(!TABS.includes(t))t="home";$$ (".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+function go(t,sub){
+  if(t==="more"){$("moreSheet").classList.add("on");$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t==="more"));return}
+  $("moreSheet").classList.remove("on");
+  if(!TABS.includes(t))t="home";
+  $$(".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));
+  $$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   if(t==="community"&&sub==="notifications"){LS.s("noticeReadAt",Date.now());updateNoticeBadges();}
   if(sub&&sub!=="ach")seg(t,sub);try{history.replaceState(null,"","#"+t+(sub?"/"+sub:""))}catch(e){}
   if(sub==="ach")setTimeout(()=>$("ach").scrollIntoView({behavior:"smooth"}),60);else scrollTo({top:0,behavior:"instant"})}
 document.addEventListener("click",e=>{
   const tb=e.target.closest("#tabbar button");if(tb){go(tb.dataset.t);return}
-  const sg=e.target.closest(".seg button");if(sg){seg(sg.parentNode.dataset.g,sg.dataset.p);return}
+  const sg=e.target.closest(".seg button");
+  if(sg){const grp=sg.parentNode;if(grp&&grp.dataset.g==="more"){seg("more",sg.dataset.p);go(sg.dataset.p);$("moreSheet").classList.remove("on");return}seg(sg.parentNode.dataset.g,sg.dataset.p);return}
   const g=e.target.closest("[data-go]");if(g){const[a,b]=g.dataset.go.split("/");go(a,b)}
 });
 
