@@ -793,9 +793,39 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 .cbB b{display:block;font-size:12px;opacity:.75;margin-bottom:2px}
 .cbB p{margin:0;line-height:1.35;word-break:break-word}
 .cbB small{display:block;font-size:10px;opacity:.6;margin-top:3px;text-align:right}
+
+/* Защита от выделения и копирования */
+body{user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;-webkit-touch-callout:none}
+*{-webkit-user-drag:none}
 </style>
 <script>
 (function(){
+  /* Водяной знак */
+  console.log("%c MYSPACE — сделано балбесом по имени Дилшод. Не воруй, балбес. %c","color:#ff4d6d;font-size:20px;font-weight:bold","color:#fff;font-size:12px");
+
+  /* Привязка к домену */
+  const allowed=["d86388002-create.github.io","localhost","127.0.0.1"];
+  const host=window.location.hostname;
+  if(!allowed.includes(host)){
+    document.body.innerHTML='<div style="font-family:sans-serif;text-align:center;padding:40px;color:#ff4d6d"><h2>🚫 Доступ запрещён</h2><p>Этот сайт работает только на официальном домене MYSPACE.</p><p>Текущий домен: '+host+'</p></div>';
+    throw new Error("Несанкционированный домен");
+  }
+
+  /* Блокировка правой кнопки мыши */
+  document.addEventListener("contextmenu",e=>{e.preventDefault();return false},true);
+
+  /* Блокировка выделения текста */
+  document.addEventListener("selectstart",e=>{e.preventDefault();return false},true);
+
+  /* Блокировка перетаскивания */
+  document.addEventListener("dragstart",e=>{e.preventDefault();return false},true);
+
+  /* Блокировка клавиш разработчика (F12, Ctrl+Shift+I, Ctrl+U) */
+  document.addEventListener("keydown",e=>{
+    if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&e.key==="I")||(e.ctrlKey&&e.key==="U")||(e.ctrlKey&&e.shiftKey&&e.key==="C")){
+      e.preventDefault();return false;
+    }
+  },true);
 var KB=[
  {k:["что такое myspace","myspace","сайт","это"],q:"Что такое MYSPACE?",a:"MYSPACE — наш закрытый чат для своих: правила, люди, лента, игры и воспоминания в одном месте."},
  {k:["xp","заработать","очки","опыт","баллы"],q:"Как заработать XP?",a:"Заходи каждый день, играй в игры, выполняй задания и отвечай на вопрос дня. За это начисляется XP."},
