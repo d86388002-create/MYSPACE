@@ -558,7 +558,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 <!-- ЛЮДИ -->
 <section class="tab" id="t-people">
   <div class="tag">Our people</div><h2>Люди сообщества 👥</h2>
-  <div class="seg" data-g="people"><button data-p="team" class="on">👑 Команда</button><button data-p="members">🔎 Участники</button><button data-p="me">👤 Профиль</button><button data-p="faq">❓ Вопросы</button><button data-p="letter">✉️ Письмо</button><button data-p="report">🚩 Жалоба</button><button data-p="pms">💌 Личные сообщения</button></div>
+  <div class="seg" data-g="people"><button data-p="team" class="on">👑 Команда</button><button data-p="members">🔎 Участники</button><button data-p="me">👤 Профиль</button><button data-p="faq">❓ Вопросы</button><button data-p="letter">✉️ Письмо</button><button data-p="report">🚩 Жалоба</button></div>
   <div class="pane on" data-g="people" data-p="team">
   <div class="card" style="margin-top:14px;padding:12px 14px"><small>КТО ЕСТЬ КТО</small><table class="tbl who"></table></div>
     <h3 class="grp">👑 Админы</h3><p class="sub" style="margin-top:12px">Команда, которая следит за порядком и уютом. Нажми на круг с буквой, чтобы узнать больше.</p><div class="grid" id="admGrid"></div>
@@ -602,11 +602,15 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <div class="pill" style="display:inline-block;margin-top:8px">Скоро · в следующем обновлении</div>
   </div>
   </div>
-  <div class="pane" data-g="people" data-p="letter">    <div class="card form"><small>НАПИСАТЬ АДМИНУ (ЛС)</small>
-      <p class="muted">Сообщение уйдёт лично администрации в личные сообщения. Только они его увидят — оно не попадёт в общий чат.</p>
-      <textarea class="field" id="letterText" maxlength="500" rows="4" placeholder="Напиши админу…"></textarea>
-      <div class="muted" id="letterCnt">0 / 500</div>
-      <button class="btn" id="letterSend">Отправить админу 💌</button><div class="msg" id="letterMsg"></div>
+  <div class="pane" data-g="people" data-p="letter">    <div class="card form"><small>ЛИЧНОЕ ПИСЬМО ДИЛШОДУ</small>
+      <p class="muted">Жалобы, благодарности, идеи и желания отправляются в закрытую очередь администраторов. Другие участники их не увидят.</p>
+      <div class="moods" id="letterTypes"><button type="button" data-t="complaint">🚩<small>Жалоба</small></button><button type="button" data-t="thanks" class="mine">💜<small>Благодарность</small></button><button type="button" data-t="idea">💡<small>Идея</small></button><button type="button" data-t="wish">🌠<small>Желание</small></button></div>
+      <input class="field" id="letterName" maxlength="40" placeholder="Как подписать письмо (необязательно)">
+      <textarea class="field" id="letterText" maxlength="800" rows="5" placeholder="Напиши, что хочешь сказать…"></textarea>
+      <input class="letter-hp" id="letterHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="chk-row"><input type="checkbox" id="letterAnon">Отправить анонимно: имя не передаётся</label>
+      <div class="muted" id="letterCnt">0 / 800</div>
+      <button class="btn" id="letterSend">Отправить письмо ✉️</button><div class="msg" id="letterMsg"></div>
     </div>
   </div>
   <div class="pane" data-g="people" data-p="report">    <div class="card form"><small>СООБЩИТЬ О ПРОБЛЕМЕ</small><p class="muted">Опиши публикацию или ситуацию. Не добавляй чужие личные данные.</p>
@@ -616,25 +620,6 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     </div>
     <div class="card" id="adminDesk" style="margin-top:14px"><small>АДМИНИСТРАТИВНЫЙ РАЗДЕЛ</small><div id="adminDeskContent" class="muted">Войдите под аккаунтом администратора, чтобы посмотреть обращения.</div></div>
     <div class="note">Важно: скрытие кнопок в интерфейсе — не защита. Реальные права модерации должны быть закреплены правилами Firebase и серверной проверкой.</div>
-  </div>
-
-  <div class="pane" data-g="people" data-p="pms">
-    <div class="card form" style="margin-top:14px">
-      <small>ЛИЧНЫЕ СООБЩЕНИЯ</small>
-      <p class="muted">Напиши конкретному человеку из сообщества. Только он увидит это сообщение — оно не попадёт в общий чат.</p>
-      <div style="margin:10px 0">
-        <label style="font-size:12px;color:var(--mu);margin-right:8px">Кому:</label>
-        <select id="pmTo" class="field" style="width:auto;min-width:140px;display:inline-block;padding:8px 10px;font:inherit"></select>
-      </div>
-      <textarea class="field" id="pmText" maxlength="500" rows="4" placeholder="Напиши сообщение…"></textarea>
-      <div class="muted" id="pmCnt">0 / 500</div>
-      <button class="btn" id="pmSend">Отправить личное сообщение</button><div class="msg" id="pmMsg"></div>
-    </div>
-
-    <div class="card" style="margin-top:14px">
-      <small>ВХОДЯЩИЕ ЛИЧНЫЕ СООБЩЕНИЯ</small>
-      <div id="pmInbox" style="margin-top:8px"></div>
-    </div>
   </div>
 
 </section>
@@ -654,18 +639,21 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 <!-- ЛЕНТА -->
 <section class="tab" id="t-feed">
   <div class="tag">Community feed</div><h2>Лента 💬</h2>
-  <div class="seg" data-g="feed"><button data-p="wall" class="on">💌 Стена</button><button data-p="rev">⭐ Отзывы</button></div>
+  <div class="seg" data-g="feed"><button data-p="wall" class="on">💌 Стена</button><button data-p="news">📣 Новости<span class="notice-badge hide" data-notice-badge></span></button><button data-p="rev">⭐ Отзывы</button></div>
   <div class="pane on" data-g="feed" data-p="wall">
     <p class="sub" style="margin-top:12px">Оставь тёплые слова. Их увидят все.</p>
     <div class="card form"><input type="text" id="wName" maxlength="40" placeholder="Твоё имя"><textarea id="wText" maxlength="200" placeholder="Напиши пожелание…"></textarea><div class="muted" id="wCnt" style="margin:4px 2px;font-size:12px">0 / 200</div><button class="btn" id="wSend">Отправить</button><div class="msg" id="wMsg"></div></div>
     <div class="notes" id="wGrid"></div>
+  </div>
+  <div class="pane" data-g="feed" data-p="news">    <div class="card"><small>ПОСЛЕДНИЕ СОБЫТИЯ · <span id="noticeUnread">Всё прочитано</span></small><div id="notificationList" class="muted">Пока уведомлений нет.</div></div>
+    <p class="muted">Уведомления появятся здесь, когда сайт или администратор отправит событие.</p>
   </div>
   <div class="pane" data-g="feed" data-p="rev"><h2 style="margin-top:14px">Отзывы о сайте 💬</h2><div class="grid" id="revGrid"></div><button class="btn" id="toWall" style="margin-top:14px">Оставить своё слово на Стене</button></div>
 </section>
 
 <!-- ЧАТ -->
 <section class="tab" id="t-chat">
-  <div class="center" style="margin:20px 0 18px"><div class="tag">Общий чат</div><h2>Чат 🗨️</h2><p class="sub">Общайся с участниками сообщества в реальном времени.</p><button class="btn alt" style="margin-top:10px" onclick="go('people','letter')">📩 Написать админу</button></div>
+  <div class="center" style="margin:20px 0 18px"><div class="tag">Общий чат</div><h2>Чат 🗨️</h2><p class="sub">Общайся с участниками сообщества в реальном времени.</p></div>
   <div class="card" style="display:flex;flex-direction:column;padding:0;overflow:hidden">
     <div id="chatBox" style="display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:56vh;overflow-y:auto;padding:16px;scroll-behavior:smooth"></div>
     <form id="chatForm" style="display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln);background:var(--card)">
@@ -797,6 +785,52 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   </div></div>
 </section>
 
+<!-- ===== ДОБРЫЕ НОВОСТИ ===== -->
+<section class="tab" id="t-goodnews">
+  <div class="center" style="margin:20px 0 18px"><div class="tag">ДОБРЫЕ НОВОСТИ</div><h2>🌍 Добрые новости мира</h2><p class="sub">Хорошие новости со всего света, переведённые на русский. Добавляй свои — они сохранятся у тебя на устройстве.</p></div>
+
+  <div class="card"><small>НОВОСТИ СЕГОДНЯ</small><div id="goodNewsGrid" style="display:grid;gap:12px;margin-top:12px"></div></div>
+
+  <div class="card"><small>ДОБАВИТЬ СВОЮ НОВОСТЬ</small>
+    <form id="goodNewsForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <input id="gnTitle" type="text" maxlength="120" placeholder="Заголовок новости" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
+      <textarea id="gnText" maxlength="500" placeholder="Что хорошего произошло?" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit;min-height:70px"></textarea>
+      <div style="display:flex;gap:8px">
+        <button type="submit" class="btn">Опубликовать</button>
+        <button type="button" class="btn alt" id="gnClear">Очистить мои</button>
+      </div>
+      <div id="gnMsg" style="font-size:13px;color:var(--ac);margin-top:6px"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== ПОМОЧЬ ПЛАНЕТЕ ===== -->
+<section class="tab" id="t-help">
+  <div class="center" style="margin:20px 0 18px"><div class="tag">ПОМОЩЬ ПЛАНЕТЕ</div><h2>💚 Помочь планете и людям</h2><p class="sub">Фонды, способы помочь и сбор средств внутри сообщества. Каждое действие важно.</p></div>
+
+  <div class="card"><small>ПРОВЕРЕННЫЕ ФОНДЫ</small><p class="muted" style="margin:6px 0 12px">Переходи по ссылкам — помощь идёт напрямую в фонд.</p><div id="fundGrid" style="display:grid;gap:12px"></div></div>
+
+  <div class="card"><small>БЕЗ ДЕНЕГ, НО С ДУШОЙ</small><div style="display:grid;gap:8px;margin-top:10px;font-size:14px">
+    <div>♻️ Раздельный сбор мусора — пластик, стекло, батарейки в пункты приёма.</div>
+    <div>🐾 Помоги приюту: корм, лекарства, выгул собак или уход за кошками.</div>
+    <div>🌱 Посади дерево или цветок — даже один горшок на окне считается.</div>
+    <div>🧑‍🤝‍🧑 Пожилому соседу — сходи в магазин или просто позвони, поинтересуйся.</div>
+    <div>📚 Поделись книгами, вещами или едой с тем, кому это нужно.</div>
+  </div></div>
+
+  <div class="card"><small>СБОР СРЕДСТВ В СООБЩЕСТВЕ</small><p class="muted" style="margin:6px 0 10px">Укажи сумму и цель — сбор сохранится у тебя на устройстве.</p>
+    <form id="helpFundForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <input id="hfGoal" type="text" maxlength="100" placeholder="Например: помощь приюту «Ласка»" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
+      <div style="display:flex;gap:8px">
+        <input id="hfAmount" type="number" min="1" placeholder="Сумма" style="flex:1;background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
+        <button type="submit" class="btn">Добавить сбор</button>
+      </div>
+      <div id="hfMsg" style="font-size:13px;color:var(--ac);margin-top:6px"></div>
+    </form>
+    <div id="helpFundsList" style="margin-top:12px"></div>
+  </div>
+</section>
+
 <style>.aiB{max-width:88%;padding:10px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--card);word-wrap:break-word}.aiB.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}.aiQ{padding:8px 14px;border-radius:99px;border:1px solid var(--ln);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:inherit}
 .cb{display:flex;gap:8px;align-items:flex-end;max-width:85%;animation:in .35s both}
 .cb.me{align-self:flex-end;flex-direction:row-reverse}
@@ -808,39 +842,9 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 .cbB b{display:block;font-size:12px;opacity:.75;margin-bottom:2px}
 .cbB p{margin:0;line-height:1.35;word-break:break-word}
 .cbB small{display:block;font-size:10px;opacity:.6;margin-top:3px;text-align:right}
-
-/* Защита от выделения и копирования */
-body{user-select:none;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;-webkit-touch-callout:none}
-*{-webkit-user-drag:none}
 </style>
 <script>
 (function(){
-  /* Водяной знак */
-  console.log("%c MYSPACE — сделано балбесом по имени Дилшод. Не воруй, балбес. %c","color:#ff4d6d;font-size:20px;font-weight:bold","color:#fff;font-size:12px");
-
-  /* Привязка к домену */
-  const allowed=["d86388002-create.github.io","localhost","127.0.0.1"];
-  const host=window.location.hostname;
-  if(!allowed.includes(host)){
-    document.body.innerHTML='<div style="font-family:sans-serif;text-align:center;padding:40px;color:#ff4d6d"><h2>🚫 Доступ запрещён</h2><p>Этот сайт работает только на официальном домене MYSPACE.</p><p>Текущий домен: '+host+'</p></div>';
-    throw new Error("Несанкционированный домен");
-  }
-
-  /* Блокировка правой кнопки мыши */
-  document.addEventListener("contextmenu",e=>{e.preventDefault();return false},true);
-
-  /* Блокировка выделения текста */
-  document.addEventListener("selectstart",e=>{e.preventDefault();return false},true);
-
-  /* Блокировка перетаскивания */
-  document.addEventListener("dragstart",e=>{e.preventDefault();return false},true);
-
-  /* Блокировка клавиш разработчика (F12, Ctrl+Shift+I, Ctrl+U) */
-  document.addEventListener("keydown",e=>{
-    if(e.key==="F12"||(e.ctrlKey&&e.shiftKey&&e.key==="I")||(e.ctrlKey&&e.key==="U")||(e.ctrlKey&&e.shiftKey&&e.key==="C")){
-      e.preventDefault();return false;
-    }
-  },true);
 var KB=[
  {k:["что такое myspace","myspace","сайт","это"],q:"Что такое MYSPACE?",a:"MYSPACE — наш закрытый чат для своих: правила, люди, лента, игры и воспоминания в одном месте."},
  {k:["xp","заработать","очки","опыт","баллы"],q:"Как заработать XP?",a:"Заходи каждый день, играй в игры, выполняй задания и отвечай на вопрос дня. За это начисляется XP."},
@@ -954,7 +958,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-push class="on" style="color:var(--ac);">🔔</button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-push class="on" style="color:var(--ac);">🔔</button>
 </nav>
 <div id="musicDock" style="display:none"></div>
 
@@ -1655,7 +1659,7 @@ const profileMarkup=p=>{
   const ph=safePhoto(p.photo),dc=decoOf(p.deco);const avatarHtml='<span class="ph"'+dc.attr+'>'+(dc.photo||(ph?'<img src="'+esc(ph)+'" alt="">':esc(nm.trim()[0]||"?").toUpperCase()))+'</span>';const ttl=dc.title?' <span class="pill">'+esc(dc.title)+'</span>':"";
   const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>');return a;
 };
-watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory();drawPMSelect();});
+watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory()});
 watch("notifications",{by:"ts",n:30},list=>{communityNotices=list;drawNotifications();updateNoticeBadges()});
 watch("reports",{by:"ts",n:40},list=>{communityReports=list;setTimeout(drawAdminDesk,0)});
 watch("wall",{by:"ts",n:30},list=>{communityWall=list;drawSearch()});
@@ -1694,53 +1698,6 @@ openSheet=()=>{oldOpenSheet();syncProfileFields();drawAdminDesk()};
 $("me").addEventListener("click",()=>{syncProfileFields();drawAdminDesk()});
 /* Если пользователь уже авторизован при загрузке, показываем его данные в редакторе */
 syncProfileFields();drawDirectory();drawNotifications();setTimeout(drawAdminDesk,0);
-
-/* ---------- личные сообщения ---------- */
-let pms=[], pmReplying={};
-function pmSelf(){return user?(user.name||user.username||"Участник"):"Гость"};
-function pmUid(){return activityId()};
-function drawPMSelect(){
-  const sel=$("pmTo");if(!sel)return;
-  const opts=[];
-  C.admins.forEach(([e,n,role,h,txt])=>{const un=String(h||"").replace(/^@/,"");if(un)opts.push({uid:un,name:n,isAdmin:true})});
-  publicProfiles.forEach(p=>{const un=String(p.username||"").replace(/^@/,"");if(un&&!opts.find(x=>x.uid===un))opts.push({uid:un,name:p.displayName||p.name||"Участник",isAdmin:false})});
-  const me=pmUid();
-  sel.innerHTML='<option value="">Выбери получателя</option>'+opts.filter(x=>x.uid!==me).map(x=>'<option value="'+esc(x.uid)+'">'+esc(x.name)+(x.isAdmin?' · админ':"")+'</option>').join("");
-}
-function drawPMInbox(){
-  const box=$("pmInbox");if(!box)return;
-  const mine=pmUid(),isAdm=isCommunityAdmin();
-  const incoming=pms.filter(x=>x.to===mine).slice().reverse();
-  if(!incoming.length){box.innerHTML='<p class="muted">Входящих нет. Напиши первым 💜</p>';return}
-  box.innerHTML=incoming.map(x=>{
-    const from=publicProfiles.find(p=>String(p.username||"").replace(/^@/,"")===x.from)||C.admins.find(a=>String(a[3]||"").replace(/^@/,"")===x.from);
-    const fromName=x.fromName||(from?from[2]||from.displayName:"Участник");
-    const isAdmin=x.from==="admin"||(from&&C.admins.some(a=>String(a[3]||"").replace(/^@/,"")===x.from));
-    const showReply=isAdm&&!isAdmin&&!pmReplying[x.ts];
-    const adminBtn=showReply?'<button class="btn alt" style="font-size:11px;padding:6px 10px;margin-left:8px" onclick="pmToggleReply(\''+x.ts+'\')">Ответить</button>':"";
-    const replyBox=pmReplying[x.ts]?'<div style="margin-top:8px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--card)"><textarea class="field" id="pmReplyText'+x.ts+'" rows="2" placeholder="Твой ответ…"></textarea><div class="muted" id="pmReplyCnt'+x.ts+'">0 / 500</div><button class="btn" style="margin-top:6px" onclick="pmSendReply(\''+x.ts+'\')">Отправить ответ</button><div class="msg" id="pmReplyMsg'+x.ts+'"></div></div>':"";
-    return '<div class="card pm-row" style="padding:10px 12px;border-radius:12px;margin:6px 0;background:var(--card2);border:1px solid var(--ln)"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><b style="font-size:13px">'+esc(fromName)+(isAdmin?' <span class="pill" style="font-size:10px;padding:1px 6px;margin-left:6px">АДМИН</span>':"")+'</b><small>'+new Date(x.ts).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'</small></div><p style="margin:6px 0 0;color:var(--mu);font-size:14px">'+esc(x.text)+'</p>'+(x.reply?'<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--ln)"><b style="color:var(--ac2)">Ответ админа:</b> <p style="margin:4px 0 0;color:var(--tx);font-size:14px">'+esc(x.reply)+'</p></div>':"")+adminBtn+replyBox+'</div>';
-  }).join("");
-}
-function pmToggleReply(ts){pmReplying[ts]=!pmReplying[ts];drawPMInbox();}
-function pmSendReply(ts){
-  const text=$("pmReplyText"+ts).value.trim();if(!text){$("pmReplyMsg"+ts).textContent="Напиши ответ.";return}
-  const mine=pmUid(),target=pms.find(x=>x.ts===ts&&x.to===mine);
-  if(!target){$("pmReplyMsg"+ts).textContent="Сообщение не найдено.";return}
-  const ok=add("pms",{to:target.from,text,text,from:mine,fromName:pmSelf(),ts:Date.now(),reply:true});
-  if(ok){pms.unshift({to:target.from,text,text,from:mine,fromName:pmSelf(),ts:Date.now(),reply:true});delete pmReplying[ts];$("pmReplyText"+ts).value="";$("pmReplyCnt"+ts).textContent="0 / 500";$("pmReplyMsg"+ts).textContent="Ответ отправлен 💜";drawPMInbox();xp(5);}
-}
-$("pmSend").onclick=async()=>{
-  const to=$("pmTo").value.trim(),text=$("pmText").value.trim();
-  if(!to){$("pmMsg").textContent="Выбери получателя.";return}
-  if(!text){$("pmMsg").textContent="Напиши сообщение.";return}
-  $("pmSend").disabled=true;
-  const ok=await add("pms",{to,text,from:pmUid(),fromName:pmSelf(),ts:Date.now()});
-  if(ok){$("pmText").value="";$("pmCnt").textContent="0 / 500";$("pmMsg").textContent="Отправлено 💜";pms.unshift({to,text,from:pmUid(),fromName:pmSelf(),ts:Date.now()});drawPMInbox();xp(5);}
-  $("pmSend").disabled=false;
-};
-$("pmText").addEventListener("input",()=>{$("pmCnt").textContent=$("pmText").value.length+" / 500"});
-watch("pms",{by:"ts",n:100},list=>{pms=list;drawPMSelect();drawPMInbox();});
 
 /* ---------- музыка входа: генерируется прямо в браузере (файл не нужен) ---------- */
 (function(){
@@ -1995,7 +1952,7 @@ setInterval(()=>{if(Math.random()>0.7&&document.visibilityState==="visible"){
 {
   const answers = {
     rules: "В сообществе важно уважать участников, не оскорблять и не травить людей, не спамить и не публиковать чужие личные данные без разрешения. Полный список открыт во вкладке «Правила» 📜",
-    letter: "Открой «Люди» → «Письмо», напиши текст и нажми «Отправить админу». Сообщение уйдёт лично администрации в личные сообщения — только они его увидят.",
+    letter: "Открой «Помощь» → «Письмо», выбери тип (жалоба, благодарность или идея), напиши текст и отправь. Письмо придёт лично Дилшоду в Telegram. Можно отправить анонимно.",
     report: "Открой «Помощь» → «Жалоба». Опиши ситуацию спокойно и по возможности добавь подробности. Администрация сможет рассмотреть обращение.",
     admin: "Открой «Люди» → «Команда» и найди администрацию. Там можно посмотреть информацию об администраторах и перейти к доступным контактам.",
     login: "На главной странице нажми «Войти через Telegram» и подтверди вход в Telegram. Используй только официальный виджет на сайте.",
@@ -2019,79 +1976,35 @@ setInterval(()=>{if(Math.random()>0.7&&document.visibilityState==="visible"){
   }
 }
 
-/* ---------- письмо админу: отправляет ЛС через pms ---------- */
-{const say=(m,bad)=>{const el=$("letterMsg");el.textContent=m;el.classList.toggle("err",!!bad)};
-  $("letterText").addEventListener("input",()=>$("letterCnt").textContent=$("letterText").value.length+" / 500");
+/* ---------- личные письма: сохраняем в общую очередь админов Firebase ---------- */
+{let ltype="thanks";const box=$("letterTypes");
+  box.onclick=e=>{const b=e.target.closest("button");if(!b)return;ltype=b.dataset.t;$$("button",box).forEach(x=>x.classList.toggle("mine",x===b))};
+  $("letterText").addEventListener("input",()=>$("letterCnt").textContent=$("letterText").value.length+" / 800");
+  const say=(m,bad)=>{const el=$("letterMsg");el.textContent=m;el.classList.toggle("err",!!bad)};
   $("letterSend").onclick=async()=>{
     const text=$("letterText").value.trim();
-    if(text.length<3){say("Напиши хоть что-нибудь.",true);return}
-    if(!user){say("Сначала войди в аккаунт.",true);return}
-    // ищем админа в списке пользователей
-    const users=pmUsers();
-    const adminUser=users.find(u=>u.isAdmin);
-    if(!adminUser){say("Админ сейчас недоступен.",true);return}
-    $("letterSend").disabled=true;say("Отправляю админу…");lastErr="";
+    if($("letterHp").value)return;
+    if(text.length<5){say("Напиши чуть подробнее — хотя бы пару слов.",true);return}
+    if(Date.now()-LS.g("letterLast",0)<60000){say("Подожди минуту перед следующим письмом.",true);return}
+    const anon=$("letterAnon").checked;
+    const data={type:ltype,text:text.slice(0,800),anon,name:anon?"":($("letterName").value.trim()||curName().replace("@","")).slice(0,40),username:anon?"":String(user&&user.username||"").slice(0,33),author:anon?"Аноним":(curName()||"Участник"),ts:Date.now(),source:"private-letter"};
+    $("letterSend").disabled=true;say("Сохраняю обращение…");lastErr="";
     try{
-      const ok=await add("pms",{to:adminUser.uid,text:text.slice(0,500),from:activityId(),fromName:pmSelf(),ts:Date.now()});
-      if(ok){$("letterText").value="";$("letterCnt").textContent="0 / 500";say("Отправлено админу 💌");xp(5);}
-      else say("Не удалось отправить: "+(lastErr||"попробуй позже"),true);
-    }catch(e){say((e.message||"Ошибка")+". Текст остался в поле — попробуй позже.",true)}
+      const shared=!!fb;
+      const ok=await add("letters",data);
+      if(!ok)throw new Error(lastErr||"Не удалось сохранить обращение");
+      const letterShared=shared&&!lastErr;
+      // Жалобы из формы письма также попадают в общую очередь жалоб.
+      let reportOk=true;
+      if(ltype==="complaint")reportOk=await add("reports",{subject:"Жалоба из личного письма",details:text.slice(0,800),author:data.author,username:data.username,ts:data.ts,source:"private-letter"});
+      const allShared=letterShared&&(ltype!=="complaint"||(reportOk&&!lastErr));
+      LS.s("letterLast",Date.now());$("letterText").value="";$("letterCnt").textContent="0 / 800";
+      if(allShared){say(ltype==="complaint"?"Жалоба отправлена в общую очередь админов ✓":ltype==="wish"?"Желание отправлено в общую очередь админов ✓":ltype==="thanks"?"Благодарность отправлена администраторам ✓":"Идея отправлена администраторам ✓");confetti(innerWidth/2,innerHeight/2,["✉️","💜"])}
+      else say("Сохранено только на этом устройстве: общая база сейчас недоступна. Администраторы с других устройств пока не увидят запись.",true);
+    }catch(e){say((e.message||"Не удалось сохранить")+". Текст остался в поле — попробуй позже.",true)}
     $("letterSend").disabled=false;
   };
 }
-
-/* ---------- личные сообщения между участниками ---------- */
-let pms=[];
-
-function pmUsers(){
-  const out=[];
-  C.admins.forEach(([e,n,role,h,txt])=>{if(h)out.push({uid:h.replace(/^@/,""),name:n,photo:""})});
-  C.friends.forEach(([e,n,role,h,txt])=>{const m=String(h||"").match(/^@([A-Za-z][A-Za-z0-9_]{4,31})$/);if(m)out.push({uid:m[1],name:n,photo:""})});
-  publicProfiles.forEach(p=>{const u=String(p.username||"").replace(/^@/,"");if(u&&!out.find(x=>x.uid===u))out.push({uid:u,name:p.displayName||p.name||"Участник",photo:p.photo||""})});
-  const me=activityId();
-  return out.filter(x=>x.uid!==me);
-}
-
-function drawPMSelect(){
-  const sel=$("pmTo");if(!sel)return;
-  const users=pmUsers();
-  sel.innerHTML='<option value="">Выбери получателя…</option>'+users.map(u=>'<option value="'+esc(u.uid)+'">'+esc(u.name)+' (@'+esc(u.uid)+')</option>').join("");
-}
-
-function drawPMInbox(){
-  const box=$("pmInbox");if(!box)return;
-  const me=activityId();
-  const mine=pms.filter(x=>x.to===me||x.uid===me);
-  if(!mine.length){box.innerHTML='<p class="muted">Пока нет личных сообщений. Напиши первым!</p>';return}
-  box.innerHTML='';
-  [...mine].reverse().forEach(x=>{
-    const d=document.createElement("div");
-    d.className="cb "+(x.to===me?"me":"them");
-    const img=(x.photo&&photoOk(x.photo))?'<img src="'+esc(x.photo)+'" alt="">':esc((x.name||"?").trim()[0]||"?").toUpperCase();
-    const t=new Date(x.ts||Date.now()).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
-    d.innerHTML='<span class="mini">'+img+'</span><div class="cbB"><b>'+esc(x.name||"Участник")+'</b><p>'+esc(x.text||"")+'</p><small>'+t+' · '+(x.to===me?"тебе":"от тебя")+'</small></div>';
-    box.appendChild(d);
-  });
-  box.scrollTop=box.scrollHeight;
-}
-
-watch("pms",{by:"ts",n:100},list=>{pms=list;drawPMSelect();drawPMInbox();});
-
-$("pmText").addEventListener("input",()=>{$("pmCnt").textContent=$("pmText").value.length+" / 500"});
-
-$("pmSend").onclick=async()=>{
-  const to=$("pmTo").value.trim();
-  const text=$("pmText").value.trim();
-  if(!to){$("pmMsg").textContent="Выбери получателя.";return}
-  if(text.length<2){$("pmMsg").textContent="Напиши хоть пару слов.";return}
-  const recipient=pmUsers().find(u=>u.uid===to);
-  if(!recipient){$("pmMsg").textContent="Получатель не найден.";return}
-  $("pmSend").disabled=true;$("pmMsg").textContent="Отправляю…";
-  const ok=await add("pms",{to,text,name:curName()||"Участник",photo:user&&user.photo?user.photo:"",uid:activityId(),ts:Date.now()});
-  if(ok){$("pmText").value="";$("pmCnt").textContent="0 / 500";$("pmMsg").textContent="Отправлено "+recipient.name+" ✓";confetti(innerWidth/2,innerHeight/2,["💌","💜"]);xp(5);drawPMInbox()}
-  else $("pmMsg").textContent=(lastErr||"Не удалось отправить.");
-  $("pmSend").disabled=false;
-};
 
 /* ---------- админ-панель ---------- */
 // Вход по персональному специальному нику. Это клиентский замок, не серверная авторизация.
