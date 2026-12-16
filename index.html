@@ -453,7 +453,57 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .hol-time b{display:block;font-size:clamp(22px,7vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
 .hol-time span{font-size:11px;color:var(--mu);letter-spacing:.06em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){.garland i,.garland b{animation:none;opacity:.9}.garland b{transform:translateX(-50%)}}
-/* ===== /ПРАЗДНИЧНАЯ ТЕМА ===== */
+
+/* ===== ОЖИВЛЕНИЕ СТИЛЯ ===== */
+.aurora i:nth-child(4){background:#ffd36b;top:60%;left:60%;width:40vmax;height:40vmax;opacity:.15;animation-delay:-4s}
+.aurora i:nth-child(5){background:#c07bff;bottom:10%;left:10%;width:30vmax;height:30vmax;opacity:.2;animation-delay:-15s}
+.aurora i:nth-child(6){background:#00f2ff;top:10%;right:20%;width:45vmax;height:45vmax;opacity:.1;animation-delay:-9s}
+
+/* плавающие эмодзи на фоне */
+.float-emoji{position:fixed;z-index:-1;pointer-events:none;font-size:24px;opacity:.6;animation:floatEm 12s ease-in-out infinite}
+.float-emoji:nth-child(1){top:15%;left:5%;animation-delay:0s}
+.float-emoji:nth-child(2){top:40%;right:8%;animation-delay:-3s}
+.float-emoji:nth-child(3){bottom:20%;left:12%;animation-delay:-6s}
+.float-emoji:nth-child(4){top:65%;right:15%;animation-delay:-9s}
+@keyframes floatEm{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-20px) rotate(5deg)}}
+
+/* плавное появление карточек и секций */
+.reveal-up{opacity:0;transform:translateY(18px);animation:revealUp .6s ease forwards}
+@keyframes revealUp{to{opacity:1;transform:translateY(0)}}}
+
+/* карточка с лёгким подъёмом и свечением при наведении */
+.card.lift{transform:translateY(0)}
+.card.lift:hover{transform:translateY(-6px);border-color:var(--ac);box-shadow:0 20px 44px -24px var(--ac),0 0 20px rgba(155,123,255,.15)}
+
+/* кнопки с неоновым свечением и бликом */
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:translateX(-100%);transition:.6s}
+.btn:hover::after{transform:translateX(100%)}
+.btn.shine{box-shadow:0 0 20px rgba(155,123,255,.35)}
+.btn.shine:active{box-shadow:0 0 30px rgba(255,111,181,.5)}
+
+/* сегменты с подсветкой */
+.seg button{position:relative;overflow:hidden}
+.seg button::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);transition:.5s}
+.seg button.on::after{transform:translateX(100%)}
+
+/* иконки профиля с пульсом */
+.av{animation:avPop 2.5s ease-in-out infinite}
+@keyframes avPop{0%,100%{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac),0 10px 30px -6px var(--ac2)}50%{box-shadow:0 0 0 4px var(--bg),0 0 0 10px var(--ac2),0 15px 40px -8px var(--ac)}}
+
+/* статус-пили с пульсом онлайна */
+.status-badge.online .dot{box-shadow:0 0 8px rgba(34,197,94,.8),0 0 0 2px #22c55e}
+
+/* плитки меню с оживлением */
+.tiles button{position:relative;overflow:hidden}
+.tiles button:hover{transform:translateY(-4px);border-color:var(--ac);box-shadow:0 12px 28px -16px var(--ac)}
+.tiles button:active{transform:scale(.92)}
+
+/* статистика с пульсом цифр */
+.stats b{animation:statPop 3s ease-in-out infinite}
+@keyframes statPop{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+/* ===== /ОЖИВЛЕНИЕ СТИЛЯ ===== */
 </style>
 <script>
 /* Праздники: какой праздник сейчас активен (данные + выбор). Всё остальное — в основном скрипте. */
@@ -493,7 +543,9 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </script>
 </head>
 <body>
-<div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
+<div class="aurora"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="float-emoji">💫</div><div class="float-emoji">✨</div><div class="float-emoji">🌙</div><div class="float-emoji">💜</div><div class="float-emoji">🎯</div><div class="float-emoji">🚀</div>
+<div id="pbar"></div>
 <header><div id="brand"></div><button class="hbtn" id="me"></button><button id="theme" aria-label="Тема">◐</button></header>
 
 <main>
@@ -2458,6 +2510,11 @@ function helpFundsListRender(){
   helpFundsListRender();
   friendsRender();
   friendsUpdateBadge();
+
+  /* оживление карточек и плиток при загрузке */
+  $$(".card").forEach((c,i)=>{c.classList.add("lift","reveal-up");c.style.animationDelay=(i*0.08)+"s"});
+  $$(".tiles button").forEach((b,i)=>{b.classList.add("reveal-up");b.style.animationDelay=(i*0.06)+"s"});
+  $$(".stats div").forEach((s,i)=>{s.classList.add("reveal-up");s.style.animationDelay=(i*0.05)+"s"});
 })();
 
 
