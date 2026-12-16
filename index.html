@@ -639,14 +639,11 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 <!-- ЛЕНТА -->
 <section class="tab" id="t-feed">
   <div class="tag">Community feed</div><h2>Лента 💬</h2>
-  <div class="seg" data-g="feed"><button data-p="wall" class="on">💌 Стена</button><button data-p="news">📣 Новости<span class="notice-badge hide" data-notice-badge></span></button><button data-p="rev">⭐ Отзывы</button></div>
+  <div class="seg" data-g="feed"><button data-p="wall" class="on">💌 Стена</button><button data-p="rev">⭐ Отзывы</button></div>
   <div class="pane on" data-g="feed" data-p="wall">
     <p class="sub" style="margin-top:12px">Оставь тёплые слова. Их увидят все.</p>
     <div class="card form"><input type="text" id="wName" maxlength="40" placeholder="Твоё имя"><textarea id="wText" maxlength="200" placeholder="Напиши пожелание…"></textarea><div class="muted" id="wCnt" style="margin:4px 2px;font-size:12px">0 / 200</div><button class="btn" id="wSend">Отправить</button><div class="msg" id="wMsg"></div></div>
     <div class="notes" id="wGrid"></div>
-  </div>
-  <div class="pane" data-g="feed" data-p="news">    <div class="card"><small>ПОСЛЕДНИЕ СОБЫТИЯ · <span id="noticeUnread">Всё прочитано</span></small><div id="notificationList" class="muted">Пока уведомлений нет.</div></div>
-    <p class="muted">Уведомления появятся здесь, когда сайт или администратор отправит событие.</p>
   </div>
   <div class="pane" data-g="feed" data-p="rev"><h2 style="margin-top:14px">Отзывы о сайте 💬</h2><div class="grid" id="revGrid"></div><button class="btn" id="toWall" style="margin-top:14px">Оставить своё слово на Стене</button></div>
 </section>
@@ -785,52 +782,6 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   </div></div>
 </section>
 
-<!-- ===== ДОБРЫЕ НОВОСТИ ===== -->
-<section class="tab" id="t-goodnews">
-  <div class="center" style="margin:20px 0 18px"><div class="tag">ДОБРЫЕ НОВОСТИ</div><h2>🌍 Добрые новости мира</h2><p class="sub">Хорошие новости со всего света, переведённые на русский. Добавляй свои — они сохранятся у тебя на устройстве.</p></div>
-
-  <div class="card"><small>НОВОСТИ СЕГОДНЯ</small><div id="goodNewsGrid" style="display:grid;gap:12px;margin-top:12px"></div></div>
-
-  <div class="card"><small>ДОБАВИТЬ СВОЮ НОВОСТЬ</small>
-    <form id="goodNewsForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-      <input id="gnTitle" type="text" maxlength="120" placeholder="Заголовок новости" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
-      <textarea id="gnText" maxlength="500" placeholder="Что хорошего произошло?" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit;min-height:70px"></textarea>
-      <div style="display:flex;gap:8px">
-        <button type="submit" class="btn">Опубликовать</button>
-        <button type="button" class="btn alt" id="gnClear">Очистить мои</button>
-      </div>
-      <div id="gnMsg" style="font-size:13px;color:var(--ac);margin-top:6px"></div>
-    </form>
-  </div>
-</section>
-
-<!-- ===== ПОМОЧЬ ПЛАНЕТЕ ===== -->
-<section class="tab" id="t-help">
-  <div class="center" style="margin:20px 0 18px"><div class="tag">ПОМОЩЬ ПЛАНЕТЕ</div><h2>💚 Помочь планете и людям</h2><p class="sub">Фонды, способы помочь и сбор средств внутри сообщества. Каждое действие важно.</p></div>
-
-  <div class="card"><small>ПРОВЕРЕННЫЕ ФОНДЫ</small><p class="muted" style="margin:6px 0 12px">Переходи по ссылкам — помощь идёт напрямую в фонд.</p><div id="fundGrid" style="display:grid;gap:12px"></div></div>
-
-  <div class="card"><small>БЕЗ ДЕНЕГ, НО С ДУШОЙ</small><div style="display:grid;gap:8px;margin-top:10px;font-size:14px">
-    <div>♻️ Раздельный сбор мусора — пластик, стекло, батарейки в пункты приёма.</div>
-    <div>🐾 Помоги приюту: корм, лекарства, выгул собак или уход за кошками.</div>
-    <div>🌱 Посади дерево или цветок — даже один горшок на окне считается.</div>
-    <div>🧑‍🤝‍🧑 Пожилому соседу — сходи в магазин или просто позвони, поинтересуйся.</div>
-    <div>📚 Поделись книгами, вещами или едой с тем, кому это нужно.</div>
-  </div></div>
-
-  <div class="card"><small>СБОР СРЕДСТВ В СООБЩЕСТВЕ</small><p class="muted" style="margin:6px 0 10px">Укажи сумму и цель — сбор сохранится у тебя на устройстве.</p>
-    <form id="helpFundForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-      <input id="hfGoal" type="text" maxlength="100" placeholder="Например: помощь приюту «Ласка»" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
-      <div style="display:flex;gap:8px">
-        <input id="hfAmount" type="number" min="1" placeholder="Сумма" style="flex:1;background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
-        <button type="submit" class="btn">Добавить сбор</button>
-      </div>
-      <div id="hfMsg" style="font-size:13px;color:var(--ac);margin-top:6px"></div>
-    </form>
-    <div id="helpFundsList" style="margin-top:12px"></div>
-  </div>
-</section>
-
 <style>.aiB{max-width:88%;padding:10px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--card);word-wrap:break-word}.aiB.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}.aiQ{padding:8px 14px;border-radius:99px;border:1px solid var(--ln);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:inherit}
 .cb{display:flex;gap:8px;align-items:flex-end;max-width:85%;animation:in .35s both}
 .cb.me{align-self:flex-end;flex-direction:row-reverse}
@@ -958,7 +909,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-push class="on" style="color:var(--ac);">🔔</button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-push class="on" style="color:var(--ac);">🔔</button>
 </nav>
 <div id="musicDock" style="display:none"></div>
 
