@@ -995,6 +995,14 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
     <button class="btn alt" id="nickBtn">Войти по нику</button>
   </div>
   <div id="profPane" class="hide"></div>
+  <div id="profEdit" class="hide" style="margin-top:14px">
+    <h3>Редактировать профиль</h3>
+    <input type="text" id="profileDisplayName" maxlength="40" placeholder="Имя или ник" style="width:100%;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit;margin:6px 0">
+    <textarea id="profileAbout" maxlength="180" placeholder="Расскажи о себе…" style="width:100%;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit;margin:6px 0;min-height:70px"></textarea>
+    <input type="text" id="profileInterests" maxlength="100" placeholder="Интересы" style="width:100%;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit;margin:6px 0">
+    <div style="margin-top:12px;display:flex;align-items:center;gap:10px"><label style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;color:var(--tx);font-size:13px;cursor:pointer">📷 Загрузить аватарку<input type="file" id="profilePhoto" accept="image/*" hidden></label><div class="msg" id="profilePhotoMsg"></div></div>
+    <button class="btn" id="savePublicProfile">Сохранить профиль</button><div class="msg" id="profileMsg"></div>
+  </div>
   <button class="btn alt" id="sheetClose" style="margin-top:12px">Закрыть</button>
 </div></div>
 <div class="modal" id="detM"><div class="sheet center" id="detBox"></div></div>
@@ -1191,7 +1199,7 @@ const lvl=()=>Math.floor(xpv/60)+1, rank=()=>RANKS[Math.min(lvl()-1,RANKS.length
 function xp(n,quiet){const o=lvl();xpv+=n;LS.s("xp",xpv);if(user){recordActivity("action",n);saveCloudProfile()}if(!quiet)toast("+"+n+" XP ✨");if(lvl()>o){confetti(...mid());setTimeout(()=>toast("Новый уровень: "+lvl()+" 🎉"),900)}renderHead();renderProfile()}
 function unlock(id){if(have.includes(id)||!BADGES[id])return;have.push(id);LS.s("badges",have);saveCloudProfile();toast(BADGES[id][0]+" Бейдж: "+BADGES[id][1]);xp(15,true)}
 const curName=()=>user?(user.username||user.name||""):"";
-const photoOk=u=>{try{const x=new URL(u);return x.protocol==="https:"&&/(^|\.)(t\.me|telegram\.org|telesco\.pe|cdn-telegram\.org|telegram-cdn\.org|cdn4\.telegram-cdn\.org)$/.test(x.hostname)}catch(e){return false}};
+const photoOk=u=>{try{const x=new URL(u);return x.protocol==="https:"&&/(^|\.)(t\.me|telegram\.org|telesco\.pe|cdn-telegram\.org|telegram-cdn\.org|cdn4\.telegram-cdn\.org)$/.test(x.hostname)||u.startsWith("data:image/")}catch(e){return false}};
 function avatar(cls){let d={attr:"",photo:""};try{d=decoNow()}catch(e){}
   const p=d.photo||(user&&user.photo&&photoOk(user.photo)?'<img src="'+esc(user.photo)+'" alt="">':esc((user?user.name:"?").trim()[0]||"?").toUpperCase());
   return '<span class="ph'+(cls?" "+cls:"")+'"'+d.attr+'>'+p+'</span>'}
@@ -1229,7 +1237,7 @@ window.onTgAuth=async u=>{
   setUser({telegramId:String(u.id||""),name:[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||"Друг",username:u.username||"",photo:u.photo_url||"",verified});
 };
 function mountTg(){if(!C.tgBot)return;const t=document.createElement("script");t.async=true;t.src="https://telegram.org/js/telegram-widget.js?22";t.dataset.telegramLogin=C.tgBot;t.dataset.size="large";t.dataset.radius="14";t.dataset.onauth="onTgAuth(user)";t.dataset.requestAccess="write";$("tgBox").appendChild(t)}
-let openSheet=()=>{renderProfile();$("sheetM").classList.add("on")};
+let openSheet=()=>{renderProfile();if(user){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide");syncProfileFields();}else{$("loginPane").classList.remove("hide");$("profEdit").classList.add("hide");}$("sheetM").classList.add("on")};
 $("me").onclick=openSheet;$("heroLogin").onclick=openSheet;$("sheetClose").onclick=()=>$("sheetM").classList.remove("on");
 $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
   if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){$("nickErr").textContent="Ник: 5–32 символа, латиница, цифры и _";return}
