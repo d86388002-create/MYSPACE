@@ -1699,6 +1699,53 @@ $("me").addEventListener("click",()=>{syncProfileFields();drawAdminDesk()});
 /* Если пользователь уже авторизован при загрузке, показываем его данные в редакторе */
 syncProfileFields();drawDirectory();drawNotifications();setTimeout(drawAdminDesk,0);
 
+/* ---------- личные сообщения ---------- */
+let pms=[], pmReplying={};
+function pmSelf(){return user?(user.name||user.username||"Участник"):"Гость"};
+function pmUid(){return activityId()};
+function drawPMSelect(){
+  const sel=$("pmTo");if(!sel)return;
+  const opts=[];
+  C.admins.forEach(([e,n,role,h,txt])=>{const un=String(h||"").replace(/^@/,"");if(un)opts.push({uid:un,name:n,isAdmin:true})});
+  publicProfiles.forEach(p=>{const un=String(p.username||"").replace(/^@/,"");if(un&&!opts.find(x=>x.uid===un))opts.push({uid:un,name:p.displayName||p.name||"Участник",isAdmin:false})});
+  const me=pmUid();
+  sel.innerHTML='<option value="">Выбери получателя</option>'+opts.filter(x=>x.uid!==me).map(x=>'<option value="'+esc(x.uid)+'">'+esc(x.name)+(x.isAdmin?' · админ':"")+'</option>').join("");
+}
+function drawPMInbox(){
+  const box=$("pmInbox");if(!box)return;
+  const mine=pmUid(),isAdm=isCommunityAdmin();
+  const incoming=pms.filter(x=>x.to===mine).slice().reverse();
+  if(!incoming.length){box.innerHTML='<p class="muted">Входящих нет. Напиши первым 💜</p>';return}
+  box.innerHTML=incoming.map(x=>{
+    const from=publicProfiles.find(p=>String(p.username||"").replace(/^@/,"")===x.from)||C.admins.find(a=>String(a[3]||"").replace(/^@/,"")===x.from);
+    const fromName=x.fromName||(from?from[2]||from.displayName:"Участник");
+    const isAdmin=x.from==="admin"||(from&&C.admins.some(a=>String(a[3]||"").replace(/^@/,"")===x.from));
+    const showReply=isAdm&&!isAdmin&&!pmReplying[x.ts];
+    const adminBtn=showReply?'<button class="btn alt" style="font-size:11px;padding:6px 10px;margin-left:8px" onclick="pmToggleReply(\''+x.ts+'\')">Ответить</button>':"";
+    const replyBox=pmReplying[x.ts]?'<div style="margin-top:8px;padding:8px;border:1px solid var(--ln);border-radius:8px;background:var(--card)"><textarea class="field" id="pmReplyText'+x.ts+'" rows="2" placeholder="Твой ответ…"></textarea><div class="muted" id="pmReplyCnt'+x.ts+'">0 / 500</div><button class="btn" style="margin-top:6px" onclick="pmSendReply(\''+x.ts+'\')">Отправить ответ</button><div class="msg" id="pmReplyMsg'+x.ts+'"></div></div>':"";
+    return '<div class="card pm-row" style="padding:10px 12px;border-radius:12px;margin:6px 0;background:var(--card2);border:1px solid var(--ln)"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><b style="font-size:13px">'+esc(fromName)+(isAdmin?' <span class="pill" style="font-size:10px;padding:1px 6px;margin-left:6px">АДМИН</span>':"")+'</b><small>'+new Date(x.ts).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'</small></div><p style="margin:6px 0 0;color:var(--mu);font-size:14px">'+esc(x.text)+'</p>'+(x.reply?'<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--ln)"><b style="color:var(--ac2)">Ответ админа:</b> <p style="margin:4px 0 0;color:var(--tx);font-size:14px">'+esc(x.reply)+'</p></div>':"")+adminBtn+replyBox+'</div>';
+  }).join("");
+}
+function pmToggleReply(ts){pmReplying[ts]=!pmReplying[ts];drawPMInbox();}
+function pmSendReply(ts){
+  const text=$("pmReplyText"+ts).value.trim();if(!text){$("pmReplyMsg"+ts).textContent="Напиши ответ.";return}
+  const mine=pmUid(),target=pms.find(x=>x.ts===ts&&x.to===mine);
+  if(!target){$("pmReplyMsg"+ts).textContent="Сообщение не найдено.";return}
+  const ok=add("pms",{to:target.from,text,text,from:mine,fromName:pmSelf(),ts:Date.now(),reply:true});
+  if(ok){pms.unshift({to:target.from,text,text,from:mine,fromName:pmSelf(),ts:Date.now(),reply:true});delete pmReplying[ts];$("pmReplyText"+ts).value="";$("pmReplyCnt"+ts).textContent="0 / 500";$("pmReplyMsg"+ts).textContent="Ответ отправлен 💜";drawPMInbox();xp(5);}
+}
+$("pmSend").onclick=async()=>{
+  const to=$("pmTo").value.trim(),text=$("pmText").value.trim();
+  if(!to){$("pmMsg").textContent="Выбери получателя.";return}
+  if(!text){$("pmMsg").textContent="Напиши сообщение.";return}
+  $("pmSend").disabled=true;
+  const ok=await add("pms",{to,text,from:pmUid(),fromName:pmSelf(),ts:Date.now()});
+  if(ok){$("pmText").value="";$("pmCnt").textContent="0 / 500";$("pmMsg").textContent="Отправлено 💜";pms.unshift({to,text,from:pmUid(),fromName:pmSelf(),ts:Date.now()});drawPMInbox();xp(5);}
+  $("pmSend").disabled=false;
+};
+$("pmText").addEventListener("input",()=>{$("pmCnt").textContent=$("pmText").value.length+" / 500"});
+watch("pms",{by:"ts",n:100},list=>{pms=list;drawPMSelect();drawPMInbox();});
+
 /* ---------- музыка входа: генерируется прямо в браузере (файл не нужен) ---------- */
 (function(){
 const dock=$("musicDock");if(dock)dock.style.display="none";
