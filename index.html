@@ -61,6 +61,13 @@ h1 em,.grad{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--a
 .btn.alt{background:var(--card);color:var(--tx);border:1px solid var(--ln);box-shadow:none}
 .btn:disabled{opacity:.55}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
+.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:260px;margin:12px auto 0}
+.ttt-cell{aspect-ratio:1;width:100%;background:var(--card);border:1px solid var(--ln);border-radius:14px;display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--tx);cursor:pointer;transition:.15s}
+.ttt-cell:active{transform:scale(.92)}
+.ttt-cell.x{color:var(--ac3)}
+.ttt-cell.o{color:var(--ac2)}
+.ttt-cell.taken{cursor:default;opacity:.85}
+.ttt-hud{margin:8px 0 4px;font-size:14px;color:var(--mu)}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:relative;transition:transform .25s,border-color .25s,box-shadow .25s}
 .card:hover{border-color:var(--ac);box-shadow:0 14px 36px -20px var(--ac)}
 .card .ic{font-size:30px;display:block}
@@ -572,8 +579,15 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <input class="field" id="profileDisplayName" maxlength="40" placeholder="Как тебя называть">
       <textarea class="field" id="profileAbout" maxlength="180" rows="3" placeholder="Немного о себе — до 180 символов"></textarea>
       <input class="field" id="profileInterests" maxlength="100" placeholder="Интересы через запятую">
+      <div class="center" style="margin:10px 0 6px"><small>ТВОЙ СТАТУС</small></div>
+      <div class="seg" style="justify-content:center">
+        <button type="button" class="seg-btn on" data-status="online">🟢 Онлайн</button>
+        <button type="button" class="seg-btn" data-status="away">🟡 Не беспокоить</button>
+        <button type="button" class="seg-btn" data-status="sleeping">🟣 Сплю</button>
+      </div>
       <button class="btn" id="savePublicProfile">Сохранить профиль</button><div class="msg" id="profileMsg"></div>
       <div class="note">Публичный профиль не подтверждает личность. Настоящая проверка Telegram выполняется отдельно через сервер.</div>
+      <div class="card" style="margin-top:14px"><small>ТВОИ ДОСТИЖЕНИЯ 🏆</small><div id="myAchGrid" class="grid" style="margin-top:8px"></div></div>
     </div>
   </div>
 <div class="pane" data-g="people" data-p="faq">
@@ -667,7 +681,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 <!-- ИГРАТЬ -->
 <section class="tab" id="t-play">
   <div class="tag">Play together</div><h2>Играть 🎮</h2>
-  <div class="seg" data-g="play"><button data-p="game" class="on">🥨 Игра</button><button data-p="polls">🗳️ Опросы</button><button data-p="quiz">🧠 Викторина</button><button data-p="wheel">🎡 Колесо</button><button data-p="memo">🧩 Мемори</button><button data-p="shop">🛍 Магазин</button></div>
+  <div class="seg" data-g="play"><button data-p="game" class="on">🥨 Игра</button><button data-p="polls">🗳️ Опросы</button><button data-p="quiz">🧠 Викторина</button><button data-p="wheel">🎡 Колесо</button><button data-p="memo">🧩 Мемори</button><button data-p="ttt">❌⭕ Крестики</button><button data-p="shop">🛍 Магазин</button></div>
   <div class="pane on" data-g="play" data-p="game">
     <div class="gwrap">
       <div class="card"><div class="ghud"><span>Счёт: <b id="gScore">0</b></span><span>Время: <b id="gTime">20</b></span></div>
@@ -685,6 +699,15 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   <div class="pane" data-g="play" data-p="quiz"><div class="card" id="qBox" style="margin-top:14px"></div></div>
   <div class="pane" data-g="play" data-p="wheel"><div class="card center" style="margin-top:14px"><small>КОЛЕСО СУДЬБЫ</small><div class="wheel" id="wRes">🎡 Крутни и узнай!</div><button class="btn" id="wBtn">Крутить</button><div class="msg" id="wCd"></div></div></div>
   <div class="pane" data-g="play" data-p="memo"><div class="card" style="margin-top:14px"><div class="ghud"><span>Ходы: <b id="mmMoves">0</b></span><span>Рекорд: <b id="mmBest">–</b></span></div><div class="mmgrid" id="mmGrid"></div><button class="btn" id="mmNew">Новая игра</button><div class="msg" id="mmMsg"></div></div></div>
+  <div class="pane" data-g="play" data-p="ttt">
+    <div class="card center" style="margin-top:14px">
+      <small>КРЕСТИКИ-НОЛИКИ</small>
+      <div class="ttt-hud"><span>Ход: <b id="tttTurn">❌</b></span> · <span>Счёт: <b id="tttScore">0 : 0</b></span></div>
+      <div class="ttt-grid" id="tttGrid"></div>
+      <div class="msg" id="tttMsg"></div>
+      <button class="btn" id="tttNew">Новая игра</button>
+    </div>
+  </div>
   <div class="pane" data-g="play" data-p="shop"><div id="shopRoot" style="margin-top:14px"></div><input type="file" id="ownFile" accept="image/*" hidden></div>
 </section>
 
@@ -1284,15 +1307,45 @@ $("rulesGrid").onclick=e=>{const b=e.target.closest(".rule");if(!b)return;const 
   LS.s("rok",rok);drawRules();if(rok.length===C.rules.length){confetti(...mid());xp(20);unlock("rules")}};
 
 /* ---------- стена ---------- */
-watch("wall",{by:"ts",n:30},list=>{const g=$("wGrid");
-  if(!list.length){g.innerHTML='<div class="empty">Пока пусто. Оставь первое пожелание 💜</div>';return}
+function wallLikeKey(x){return x.id||(x.ts||0)+"_"+(x.name||"anon")}
+function toggleWallLike(x){
+  if(!user){toast("Сначала войди в аккаунт");return}
+  const uid=activityId();const likes=x.likes||[];
+  const already=likes.includes(uid);
+  const nLikes=already?likes.filter(v=>v!==uid):[...likes,uid];
+  const id=x.id||("w_"+Date.now()+"_"+Math.random().toString(36).slice(2,6));
+  add("wall",{id:id,text:x.text,name:x.name,ts:x.ts,likes:nLikes,uid:x.uid||"",edited:x.edited||false});
+  drawWall();
+}
+function drawWallEditForm(x){
+  const d=document.createElement("div");d.className="card";d.style.marginTop="8px";
+  d.innerHTML='<textarea class="field" id="wallEditText" rows="2" style="width:100%;margin-bottom:6px">'+esc(x.text||"")+'</textarea><div style="display:flex;gap:8px"><button class="btn alt" id="wallEditSave">Сохранить</button><button class="btn alt" id="wallEditCancel">Отмена</button></div><div class="msg" id="wallEditMsg"></div>';
+  $("wGrid").appendChild(d);
+  $("wallEditSave").onclick=async()=>{
+    const nt=$("wallEditText").value.trim().slice(0,200);if(!nt){$("wallEditMsg").textContent="Напиши текст";return}
+    const id=x.id||("w_"+x.ts+"_"+Math.random().toString(36).slice(2,6));
+    await add("wall",{id:id,text:nt,name:x.name,ts:x.ts,likes:x.likes||[],uid:x.uid||"",edited:true});
+    drawWall();
+  };
+  $("wallEditCancel").onclick=drawWall;
+}
+function drawWall(){
+  const g=$("wGrid");watch("wall",{by:"ts",n:30},list=>{if(!list.length){g.innerHTML='<div class="empty">Пока пусто. Оставь первое пожелание 💜</div>';return}
   g.innerHTML="";list.forEach((x,i)=>{const d=document.createElement("div");d.className="sticky";d.style.setProperty("--r",(((i*37)%7)-3)+"deg");
-    const p=document.createElement("p");p.textContent=x.text;const s=document.createElement("small");s.textContent=(x.name||"Аноним")+" · "+new Date(x.ts).toLocaleDateString("ru-RU");d.append(p,s);g.appendChild(d)})});
+    const uid=activityId();const likes=x.likes||[];const already=likes.includes(uid);const mine=x.uid===uid||x.name===chatSelf();
+    const p=document.createElement("p");p.textContent=x.text;const s=document.createElement("small");
+    s.innerHTML=(x.name||"Аноним")+renderStatusBadge(x.status||"online")+" · "+new Date(x.ts).toLocaleDateString("ru-RU")+(x.edited?" <small style='color:var(--mu)'>[ред.]</small>":"");
+    const likeBtn=document.createElement("button");likeBtn.className="btn alt";likeBtn.style.marginTop="6px";likeBtn.style.padding="6px 10px";likeBtn.style.fontSize="13px";likeBtn.innerHTML=(already?"❤️":"🤍")+" <b>"+(x.likes||[]).length+"</b>";likeBtn.onclick=()=>toggleWallLike(x);
+    d.append(p,s,likeBtn);
+    if(mine){const ed=document.createElement("button");ed.className="btn alt";ed.style.marginLeft="6px";ed.style.padding="6px 10px";ed.style.fontSize="13px";ed.innerHTML="✏️ ред.";ed.onclick=()=>{drawWallEditForm(x);};d.append(ed)}
+    g.appendChild(d)})});
+}
+drawWall();
 $("wSend").onclick=async()=>{const text=$("wText").value.trim(),name=$("wName").value.trim().slice(0,40)||"Аноним";
   if(!text){$("wMsg").textContent="Напиши пару слов.";return}
   if(Date.now()-LS.g("wallLast",0)<30000){$("wMsg").textContent="Подожди немного перед следующим.";return}
   $("wSend").disabled=true;
-  if(await add("wall",{text:text.slice(0,200),name,ts:Date.now()})){$("wText").value="";$("wMsg").textContent="Отправлено 💜";LS.s("wallLast",Date.now());confetti(innerWidth/2,innerHeight/2,["💌","💜"]);xp(10);unlock("wall");aiReport(text,"wall",name)}
+  if(await add("wall",{text:text.slice(0,200),name,ts:Date.now(),likes:[],uid:activityId(),status:curStatus()})){$("wText").value="";$("wMsg").textContent="Отправлено 💜";LS.s("wallLast",Date.now());confetti(innerWidth/2,innerHeight/2,["💌","💜"]);xp(10);unlock("wall");checkAchievements("wall");aiReport(text,"wall",name)}
   $("wSend").disabled=false};
 $("wText").addEventListener("input",()=>{$("wCnt").textContent=$("wText").value.length+" / 200"});
 $("wText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("wSend").click()}});
@@ -1312,17 +1365,28 @@ watch("chat",{by:"ts",n:60},list=>{
     const img=(x.photo&&photoOk(x.photo))?'<img src="'+esc(x.photo)+'" alt="">':letter;
     const t=new Date(x.ts||Date.now()).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
     const msgId=x.ts||i;
-    d.innerHTML='<div class="mini">'+img+'</div><div class="cbB"><b>'+esc(who)+'</b><p>'+esc(x.text||"")+'</p><small>'+t+'</small></div>';
+    let editHtml="";
+    if(mine){editHtml='<button class="btn alt" style="font-size:11px;padding:2px 8px;border-radius:8px;margin-left:6px" onclick="editChatMsg(\''+String(msgId).replace(/'/g,"\\'")+'\')">✏️</button>'}
+    d.innerHTML='<div class="mini">'+img+'</div><div class="cbB"><b>'+esc(who)+renderStatusBadge(x.status||"online")+editHtml+'</b><p id="chatMsg_'+msgId+'">'+esc(x.text||"")+'</p><small>'+t+(x.edited?" <small style=\'color:var(--mu)\'>[ред.]</small>":"")+'</small></div>';
     box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
 });
+function editChatMsg(id){
+  const box=$("chatBox");const p=document.getElementById("chatMsg_"+id);if(!p)return;
+  const old=p.textContent;const ta=document.createElement("textarea");ta.className="field";ta.value=old;ta.rows=2;ta.style.width="100%";ta.style.marginBottom="6px";
+  const save=document.createElement("button");save.className="btn alt";save.textContent="Сохранить";const cancel=document.createElement("button");cancel.className="btn alt";cancel.textContent="Отмена";
+  const wrap=document.createElement("div");wrap.className="card";wrap.style.marginTop="6px";wrap.append(ta,save,cancel);
+  p.parentNode.insertBefore(wrap,p.nextSibling);
+  save.onclick=async()=>{const nt=ta.value.trim().slice(0,300);if(!nt)return;watch("chat",{by:"ts",n:60},list=>{const m=list.find(x=>String(x.ts||0)===id||String(x.ts||0)===String(id));if(m){add("chat",{id:id,text:nt,name:m.name,ts:m.ts,uid:m.uid||activityId(),username:m.username||"",photo:m.photo||"",edited:true});drawWall?drawWall():null;}});wrap.remove();};
+  cancel.onclick=()=>wrap.remove();
+}
 $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const text=$("chatIn").value.trim();if(!text)return;
   $("chatSend").disabled=true;
-  const ok=await add("chat",{text:text.slice(0,300),name:chatSelf(),uid:activityId(),username:(user&&user.username)||"",photo:(user&&photoOk(user.photo))?user.photo:"",ts:Date.now()});
-  if(ok){$("chatIn").value="";xp(2);
+  const ok=await add("chat",{text:text.slice(0,300),name:chatSelf(),uid:activityId(),username:(user&&user.username)||"",photo:(user&&photoOk(user.photo))?user.photo:"",status:curStatus(),ts:Date.now()});
+  if(ok){$("chatIn").value="";xp(2);checkAchievements("chat");
     const scan=aiReport(text,"chat",chatSelf());
     if(scan.level>=3)toast("⚠️ ИИ заметил грубость — админы увидят это сообщение");
     if(aiAutoOn){const r=aiChatReply(text);if(r)setTimeout(()=>{aiSay(r)},900+Math.random()*900)}
@@ -1560,6 +1624,24 @@ function drawSearch(){const q=($("communitySearch")?.value||"").trim().toLowerCa
   communityMemories.forEach(p=>{if(String(p.text||"").toLowerCase().includes(q))hits.push("Воспоминание: "+String(p.text).slice(0,100))});
   box.innerHTML="";if(!hits.length){box.textContent="Ничего не найдено.";return}hits.slice(0,25).forEach(t=>{const d=document.createElement("div");d.className="notice";d.textContent=t;box.appendChild(d)})
 }
+
+/* ---------- ачивки пользователя ---------- */
+function getMyAchs(){const a=LS.g("myAchs",[]);return Array.isArray(a)?a:[]}
+function unlockAch(i){const a=getMyAchs();if(!a.includes(i)){a.push(i);LS.s("myAchs",a);toast("Достижение разблокировано: "+C.achievements[i][1]+" 🏆");drawMyAchievements();xp(5);}}
+function isAchUnlocked(i){return getMyAchs().includes(i)}
+function checkAchievements(kind){
+  const a=getMyAchs();
+  if(kind==="chat"&&!a.includes(1))unlockAch(1);
+  if(kind==="wall"&&!a.includes(2))unlockAch(2);
+  if(kind==="reviews"&&!a.includes(3))unlockAch(3);
+  if(kind==="letter"&&!a.includes(4))unlockAch(4);
+  if(!a.includes(0))unlockAch(0);
+}
+function drawMyAchievements(){
+  const box=$("myAchGrid");if(!box)return;
+  const my=getMyAchs();
+  box.innerHTML=C.achievements.map((r,i)=>'<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;'+(my.includes(i)?"":"opacity:.5;filter:grayscale(1)")+'"><span style="font-size:24px">'+r[0]+'</span><div style="flex:1"><b>'+esc(r[1])+'</b><div class="muted" style="font-size:12px">'+esc(r[2])+'</div></div>'+(my.includes(i)?'<span style="color:var(--ac);font-weight:700">✓</span>':'<span style="color:var(--mu)">🔒</span>')+'</div>').join("");
+}
 $("communitySearch").addEventListener("input",drawSearch);
 function unreadNoticeCount(){const seen=LS.g("noticeReadAt",0);return communityNotices.filter(n=>(Number(n.ts)||0)>seen).length}
 function updateNoticeBadges(){const count=unreadNoticeCount();document.querySelectorAll("[data-notice-badge]").forEach(el=>{el.textContent=count?String(count):"";el.classList.toggle("hide",!count)});const heading=$("noticeUnread");if(heading)heading.textContent=count?count+" новых":"Всё прочитано"}
@@ -1567,9 +1649,17 @@ function drawNotifications(){const box=$("notificationList");if(!box)return;box.
 function drawAdminDesk(){const box=$("adminDeskContent");if(!box)return;if(!adminPanelOpen()){box.textContent="Этот раздел доступен после подтверждения Telegram и ввода секретного кода в админ-панели.";return}
   box.innerHTML="";if(!communityReports.length){box.textContent="Новых обращений пока нет.";return}communityReports.forEach(r=>{const d=document.createElement("div");d.className="notice";const b=document.createElement("b");b.textContent=String(r.subject||"Обращение");const p=document.createElement("p");p.textContent=String(r.details||"");const sm=document.createElement("small");sm.textContent=(r.author||"Участник")+" · "+(r.ts?new Date(r.ts).toLocaleString("ru-RU"):"");d.append(b,p,sm);box.appendChild(d)})
 }
+/* ---------- статус пользователя ---------- */
+const STATUS_LABELS={online:"🟢 Онлайн",away:"🟡 Не беспокоить",sleeping:"🟣 Сплю"};
+function statusEmoji(s){return s==="online"?"🟢":s==="away"?"🟡":"🟣"};
+function statusText(s){return STATUS_LABELS[s]||"🟢 Онлайн"};
+function renderStatusBadge(s){return `<span class="status-badge" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--ln);color:var(--tx);margin-left:6px">${statusEmoji(s)}<small>${statusText(s)}</small></span>`;}
+$$(".seg-btn[data-status]").forEach(b=>b.addEventListener("click",function(){$$(".seg-btn[data-status]").forEach(x=>x.classList.remove("on"));this.classList.add("on")}));
+function curStatus(){const b=document.querySelector(".seg-btn[data-status].on");return b?b.dataset.status:"online"}
+
 $("savePublicProfile").onclick=async()=>{if(!user){$("profileMsg").textContent="Сначала войди в аккаунт.";return}
-  const displayName=$("profileDisplayName").value.trim().slice(0,40)||user.name||"Участник",about=$("profileAbout").value.trim().slice(0,180),interests=$("profileInterests").value.trim().slice(0,100);
-  const data={displayName,about,interests,username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()};
+  const displayName=$("profileDisplayName").value.trim().slice(0,40)||user.name||"Участник",about=$("profileAbout").value.trim().slice(0,180),interests=$("profileInterests").value.trim().slice(0,100),status=curStatus();
+  const data={displayName,about,interests,status,username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()};
   user.displayName=displayName;user.about=about;user.interests=interests;LS.s("user",user);renderHead();
   const ok=await add("profiles",data);$("profileMsg").textContent=ok?"Профиль сохранён. Если Firebase недоступен, он может быть виден только на этом устройстве.":(lastErr||"Не удалось сохранить профиль.");
 };
@@ -1578,7 +1668,7 @@ $("sendReport").onclick=async()=>{const subject=$("reportSubject").value.trim(),
 };
 function syncProfileFields(){if(!user)return;$("profileDisplayName").value=user.displayName||user.name||"";$("profileAbout").value=user.about||"";$("profileInterests").value=user.interests||""}
 const oldOpenSheet=openSheet;
-openSheet=()=>{oldOpenSheet();syncProfileFields();drawAdminDesk()};
+openSheet=()=>{oldOpenSheet();syncProfileFields();drawAdminDesk();drawMyAchievements();checkAchievements("profile")};
 $("me").addEventListener("click",()=>{syncProfileFields();drawAdminDesk()});
 /* Если пользователь уже авторизован при загрузке, показываем его данные в редакторе */
 syncProfileFields();drawDirectory();drawNotifications();setTimeout(drawAdminDesk,0);
@@ -1883,7 +1973,7 @@ setInterval(()=>{if(Math.random()>0.7&&document.visibilityState==="visible"){
       if(ltype==="complaint")reportOk=await add("reports",{subject:"Жалоба из личного письма",details:text.slice(0,800),author:data.author,username:data.username,ts:data.ts,source:"private-letter"});
       const allShared=letterShared&&(ltype!=="complaint"||(reportOk&&!lastErr));
       LS.s("letterLast",Date.now());$("letterText").value="";$("letterCnt").textContent="0 / 800";
-      if(allShared){say(ltype==="complaint"?"Жалоба отправлена в общую очередь админов ✓":ltype==="wish"?"Желание отправлено в общую очередь админов ✓":ltype==="thanks"?"Благодарность отправлена администраторам ✓":"Идея отправлена администраторам ✓");confetti(innerWidth/2,innerHeight/2,["✉️","💜"])}
+      if(allShared){say(ltype==="complaint"?"Жалоба отправлена в общую очередь админов ✓":ltype==="wish"?"Желание отправлено в общую очередь админов ✓":ltype==="thanks"?"Благодарность отправлена администраторам ✓":"Идея отправлена администраторам ✓");confetti(innerWidth/2,innerHeight/2,["✉️","💜"]);checkAchievements("letter")}
       else say("Сохранено только на этом устройстве: общая база сейчас недоступна. Администраторы с других устройств пока не увидят запись.",true);
     }catch(e){say((e.message||"Не удалось сохранить")+". Текст остался в поле — попробуй позже.",true)}
     $("letterSend").disabled=false;
@@ -2057,6 +2147,19 @@ function drawDQ(){
       if(pairs===E8.length){const b=best();if(!b||moves<b){LS.s("mmBest",moves);showBest()}$("mmMsg").textContent="Победа за "+moves+" ходов 🎉";confetti(...mid());xp(Math.max(5,25-moves))}}
     else{lock=true;const f=first;first=null;setTimeout(()=>{f.classList.remove("up");c.classList.remove("up");lock=false},700)}};
   $("mmNew").onclick=newGame;newGame()}
+
+/* ---------- крестики-нолики ---------- */
+{let tttBoard=["","","","","","","","",""],tttTurn="x",tttGameOver=false,tttScoreX=LS.g("tttX",0),tttScoreO=LS.g("tttO",0);
+  const tttWins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function tttDraw(){const g=$("tttGrid");g.innerHTML="";tttBoard.forEach((v,i)=>{const b=document.createElement("button");b.className="ttt-cell"+(v?" taken":"")+(v==="x"?" x":v==="o"?" o":"");b.textContent=v==="x"?"❌":v==="o"?"⭕":"";b.onclick=()=>tttClick(i);g.appendChild(b)});
+    $("tttTurn").textContent=tttGameOver?"Игра окончена":(tttTurn==="x"?"❌":"⭕");$("tttScore").textContent=tttScoreX+" : "+tttScoreO}
+  function tttClick(i){if(tttGameOver||tttBoard[i])return;tttBoard[i]=tttTurn;tttDraw();
+    const w=tttWins.find(c=>c.every(j=>tttBoard[j]===tttTurn));
+    if(w){tttGameOver=true;tttTurn==="x"?tttScoreX++:tttScoreO++;LS.s("tttX",tttScoreX);LS.s("tttO",tttScoreO);$("tttMsg").textContent=tttTurn==="x"?"Победили крестики ❌":"Победили нолики ⭕";confetti(...mid());xp(5);checkAchievements("game")}
+    else if(tttBoard.every(Boolean)){$("tttMsg").textContent="Ничья 🤝";xp(2)}
+    else{tttTurn=tttTurn==="x"?"o":"x";tttDraw()}}
+  function tttNew(){tttBoard=["","","","","","","","",""];tttTurn="x";tttGameOver=false;$("tttMsg").textContent="";tttDraw()}
+  $("tttNew").onclick=tttNew;tttDraw()}
 {const T=["Какой был твой самый смешной момент в чате?","Если бы чат был страной, как бы она называлась?","Какую песню включить на всех?","Что вкусное ты ел(а) сегодня?","Кому в чате хочешь сказать «спасибо»?","Какой фильм этого года тебе понравился больше всех?","Какую суперспособность выбрал(а) бы?","Что бы ты сделал(а) с выходным в 48 часов?","Какая у тебя самая странная привычка?","Куда бы поехал(а) прямо сейчас?"];let ti=-1;
   const next=()=>{let n;do{n=Math.floor(Math.random()*T.length)}while(n===ti);ti=n;$("topicBox").textContent=T[n]};
   $("topicBtn").onclick=()=>{next();xp(1,true)};
