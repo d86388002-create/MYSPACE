@@ -24,10 +24,10 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-app
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 a{color:inherit}
 .aurora{position:fixed;inset:0;z-index:-2;overflow:hidden}
-.aurora i{position:absolute;width:40vmax;height:40vmax;border-radius:50%;filter:blur(70px);opacity:.28;animation:fl 18s ease-in-out infinite alternate}
-.aurora i:nth-child(1){background:var(--ac);top:-15vmax;left:-10vmax}
-.aurora i:nth-child(2){background:var(--ac2);bottom:-15vmax;right:-10vmax;animation-delay:-6s}
-.aurora i:nth-child(3){background:var(--ac3);top:35%;left:40%;width:30vmax;height:30vmax;opacity:.15;animation-delay:-10s}
+.aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(100px);opacity:.38;animation:fl 20s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:var(--ac);top:-20vmax;left:-15vmax}
+.aurora i:nth-child(2){background:var(--ac2);bottom:-20vmax;right:-15vmax;animation-delay:-7s}
+.aurora i:nth-child(3){background:var(--ac3);top:30%;left:35%;width:35vmax;height:35vmax;opacity:.2;animation-delay:-12s}
 @keyframes fl{to{transform:translate(9vmax,7vmax) scale(1.2)}}
 header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--nav);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--ln)}
 #brand{font-weight:800;letter-spacing:.1em;font-size:17px;margin-right:auto;user-select:none;flex:none}
@@ -39,14 +39,11 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px
 main{max-width:1000px;margin:0 auto;padding:18px 16px calc(100px + env(safe-area-inset-bottom,0px))}
 .tab{display:none;animation:in .4s}.tab.on{display:block}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
-#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));background:var(--nav);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--ln);box-shadow:0 -12px 32px -12px rgba(0,0,0,.35)}
-#tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:16px;color:var(--mu);font-size:9px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;transition:.25s cubic-bezier(.2,.8,.2,1);border:none;background:transparent;cursor:pointer;position:relative}
-#tabbar button:active{transform:scale(.92)}
-#tabbar b{font-size:20px;transition:.25s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
-#tabbar button.on{color:var(--ac);background:rgba(108,140,255,.12);border:1px solid rgba(108,140,255,.35);box-shadow:0 0 16px rgba(108,140,255,.25),inset 0 0 8px rgba(108,140,255,.15)}
-#tabbar button.on b{transform:translateY(-2px) scale(1.25);filter:drop-shadow(0 0 8px var(--ac))}
-#tabbar .badge{position:absolute;top:6px;right:4px;width:7px;height:7px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 8px #ff4d6d;opacity:0;transition:opacity .2s;pointer-events:none}
-#tabbar .badge.show{opacity:1}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--nav);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--ln)}
+#tabbar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 1px;border-radius:14px;color:var(--mu);font-size:10px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;transition:.2s}
+#tabbar b{font-size:21px;transition:.2s}
+#tabbar button.on{color:var(--tx);background:var(--card2)}
+#tabbar button.on b{transform:translateY(-2px) scale(1.15)}
 .tag{color:var(--ac);font-size:12px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;transition:opacity .4s}
 h1{font-size:clamp(34px,9vw,70px);line-height:1.05;margin:10px 0;font-weight:800;letter-spacing:-.02em}
 h2{font-size:clamp(24px,5vw,36px);margin:4px 0 6px;font-weight:800}
@@ -64,13 +61,6 @@ h1 em,.grad{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--a
 .btn.alt{background:var(--card);color:var(--tx);border:1px solid var(--ln);box-shadow:none}
 .btn:disabled{opacity:.55}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:16px}
-.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:260px;margin:12px auto 0}
-.ttt-cell{aspect-ratio:1;width:100%;background:var(--card);border:1px solid var(--ln);border-radius:14px;display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--tx);cursor:pointer;transition:.15s}
-.ttt-cell:active{transform:scale(.92)}
-.ttt-cell.x{color:var(--ac3)}
-.ttt-cell.o{color:var(--ac2)}
-.ttt-cell.taken{cursor:default;opacity:.85}
-.ttt-hud{margin:8px 0 4px;font-size:14px;color:var(--mu)}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);position:relative;transition:transform .25s,border-color .25s,box-shadow .25s}
 .card:hover{border-color:var(--ac);box-shadow:0 14px 36px -20px var(--ac)}
 .card .ic{font-size:30px;display:block}
@@ -168,12 +158,12 @@ h1 em,.grad{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--a
 /* livelier */
 .card{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .3s}
 .card:hover{transform:translateY(-3px);box-shadow:0 16px 36px -16px var(--ac)}
-.notice-badge{}
+.notice-badge{animation:pulse-b 2.2s ease-in-out infinite}
 @keyframes pulse-b{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 #chatSend:hover{transform:translateY(-2px) scale(1.06);box-shadow:0 12px 26px -10px var(--ac)}
 #chatSend:active{transform:scale(.96)}
 .cb{animation:in .4s cubic-bezier(.2,.8,.2,1) both}
-.person .av{animation:none}
+.person .av{animation:pulse-av 3s ease-in-out infinite}
 @keyframes pulse-av{0%,100%{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac),0 10px 30px -6px var(--ac2)}50%{box-shadow:0 0 0 4px var(--bg),0 0 0 8px var(--ac2),0 14px 40px -4px var(--ac)}}
 .btn{position:relative;overflow:hidden}
 .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:translateX(-100%);transition:none}
@@ -187,7 +177,7 @@ h1 em,.grad{font-style:normal;background:linear-gradient(90deg,var(--ac),var(--a
 .moods button:hover,.tiles button:hover{transform:scale(1.08)}
 .hi{animation:pop-in .5s}
 @keyframes pop-in{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
-.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc97;margin-right:6px}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc97;margin-right:6px;animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.35}}
 .float-btn{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:25;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:22px;display:grid;place-items:center;box-shadow:0 8px 24px -6px var(--ac);border:0;transition:.2s}
 .float-btn:active{transform:scale(.9)}
@@ -214,8 +204,10 @@ h1 em,.grad{background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac3));ba
 .btn::after{display:block}
 .card{border-radius:18px;backdrop-filter:blur(10px)}
 .card:hover{transform:translateY(-3px);box-shadow:0 16px 36px -16px var(--ac);border-color:var(--ac)}
-
-.person .av{animation:none}
+#tabbar{overflow-x:auto;justify-content:flex-start;gap:4px;scrollbar-width:none}#tabbar::-webkit-scrollbar{display:none}#tabbar button{font-size:10px;flex:0 0 auto;min-width:64px}
+#tabbar button.on{background:var(--card2)}
+#tabbar b{font-size:19px}
+.person .av{animation:pulse-av 3s ease-in-out infinite}
 .nm{background:linear-gradient(90deg,var(--tx),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
 .role{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff}
 .sticky{transform:rotate(var(--r,0deg));border-radius:6px 22px 22px 22px;background:var(--card2)}
@@ -409,18 +401,6 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 #t-admin .adm-item-actions .danger{color:#e77b83}
 #t-admin .adm-status{font-size:10px;font-weight:800;border-radius:99px;padding:4px 8px;background:#d9a64a22;color:#d9a64a;width:max-content}
 #t-admin .adm-status.done{background:#45bf8a22;color:#45bf8a}
-.status-pill{border:none;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.25s;white-space:nowrap;letter-spacing:.3px}
-.status-pill:hover{transform:translateY(-2px);filter:brightness(1.15)}
-.status-pill.on{border:2px solid rgba(255,255,255,.35);transform:scale(1.05)}
-.status-pill span:last-child{font-size:12px}
-.status-pulse{animation:pulse 2s infinite}
-.status-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--ln);color:var(--tx);margin-left:6px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.status-badge.online{color:#4ade80;border-color:#4ade80;box-shadow:0 0 12px rgba(74,222,128,.35)}
-.status-badge.away{color:#fbbf24;border-color:#fbbf24;box-shadow:0 0 12px rgba(251,191,36,.35)}
-.status-badge.sleeping{color:#a855f7;border-color:#a855f7;box-shadow:0 0 12px rgba(168,85,247,.35)}
-.status-badge.online .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;animation:pulse 2s infinite}
-.status-badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 #t-admin .adm-analytics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 #t-admin .adm-metric{padding:15px;border:1px solid var(--ln);border-radius:16px;background:var(--card)}
 #t-admin .adm-metric b{font-size:25px;display:block;font-variant-numeric:tabular-nums}
@@ -454,63 +434,7 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .hol-time b{display:block;font-size:clamp(22px,7vw,34px);line-height:1.1;font-variant-numeric:tabular-nums}
 .hol-time span{font-size:11px;color:var(--mu);letter-spacing:.06em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){.garland i,.garland b{animation:none;opacity:.9}.garland b{transform:translateX(-50%)}}
-
-/* ===== ОЖИВЛЕНИЕ СТИЛЯ ===== */
-/* плавающие эмодзи на фоне — меньше, реже */
-.float-emoji{position:fixed;z-index:-1;pointer-events:none;font-size:20px;opacity:.45;animation:floatEm 14s ease-in-out infinite}
-.float-emoji:nth-child(1){top:20%;left:5%;animation-delay:0s}
-.float-emoji:nth-child(2){top:50%;right:10%;animation-delay:-5s}
-.float-emoji:nth-child(3){bottom:25%;left:8%;animation-delay:-10s}
-@keyframes floatEm{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-16px) rotate(4deg)}}
-
-/* плавное появление карточек и секций */
-.reveal-up{opacity:0;transform:translateY(18px);animation:revealUp .6s ease forwards}
-@keyframes revealUp{to{opacity:1;transform:translateY(0)}}}
-
-/* карточка с лёгким подъёмом и свечением при наведении */
-.card.lift{transform:translateY(0)}
-.card.lift:hover{transform:translateY(-6px);border-color:var(--ac);box-shadow:0 20px 44px -24px var(--ac),0 0 20px rgba(155,123,255,.15)}
-
-/* кнопки с неоновым свечением и бликом */
-.btn{position:relative;overflow:hidden}
-.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:translateX(-100%);transition:.6s}
-.btn:hover::after{transform:translateX(100%)}
-.btn.shine{box-shadow:0 0 20px rgba(155,123,255,.35)}
-.btn.shine:active{box-shadow:0 0 30px rgba(255,111,181,.5)}
-
-/* сегменты с подсветкой */
-.seg button{position:relative;overflow:hidden}
-.seg button::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);transition:.5s}
-.seg button.on::after{transform:translateX(100%)}
-
-/* иконки профиля — без непрерывного пульса */
-.av{box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--ac);transition:box-shadow .2s}
-.av:active{box-shadow:0 0 0 4px var(--bg),0 0 0 10px var(--ac2),0 15px 40px -8px var(--ac)}
-
-/* статус-пили — точка без непрерывной анимации */
-.status-badge.online .dot{box-shadow:0 0 8px rgba(34,197,94,.8),0 0 0 2px #22c55e}
-.status-badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-
-/* плитки меню с оживлением */
-.tiles button{position:relative;overflow:hidden}
-.tiles button:hover{transform:translateY(-4px);border-color:var(--ac);box-shadow:0 12px 28px -16px var(--ac)}
-.tiles button:active{transform:scale(.92)}
-
-/* статистика с пульсом цифр */
-.stats b{animation:statPop 3s ease-in-out infinite}
-@keyframes statPop{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-
-/* панель «Ещё» — выезжает поверх контента */
-#moreSheet{position:fixed;inset:0;z-index:40;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);animation:sheetIn .25s ease}
-#moreSheet.on{display:flex}
-#moreSheet .card{width:min(92%,420px);max-height:85vh;overflow-y:auto;border-radius:20px 20px 0 0;background:var(--bg);border-top:1px solid var(--ln);border-left:1px solid var(--ln);border-right:1px solid var(--ln);box-shadow:0 -20px 40px -16px rgba(0,0,0,.4);margin:0}
-#moreSheet .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px;padding-bottom:6px}
-#moreSheet .seg button{flex:none;padding:8px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--mu);font-size:13px;font-weight:700;white-space:nowrap;transition:.2s}
-#moreSheet .seg button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(108,140,255,.35)}
-#moreSheet .pane{padding:0 14px 14px}
-#moreSheet .pane.hide{display:none}
-@keyframes sheetIn{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
-/* ===== /ОЖИВЛЕНИЕ СТИЛЯ ===== */
+/* ===== /ПРАЗДНИЧНАЯ ТЕМА ===== */
 </style>
 <script>
 /* Праздники: какой праздник сейчас активен (данные + выбор). Всё остальное — в основном скрипте. */
@@ -550,9 +474,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </script>
 </head>
 <body>
-<div class="aurora"><i></i><i></i><i></i></div>
-<div class="float-emoji">💫</div><div class="float-emoji">🌙</div><div class="float-emoji">💜</div>
-<div id="pbar"></div>
+<div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
 <header><div id="brand"></div><button class="hbtn" id="me"></button><button id="theme" aria-label="Тема">◐</button></header>
 
 <main>
@@ -650,15 +572,8 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <input class="field" id="profileDisplayName" maxlength="40" placeholder="Как тебя называть">
       <textarea class="field" id="profileAbout" maxlength="180" rows="3" placeholder="Немного о себе — до 180 символов"></textarea>
       <input class="field" id="profileInterests" maxlength="100" placeholder="Интересы через запятую">
-      <div class="center" style="margin:12px 0 8px"><small style="color:var(--mu);letter-spacing:.5px;text-transform:uppercase">твой статус</small></div>
-      <div class="status-pills" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <button type="button" class="status-pill on" data-status="online" style="background:linear-gradient(135deg,#4ade80,#22c55e);color:#fff;box-shadow:0 0 14px rgba(34,197,94,.45)"><span style="font-size:16px">🟢</span><span>Онлайн</span></button>
-        <button type="button" class="status-pill" data-status="away" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#fff;box-shadow:0 0 14px rgba(251,191,36,.45)"><span style="font-size:16px">🟡</span><span>Не беспокоить</span></button>
-        <button type="button" class="status-pill" data-status="sleeping" style="background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;box-shadow:0 0 14px rgba(168,85,247,.45)"><span style="font-size:16px">🟣</span><span>Сплю</span></button>
-      </div>
       <button class="btn" id="savePublicProfile">Сохранить профиль</button><div class="msg" id="profileMsg"></div>
       <div class="note">Публичный профиль не подтверждает личность. Настоящая проверка Telegram выполняется отдельно через сервер.</div>
-      <div class="card" style="margin-top:14px"><small>ТВОИ ДОСТИЖЕНИЯ 🏆</small><div id="myAchGrid" class="grid" style="margin-top:8px"></div></div>
     </div>
   </div>
 <div class="pane" data-g="people" data-p="faq">
@@ -752,7 +667,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 <!-- ИГРАТЬ -->
 <section class="tab" id="t-play">
   <div class="tag">Play together</div><h2>Играть 🎮</h2>
-  <div class="seg" data-g="play"><button data-p="game" class="on">🥨 Игра</button><button data-p="polls">🗳️ Опросы</button><button data-p="quiz">🧠 Викторина</button><button data-p="wheel">🎡 Колесо</button><button data-p="memo">🧩 Мемори</button><button data-p="ttt">❌⭕ Крестики</button><button data-p="shop">🛍 Магазин</button></div>
+  <div class="seg" data-g="play"><button data-p="game" class="on">🥨 Игра</button><button data-p="polls">🗳️ Опросы</button><button data-p="quiz">🧠 Викторина</button><button data-p="wheel">🎡 Колесо</button><button data-p="memo">🧩 Мемори</button><button data-p="shop">🛍 Магазин</button></div>
   <div class="pane on" data-g="play" data-p="game">
     <div class="gwrap">
       <div class="card"><div class="ghud"><span>Счёт: <b id="gScore">0</b></span><span>Время: <b id="gTime">20</b></span></div>
@@ -770,15 +685,6 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   <div class="pane" data-g="play" data-p="quiz"><div class="card" id="qBox" style="margin-top:14px"></div></div>
   <div class="pane" data-g="play" data-p="wheel"><div class="card center" style="margin-top:14px"><small>КОЛЕСО СУДЬБЫ</small><div class="wheel" id="wRes">🎡 Крутни и узнай!</div><button class="btn" id="wBtn">Крутить</button><div class="msg" id="wCd"></div></div></div>
   <div class="pane" data-g="play" data-p="memo"><div class="card" style="margin-top:14px"><div class="ghud"><span>Ходы: <b id="mmMoves">0</b></span><span>Рекорд: <b id="mmBest">–</b></span></div><div class="mmgrid" id="mmGrid"></div><button class="btn" id="mmNew">Новая игра</button><div class="msg" id="mmMsg"></div></div></div>
-  <div class="pane" data-g="play" data-p="ttt">
-    <div class="card center" style="margin-top:14px">
-      <small>КРЕСТИКИ-НОЛИКИ</small>
-      <div class="ttt-hud"><span>Ход: <b id="tttTurn">❌</b></span> · <span>Счёт: <b id="tttScore">0 : 0</b></span></div>
-      <div class="ttt-grid" id="tttGrid"></div>
-      <div class="msg" id="tttMsg"></div>
-      <button class="btn" id="tttNew">Новая игра</button>
-    </div>
-  </div>
   <div class="pane" data-g="play" data-p="shop"><div id="shopRoot" style="margin-top:14px"></div><input type="file" id="ownFile" accept="image/*" hidden></div>
 </section>
 
@@ -877,6 +783,52 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <div>🛡 <b>Помогать админам</b> — сам находит мат, оскорбления и спам в чате и на стене.</div>
     <div>🤖 <b>Отвечать за тебя</b> — если ты занят, ответит в чате вместо тебя (кнопка в чате).</div>
   </div></div>
+</section>
+
+<!-- ===== ДОБРЫЕ НОВОСТИ ===== -->
+<section class="tab" id="t-goodnews">
+  <div class="center" style="margin:20px 0 18px"><div class="tag">ДОБРЫЕ НОВОСТИ</div><h2>🌍 Добрые новости мира</h2><p class="sub">Хорошие новости со всего света, переведённые на русский. Добавляй свои — они сохранятся у тебя на устройстве.</p></div>
+
+  <div class="card"><small>НОВОСТИ СЕГОДНЯ</small><div id="goodNewsGrid" style="display:grid;gap:12px;margin-top:12px"></div></div>
+
+  <div class="card"><small>ДОБАВИТЬ СВОЮ НОВОСТЬ</small>
+    <form id="goodNewsForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <input id="gnTitle" type="text" maxlength="120" placeholder="Заголовок новости" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
+      <textarea id="gnText" maxlength="500" placeholder="Что хорошего произошло?" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit;min-height:70px"></textarea>
+      <div style="display:flex;gap:8px">
+        <button type="submit" class="btn">Опубликовать</button>
+        <button type="button" class="btn alt" id="gnClear">Очистить мои</button>
+      </div>
+      <div id="gnMsg" style="font-size:13px;color:var(--ac);margin-top:6px"></div>
+    </form>
+  </div>
+</section>
+
+<!-- ===== ПОМОЧЬ ПЛАНЕТЕ ===== -->
+<section class="tab" id="t-help">
+  <div class="center" style="margin:20px 0 18px"><div class="tag">ПОМОЩЬ ПЛАНЕТЕ</div><h2>💚 Помочь планете и людям</h2><p class="sub">Фонды, способы помочь и сбор средств внутри сообщества. Каждое действие важно.</p></div>
+
+  <div class="card"><small>ПРОВЕРЕННЫЕ ФОНДЫ</small><p class="muted" style="margin:6px 0 12px">Переходи по ссылкам — помощь идёт напрямую в фонд.</p><div id="fundGrid" style="display:grid;gap:12px"></div></div>
+
+  <div class="card"><small>БЕЗ ДЕНЕГ, НО С ДУШОЙ</small><div style="display:grid;gap:8px;margin-top:10px;font-size:14px">
+    <div>♻️ Раздельный сбор мусора — пластик, стекло, батарейки в пункты приёма.</div>
+    <div>🐾 Помоги приюту: корм, лекарства, выгул собак или уход за кошками.</div>
+    <div>🌱 Посади дерево или цветок — даже один горшок на окне считается.</div>
+    <div>🧑‍🤝‍🧑 Пожилому соседу — сходи в магазин или просто позвони, поинтересуйся.</div>
+    <div>📚 Поделись книгами, вещами или едой с тем, кому это нужно.</div>
+  </div></div>
+
+  <div class="card"><small>СБОР СРЕДСТВ В СООБЩЕСТВЕ</small><p class="muted" style="margin:6px 0 10px">Укажи сумму и цель — сбор сохранится у тебя на устройстве.</p>
+    <form id="helpFundForm" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <input id="hfGoal" type="text" maxlength="100" placeholder="Например: помощь приюту «Ласка»" style="background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
+      <div style="display:flex;gap:8px">
+        <input id="hfAmount" type="number" min="1" placeholder="Сумма" style="flex:1;background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 14px;font:inherit">
+        <button type="submit" class="btn">Добавить сбор</button>
+      </div>
+      <div id="hfMsg" style="font-size:13px;color:var(--ac);margin-top:6px"></div>
+    </form>
+    <div id="helpFundsList" style="margin-top:12px"></div>
+  </div>
 </section>
 
 <style>.aiB{max-width:88%;padding:10px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--card);word-wrap:break-word}.aiB.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}.aiQ{padding:8px 14px;border-radius:99px;border:1px solid var(--ln);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:inherit}
@@ -1006,29 +958,8 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b><span>Главная</span></button>
-  <button data-t="feed"><b>💬</b><span>Лента</span><span class="badge" id="badgeFeed"></span></button>
-  <button data-t="chat"><b>🗨️</b><span>Чат</span></button>
-  <button data-t="play"><b>🎮</b><span>Играть</span></button>
-  <button data-t="people"><b>👥</b><span>Люди</span></button>
-  <button data-t="more"><b>⋯</b><span>Ещё</span></button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-push class="on" style="color:var(--ac);">🔔</button>
 </nav>
-<div class="hide" id="moreSheet">
-  <div class="card" style="padding:14px;margin:10px 0">
-    <div class="seg" style="margin-bottom:10px">
-      <button data-p="rules" class="on">📜 Правила</button>
-      <button data-p="photos">📸 Воспоминания</button>
-      <button data-p="activity">🏅 Активность</button>
-      <button data-p="ai">🤖 AI</button>
-      <button data-p="admin" id="admMoreBtn">🔐 Админка</button>
-    </div>
-    <div class="pane on" data-g="more" data-p="rules" id="moreRules"></div>
-    <div class="pane hide" data-g="more" data-p="photos" id="morePhotos"></div>
-    <div class="pane hide" data-g="more" data-p="activity" id="moreActivity"></div>
-    <div class="pane hide" data-g="more" data-p="ai" id="moreAI"></div>
-    <div class="pane hide" data-g="more" data-p="admin" id="moreAdmin"></div>
-  </div>
-</div>
 <div id="musicDock" style="display:none"></div>
 
 <div class="modal" id="sheetM"><div class="sheet">
@@ -1166,6 +1097,35 @@ const BADGES={first:["👋","Первый визит"],rules:["📜","Знато
 const RANKS=["Новичок","Свой","Друг чата","Звезда","Легенда"];
 let xpv=LS.g("xp",0),have=LS.g("badges",[]),user=LS.g("user",null);
 
+/* ===== СИСТЕМА ДРУЗЕЙ ===== */
+const FRIENDS_KEY = "myspace_friends";
+function friendsLoad(){return LS.g(FRIENDS_KEY,[])}
+function friendsSave(arr){LS.s(FRIENDS_KEY,arr)}
+function friendsToggle(uid){
+  const list=friendsLoad();
+  const idx=list.indexOf(uid);
+  if(idx>=0){list.splice(idx,1)}else{list.push(uid)}
+  friendsSave(list);friendsRender();friendsUpdateBadge()
+}
+function friendsIsFriend(uid){return friendsLoad().includes(uid)}
+function friendsRender(){
+  const list=friendsLoad()
+  const grid=$("friGrid");if(!grid)return
+  const friendsData=[...C.admins.map(([n,u,p])=>({uid:n,displayName:n})),
+                     ...publicProfiles.filter(p=>p.uid&&!p.uid.startsWith("bot"))].filter(p=>friendsIsFriend(p.uid||""))
+  grid.innerHTML=friendsData.map(f=>`
+    <div class="person-row" style="padding:8px 10px;border-radius:12px;margin:4px 0;background:var(--card2);border:1px solid var(--ln)">
+      <span class="ph" style="width:30px;height:30px;font-size:18px;margin-right:8px;">${f.displayName?.[0]?.toUpperCase()||"?"}</span>
+      <div style="flex:1"><b style="font-size:13px">${esc(f.displayName||"Участник")}</b><div class="muted" style="font-size:11px">${f.uid||"UID: "+f.uid}</div></div>
+      <button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle('${f.uid||f.displayName}')">${friendsIsFriend(f.uid||f.displayName)?"Отменить":"Добавить"}</button>
+    </div>`).join("")
+}
+function friendsUpdateBadge(){
+  const badge=$("friHead");if(!badge)return
+  const count=friendsLoad().length
+  badge.innerHTML=`💜 Друзья <span style="color:var(--ac);font-weight:700">${count}</span>`
+}
+
 /* ---------- эффекты ---------- */
 async function saveCloudProfile(){
   if(!fb||!user||!user.verified||!user.telegramId||cloudProfileBusy)return false;
@@ -1223,24 +1183,19 @@ $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/
   $("nickErr").textContent="";setUser({name:v,username:v,photo:"",verified:false,manual:true})};
 
 /* ---------- навигация ---------- */
-const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai"];
-const MORE_PAGES=["rules","photos","activity","ai","admin"];
-$("admTab").addEventListener("click",()=>{go("admin");$("moreSheet").classList.remove("on")});
+const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai","goodnews","help"];
+$("admTab").addEventListener("click",()=>go("admin"));
 function canAdmin(){try{return isCommunityAdmin()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
-function go(t,sub){
-  if(t==="more"){$("moreSheet").classList.add("on");$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t==="more"));return}
-  $("moreSheet").classList.remove("on");
-  if(!TABS.includes(t))t="home";
-  $$(".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));
-  $$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+function go(t,sub){if(!TABS.includes(t))t="home";$$ (".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  if(t==="goodnews")goodNewsRender();
+  if(t==="help"){helpFundsRender();helpFundsListRender();}
   if(t==="community"&&sub==="notifications"){LS.s("noticeReadAt",Date.now());updateNoticeBadges();}
   if(sub&&sub!=="ach")seg(t,sub);try{history.replaceState(null,"","#"+t+(sub?"/"+sub:""))}catch(e){}
   if(sub==="ach")setTimeout(()=>$("ach").scrollIntoView({behavior:"smooth"}),60);else scrollTo({top:0,behavior:"instant"})}
 document.addEventListener("click",e=>{
   const tb=e.target.closest("#tabbar button");if(tb){go(tb.dataset.t);return}
-  const sg=e.target.closest(".seg button");
-  if(sg){const grp=sg.parentNode;if(grp&&grp.dataset.g==="more"){seg("more",sg.dataset.p);go(sg.dataset.p);$("moreSheet").classList.remove("on");return}seg(sg.parentNode.dataset.g,sg.dataset.p);return}
+  const sg=e.target.closest(".seg button");if(sg){seg(sg.parentNode.dataset.g,sg.dataset.p);return}
   const g=e.target.closest("[data-go]");if(g){const[a,b]=g.dataset.go.split("/");go(a,b)}
 });
 
@@ -1406,45 +1361,15 @@ $("rulesGrid").onclick=e=>{const b=e.target.closest(".rule");if(!b)return;const 
   LS.s("rok",rok);drawRules();if(rok.length===C.rules.length){confetti(...mid());xp(20);unlock("rules")}};
 
 /* ---------- стена ---------- */
-function wallLikeKey(x){return x.id||(x.ts||0)+"_"+(x.name||"anon")}
-function toggleWallLike(x){
-  if(!user){toast("Сначала войди в аккаунт");return}
-  const uid=activityId();const likes=x.likes||[];
-  const already=likes.includes(uid);
-  const nLikes=already?likes.filter(v=>v!==uid):[...likes,uid];
-  const id=x.id||("w_"+Date.now()+"_"+Math.random().toString(36).slice(2,6));
-  add("wall",{id:id,text:x.text,name:x.name,ts:x.ts,likes:nLikes,uid:x.uid||"",edited:x.edited||false});
-  drawWall();
-}
-function drawWallEditForm(x){
-  const d=document.createElement("div");d.className="card";d.style.marginTop="8px";
-  d.innerHTML='<textarea class="field" id="wallEditText" rows="2" style="width:100%;margin-bottom:6px">'+esc(x.text||"")+'</textarea><div style="display:flex;gap:8px"><button class="btn alt" id="wallEditSave">Сохранить</button><button class="btn alt" id="wallEditCancel">Отмена</button></div><div class="msg" id="wallEditMsg"></div>';
-  $("wGrid").appendChild(d);
-  $("wallEditSave").onclick=async()=>{
-    const nt=$("wallEditText").value.trim().slice(0,200);if(!nt){$("wallEditMsg").textContent="Напиши текст";return}
-    const id=x.id||("w_"+x.ts+"_"+Math.random().toString(36).slice(2,6));
-    await add("wall",{id:id,text:nt,name:x.name,ts:x.ts,likes:x.likes||[],uid:x.uid||"",edited:true});
-    drawWall();
-  };
-  $("wallEditCancel").onclick=drawWall;
-}
-function drawWall(){
-  const g=$("wGrid");watch("wall",{by:"ts",n:30},list=>{if(!list.length){g.innerHTML='<div class="empty">Пока пусто. Оставь первое пожелание 💜</div>';return}
+watch("wall",{by:"ts",n:30},list=>{const g=$("wGrid");
+  if(!list.length){g.innerHTML='<div class="empty">Пока пусто. Оставь первое пожелание 💜</div>';return}
   g.innerHTML="";list.forEach((x,i)=>{const d=document.createElement("div");d.className="sticky";d.style.setProperty("--r",(((i*37)%7)-3)+"deg");
-    const uid=activityId();const likes=x.likes||[];const already=likes.includes(uid);const mine=x.uid===uid||x.name===chatSelf();
-    const p=document.createElement("p");p.textContent=x.text;const s=document.createElement("small");
-    s.innerHTML=(x.name||"Аноним")+renderStatusBadge(x.status||"online")+" · "+new Date(x.ts).toLocaleDateString("ru-RU")+(x.edited?" <small style='color:var(--mu)'>[ред.]</small>":"");
-    const likeBtn=document.createElement("button");likeBtn.className="btn alt";likeBtn.style.marginTop="6px";likeBtn.style.padding="6px 10px";likeBtn.style.fontSize="13px";likeBtn.innerHTML=(already?"❤️":"🤍")+" <b>"+(x.likes||[]).length+"</b>";likeBtn.onclick=()=>toggleWallLike(x);
-    d.append(p,s,likeBtn);
-    if(mine){const ed=document.createElement("button");ed.className="btn alt";ed.style.marginLeft="6px";ed.style.padding="6px 10px";ed.style.fontSize="13px";ed.innerHTML="✏️ ред.";ed.onclick=()=>{drawWallEditForm(x);};d.append(ed)}
-    g.appendChild(d)})});
-}
-drawWall();
+    const p=document.createElement("p");p.textContent=x.text;const s=document.createElement("small");s.textContent=(x.name||"Аноним")+" · "+new Date(x.ts).toLocaleDateString("ru-RU");d.append(p,s);g.appendChild(d)})});
 $("wSend").onclick=async()=>{const text=$("wText").value.trim(),name=$("wName").value.trim().slice(0,40)||"Аноним";
   if(!text){$("wMsg").textContent="Напиши пару слов.";return}
   if(Date.now()-LS.g("wallLast",0)<30000){$("wMsg").textContent="Подожди немного перед следующим.";return}
   $("wSend").disabled=true;
-  if(await add("wall",{text:text.slice(0,200),name,ts:Date.now(),likes:[],uid:activityId(),status:curStatus()})){$("wText").value="";$("wMsg").textContent="Отправлено 💜";LS.s("wallLast",Date.now());confetti(innerWidth/2,innerHeight/2,["💌","💜"]);xp(10);unlock("wall");checkAchievements("wall");aiReport(text,"wall",name)}
+  if(await add("wall",{text:text.slice(0,200),name,ts:Date.now()})){$("wText").value="";$("wMsg").textContent="Отправлено 💜";LS.s("wallLast",Date.now());confetti(innerWidth/2,innerHeight/2,["💌","💜"]);xp(10);unlock("wall");aiReport(text,"wall",name)}
   $("wSend").disabled=false};
 $("wText").addEventListener("input",()=>{$("wCnt").textContent=$("wText").value.length+" / 200"});
 $("wText").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("wSend").click()}});
@@ -1459,33 +1384,25 @@ watch("chat",{by:"ts",n:60},list=>{
   box.innerHTML="";
   list.slice().reverse().forEach((x,i)=>{
     const who=String(x.name||"Аноним").trim(),mine=x.uid===activityId();
-    const d=document.createElement("div");d.className="cb "+(mine?"me":"");
+    const d=document.createElement("div");d.className="cb "+(mine?"me":"them");
     const letter=esc(who[0]||"?").toUpperCase();
     const img=(x.photo&&photoOk(x.photo))?'<img src="'+esc(x.photo)+'" alt="">':letter;
     const t=new Date(x.ts||Date.now()).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
     const msgId=x.ts||i;
-    let editHtml="";
-    if(mine){editHtml='<button class="btn alt" style="font-size:11px;padding:2px 8px;border-radius:8px;margin-left:6px" onclick="editChatMsg(\''+String(msgId).replace(/'/g,"\\'")+'\')">✏️</button>'}
-    d.innerHTML='<div class="mini">'+img+'</div><div class="cbB"><b>'+esc(who)+renderStatusBadge(x.status||"online")+editHtml+'</b><p id="chatMsg_'+msgId+'">'+esc(x.text||"")+'</p><small>'+t+(x.edited?" <small style=\'color:var(--mu)\'>[ред.]</small>":"")+'</small></div>';
+    const stored=LS.g("myspace_reactions",{});
+    const r=stored[msgId]||"";
+    const hasReact=r?.[who]?true:false;
+    d.innerHTML='<span class="mini">'+img+'</span><div class="cbB"><b>'+esc(who)+'</b><p>'+esc(x.text)+'</p><small>'+t+'</small><div class="reacts" data-msg-id="'+msgId+'">'+(r?Object.entries(r).map(([u,em])=>`<span class="react-emoji" title="${esc(u)}">${esc(em)}</span>`).join(""):'')+'<div class="react-btns" style="margin-top:4px;display:flex;gap:2px;flex-wrap:wrap"><button class="react-btn" data-emoji="👍" title="Понравилось" ${hasReact?"style":""}><span class="react-count" data-react="👍">0</span></button><button class="react-btn" data-emoji="❤️" title="Любовь" ${hasReact?"style":""}><span class="react-count" data-react="❤️">0</span></button><button class="react-btn" data-emoji="🔥" title="Фишка" ${hasReact?"style":""}><span class="react-count" data-react="🔥">0</span></button><button class="react-btn" data-emoji="😂" title="Смех" ${hasReact?"style":""}><span class="react-count" data-react="😂">0</span></button></div></div>';
     box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
 });
-function editChatMsg(id){
-  const box=$("chatBox");const p=document.getElementById("chatMsg_"+id);if(!p)return;
-  const old=p.textContent;const ta=document.createElement("textarea");ta.className="field";ta.value=old;ta.rows=2;ta.style.width="100%";ta.style.marginBottom="6px";
-  const save=document.createElement("button");save.className="btn alt";save.textContent="Сохранить";const cancel=document.createElement("button");cancel.className="btn alt";cancel.textContent="Отмена";
-  const wrap=document.createElement("div");wrap.className="card";wrap.style.marginTop="6px";wrap.append(ta,save,cancel);
-  p.parentNode.insertBefore(wrap,p.nextSibling);
-  save.onclick=async()=>{const nt=ta.value.trim().slice(0,300);if(!nt)return;watch("chat",{by:"ts",n:60},list=>{const m=list.find(x=>String(x.ts||0)===id||String(x.ts||0)===String(id));if(m){add("chat",{id:id,text:nt,name:m.name,ts:m.ts,uid:m.uid||activityId(),username:m.username||"",photo:m.photo||"",edited:true});drawWall?drawWall():null;}});wrap.remove();};
-  cancel.onclick=()=>wrap.remove();
-}
 $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const text=$("chatIn").value.trim();if(!text)return;
   $("chatSend").disabled=true;
-  const ok=await add("chat",{text:text.slice(0,300),name:chatSelf(),uid:activityId(),username:(user&&user.username)||"",photo:(user&&photoOk(user.photo))?user.photo:"",status:curStatus(),ts:Date.now()});
-  if(ok){$("chatIn").value="";xp(2);checkAchievements("chat");
+  const ok=await add("chat",{text:text.slice(0,300),name:chatSelf(),uid:activityId(),username:(user&&user.username)||"",photo:(user&&photoOk(user.photo))?user.photo:"",ts:Date.now()});
+  if(ok){$("chatIn").value="";xp(2);
     const scan=aiReport(text,"chat",chatSelf());
     if(scan.level>=3)toast("⚠️ ИИ заметил грубость — админы увидят это сообщение");
     if(aiAutoOn){const r=aiChatReply(text);if(r)setTimeout(()=>{aiSay(r)},900+Math.random()*900)}
@@ -1497,6 +1414,41 @@ const aiBtn=$("chatAi");
 function aiBtnSync(){if(!aiBtn)return;aiBtn.classList.toggle("on",aiAutoOn);aiBtn.textContent=aiAutoOn?"🤖✓":"🤖";aiBtn.title=aiAutoOn?"ИИ отвечает за тебя — нажми, чтобы выключить":"ИИ отвечает в чате вместо тебя — нажми, чтобы включить"}
 aiBtnSync();
 aiBtn.addEventListener("click",()=>{aiAutoOn=!aiAutoOn;LS.s("aiAutoReply",aiAutoOn);aiBtnSync();toast(aiAutoOn?"🤖 ИИ теперь отвечает в чате за тебя":"ИИ больше не отвечает за тебя")});
+
+/* ---------- реакции на сообщения ---------- */
+function reactUpdate(msgId,emoji,uid){
+  const stored=LS.g("myspace_reactions",{});
+  if(!stored[msgId])stored[msgId]={};
+  stored[msgId][uid]=emoji;
+  LS.s("myspace_reactions",stored);
+  const box=$(`reacts[data-msg-id="`+msgId+`"]`);
+  if(!box)return;
+  const counts={};
+  Object.values(stored[msgId]||{}).forEach(e=>counts[e]=Object.values(counts||{}).concat(e).length||1);
+  box.querySelectorAll(".react-count").forEach(el=>{const r=el.dataset.react;el.textContent=counts[r]||0})
+  // мигание кнопки
+  const btn=box.querySelector(`.react-btn[data-emoji="`+emoji+`"]`);
+  if(btn){btn.style.transition="background .2s";btn.style.background="var(--ac)";setTimeout(()=>btn.style.background="",200)}
+}
+document.body.addEventListener("click",e=>{
+  const b=e.target.closest(".react-btn");
+  if(!b)return;
+  const em=b.dataset.emoji;
+  const msgId=b.closest(".reacts").dataset.msgId;
+  const who=user?(user.username||user.name||"Участник"):"Гость";
+  reactUpdate(msgId,emoji,who);
+  // обновляем интерфейс: ставим галочку/крестик у своего ника
+  const stored=LS.g("myspace_reactions",{});
+  const r=stored[msgId]||{};
+  const emojiSpan=b.querySelector(".react-count");
+  if(r[who]){r[who]=undefined;b.style.background=""}// убрать свою реакцию
+  else{r[who]=em;b.style.background="var(--ac)"}// поставить свою
+  // считаем общее кол-во
+  const total=Object.values(r||{}).length;
+  r[who]=em;
+  LS.s("myspace_reactions",stored);
+  if(emojiSpan)emojiSpan.textContent=total||0;
+})
 
 /* ---------- ИИ: модерация и автоответ ---------- */
 const AI_NSFW=[
@@ -1703,8 +1655,9 @@ const isCommunityAdmin=()=>!!(user&&user.verified&&user.username&&ADMIN_HANDLES.
 const safePhoto=u=>photoOk(u)?u:"";
 const profileMarkup=p=>{
   const nm=String(p.displayName||p.name||p.username||"Участник").slice(0,40),un=String(p.username||"").replace(/^@/,"");
-  const uid=p.uid||"";const ph=safePhoto(p.photo),dc=decoOf(p.deco);const avatarHtml='<span class="ph"'+dc.attr+'>'+(dc.photo||(ph?'<img src="'+esc(ph)+'" alt="">':esc(nm.trim()[0]||"?").toUpperCase()))+'</span>';const ttl=dc.title?' <span class="pill">'+esc(dc.title)+'</span>':"";
-  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'');return a;
+  const uid=p.uid||"";const isF=friendsIsFriend(uid)
+  const ph=safePhoto(p.photo),dc=decoOf(p.deco);const avatarHtml='<span class="ph"'+dc.attr+'>'+(dc.photo||(ph?'<img src="'+esc(ph)+'" alt="">':esc(nm.trim()[0]||"?").toUpperCase()))+'</span>';const ttl=dc.title?' <span class="pill">'+esc(dc.title)+'</span>':"";
+  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>');return a;
 };
 watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory()});
 watch("notifications",{by:"ts",n:30},list=>{communityNotices=list;drawNotifications();updateNoticeBadges()});
@@ -1723,24 +1676,6 @@ function drawSearch(){const q=($("communitySearch")?.value||"").trim().toLowerCa
   communityMemories.forEach(p=>{if(String(p.text||"").toLowerCase().includes(q))hits.push("Воспоминание: "+String(p.text).slice(0,100))});
   box.innerHTML="";if(!hits.length){box.textContent="Ничего не найдено.";return}hits.slice(0,25).forEach(t=>{const d=document.createElement("div");d.className="notice";d.textContent=t;box.appendChild(d)})
 }
-
-/* ---------- ачивки пользователя ---------- */
-function getMyAchs(){const a=LS.g("myAchs",[]);return Array.isArray(a)?a:[]}
-function unlockAch(i){const a=getMyAchs();if(!a.includes(i)){a.push(i);LS.s("myAchs",a);toast("Достижение разблокировано: "+C.achievements[i][1]+" 🏆");drawMyAchievements();xp(5);}}
-function isAchUnlocked(i){return getMyAchs().includes(i)}
-function checkAchievements(kind){
-  const a=getMyAchs();
-  if(kind==="chat"&&!a.includes(1))unlockAch(1);
-  if(kind==="wall"&&!a.includes(2))unlockAch(2);
-  if(kind==="reviews"&&!a.includes(3))unlockAch(3);
-  if(kind==="letter"&&!a.includes(4))unlockAch(4);
-  if(!a.includes(0))unlockAch(0);
-}
-function drawMyAchievements(){
-  const box=$("myAchGrid");if(!box)return;
-  const my=getMyAchs();
-  box.innerHTML=C.achievements.map((r,i)=>'<div class="card" style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;'+(my.includes(i)?"":"opacity:.5;filter:grayscale(1)")+'"><span style="font-size:24px">'+r[0]+'</span><div style="flex:1"><b>'+esc(r[1])+'</b><div class="muted" style="font-size:12px">'+esc(r[2])+'</div></div>'+(my.includes(i)?'<span style="color:var(--ac);font-weight:700">✓</span>':'<span style="color:var(--mu)">🔒</span>')+'</div>').join("");
-}
 $("communitySearch").addEventListener("input",drawSearch);
 function unreadNoticeCount(){const seen=LS.g("noticeReadAt",0);return communityNotices.filter(n=>(Number(n.ts)||0)>seen).length}
 function updateNoticeBadges(){const count=unreadNoticeCount();document.querySelectorAll("[data-notice-badge]").forEach(el=>{el.textContent=count?String(count):"";el.classList.toggle("hide",!count)});const heading=$("noticeUnread");if(heading)heading.textContent=count?count+" новых":"Всё прочитано"}
@@ -1748,17 +1683,9 @@ function drawNotifications(){const box=$("notificationList");if(!box)return;box.
 function drawAdminDesk(){const box=$("adminDeskContent");if(!box)return;if(!adminPanelOpen()){box.textContent="Этот раздел доступен после подтверждения Telegram и ввода секретного кода в админ-панели.";return}
   box.innerHTML="";if(!communityReports.length){box.textContent="Новых обращений пока нет.";return}communityReports.forEach(r=>{const d=document.createElement("div");d.className="notice";const b=document.createElement("b");b.textContent=String(r.subject||"Обращение");const p=document.createElement("p");p.textContent=String(r.details||"");const sm=document.createElement("small");sm.textContent=(r.author||"Участник")+" · "+(r.ts?new Date(r.ts).toLocaleString("ru-RU"):"");d.append(b,p,sm);box.appendChild(d)})
 }
-/* ---------- статус пользователя ---------- */
-const STATUS_LABELS={online:"🟢 Онлайн",away:"🟡 Не беспокоить",sleeping:"🟣 Сплю"};
-function statusEmoji(s){return s==="online"?"🟢":s==="away"?"🟡":"🟣"};
-function statusText(s){return STATUS_LABELS[s]||"🟢 Онлайн"};
-function renderStatusBadge(s){return `<span class="status-badge ${s}"><span class="dot"></span>${statusEmoji(s)}<small>${statusText(s)}</small></span>`;}
-$$(".status-pill[data-status]").forEach(b=>b.addEventListener("click",function(){$$(".status-pill[data-status]").forEach(x=>x.classList.remove("on"));this.classList.add("on")}));
-function curStatus(){const b=document.querySelector(".status-pill[data-status].on");return b?b.dataset.status:"online"}
-
 $("savePublicProfile").onclick=async()=>{if(!user){$("profileMsg").textContent="Сначала войди в аккаунт.";return}
-  const displayName=$("profileDisplayName").value.trim().slice(0,40)||user.name||"Участник",about=$("profileAbout").value.trim().slice(0,180),interests=$("profileInterests").value.trim().slice(0,100),status=curStatus();
-  const data={displayName,about,interests,status,username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()};
+  const displayName=$("profileDisplayName").value.trim().slice(0,40)||user.name||"Участник",about=$("profileAbout").value.trim().slice(0,180),interests=$("profileInterests").value.trim().slice(0,100);
+  const data={displayName,about,interests,username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()};
   user.displayName=displayName;user.about=about;user.interests=interests;LS.s("user",user);renderHead();
   const ok=await add("profiles",data);$("profileMsg").textContent=ok?"Профиль сохранён. Если Firebase недоступен, он может быть виден только на этом устройстве.":(lastErr||"Не удалось сохранить профиль.");
 };
@@ -1767,7 +1694,7 @@ $("sendReport").onclick=async()=>{const subject=$("reportSubject").value.trim(),
 };
 function syncProfileFields(){if(!user)return;$("profileDisplayName").value=user.displayName||user.name||"";$("profileAbout").value=user.about||"";$("profileInterests").value=user.interests||""}
 const oldOpenSheet=openSheet;
-openSheet=()=>{oldOpenSheet();syncProfileFields();drawAdminDesk();drawMyAchievements();checkAchievements("profile")};
+openSheet=()=>{oldOpenSheet();syncProfileFields();drawAdminDesk()};
 $("me").addEventListener("click",()=>{syncProfileFields();drawAdminDesk()});
 /* Если пользователь уже авторизован при загрузке, показываем его данные в редакторе */
 syncProfileFields();drawDirectory();drawNotifications();setTimeout(drawAdminDesk,0);
@@ -2072,7 +1999,7 @@ setInterval(()=>{if(Math.random()>0.7&&document.visibilityState==="visible"){
       if(ltype==="complaint")reportOk=await add("reports",{subject:"Жалоба из личного письма",details:text.slice(0,800),author:data.author,username:data.username,ts:data.ts,source:"private-letter"});
       const allShared=letterShared&&(ltype!=="complaint"||(reportOk&&!lastErr));
       LS.s("letterLast",Date.now());$("letterText").value="";$("letterCnt").textContent="0 / 800";
-      if(allShared){say(ltype==="complaint"?"Жалоба отправлена в общую очередь админов ✓":ltype==="wish"?"Желание отправлено в общую очередь админов ✓":ltype==="thanks"?"Благодарность отправлена администраторам ✓":"Идея отправлена администраторам ✓");confetti(innerWidth/2,innerHeight/2,["✉️","💜"]);checkAchievements("letter")}
+      if(allShared){say(ltype==="complaint"?"Жалоба отправлена в общую очередь админов ✓":ltype==="wish"?"Желание отправлено в общую очередь админов ✓":ltype==="thanks"?"Благодарность отправлена администраторам ✓":"Идея отправлена администраторам ✓");confetti(innerWidth/2,innerHeight/2,["✉️","💜"])}
       else say("Сохранено только на этом устройстве: общая база сейчас недоступна. Администраторы с других устройств пока не увидят запись.",true);
     }catch(e){say((e.message||"Не удалось сохранить")+". Текст остался в поле — попробуй позже.",true)}
     $("letterSend").disabled=false;
@@ -2246,19 +2173,6 @@ function drawDQ(){
       if(pairs===E8.length){const b=best();if(!b||moves<b){LS.s("mmBest",moves);showBest()}$("mmMsg").textContent="Победа за "+moves+" ходов 🎉";confetti(...mid());xp(Math.max(5,25-moves))}}
     else{lock=true;const f=first;first=null;setTimeout(()=>{f.classList.remove("up");c.classList.remove("up");lock=false},700)}};
   $("mmNew").onclick=newGame;newGame()}
-
-/* ---------- крестики-нолики ---------- */
-{let tttBoard=["","","","","","","","",""],tttTurn="x",tttGameOver=false,tttScoreX=LS.g("tttX",0),tttScoreO=LS.g("tttO",0);
-  const tttWins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  function tttDraw(){const g=$("tttGrid");g.innerHTML="";tttBoard.forEach((v,i)=>{const b=document.createElement("button");b.className="ttt-cell"+(v?" taken":"")+(v==="x"?" x":v==="o"?" o":"");b.textContent=v==="x"?"❌":v==="o"?"⭕":"";b.onclick=()=>tttClick(i);g.appendChild(b)});
-    $("tttTurn").textContent=tttGameOver?"Игра окончена":(tttTurn==="x"?"❌":"⭕");$("tttScore").textContent=tttScoreX+" : "+tttScoreO}
-  function tttClick(i){if(tttGameOver||tttBoard[i])return;tttBoard[i]=tttTurn;tttDraw();
-    const w=tttWins.find(c=>c.every(j=>tttBoard[j]===tttTurn));
-    if(w){tttGameOver=true;tttTurn==="x"?tttScoreX++:tttScoreO++;LS.s("tttX",tttScoreX);LS.s("tttO",tttScoreO);$("tttMsg").textContent=tttTurn==="x"?"Победили крестики ❌":"Победили нолики ⭕";confetti(...mid());xp(5);checkAchievements("game")}
-    else if(tttBoard.every(Boolean)){$("tttMsg").textContent="Ничья 🤝";xp(2)}
-    else{tttTurn=tttTurn==="x"?"o":"x";tttDraw()}}
-  function tttNew(){tttBoard=["","","","","","","","",""];tttTurn="x";tttGameOver=false;$("tttMsg").textContent="";tttDraw()}
-  $("tttNew").onclick=tttNew;tttDraw()}
 {const T=["Какой был твой самый смешной момент в чате?","Если бы чат был страной, как бы она называлась?","Какую песню включить на всех?","Что вкусное ты ел(а) сегодня?","Кому в чате хочешь сказать «спасибо»?","Какой фильм этого года тебе понравился больше всех?","Какую суперспособность выбрал(а) бы?","Что бы ты сделал(а) с выходным в 48 часов?","Какая у тебя самая странная привычка?","Куда бы поехал(а) прямо сейчас?"];let ti=-1;
   const next=()=>{let n;do{n=Math.floor(Math.random()*T.length)}while(n===ti);ti=n;$("topicBox").textContent=T[n]};
   $("topicBtn").onclick=()=>{next();xp(1,true)};
@@ -2545,13 +2459,45 @@ function helpFundsListRender(){
   helpFundsListRender();
   friendsRender();
   friendsUpdateBadge();
-
-  /* оживление карточек и плиток при загрузке */
-  $$(".card").forEach((c,i)=>{c.classList.add("lift","reveal-up");c.style.animationDelay=(i*0.08)+"s"});
-  $$(".tiles button").forEach((b,i)=>{b.classList.add("reveal-up");b.style.animationDelay=(i*0.06)+"s"});
-  $$(".stats div").forEach((s,i)=>{s.classList.add("reveal-up");s.style.animationDelay=(i*0.05)+"s"});
 })();
 
+/* ---------- push-уведомления ---------- */
+const pushAllowed=LS.g("pushAllowed");
+const pushBtn=$("button[data-push]");if(pushBtn){
+  // Устанавливаем текст кнопки при загрузке
+  pushBtn.textContent=pushAllowed?"🔔":"🔔";
+  pushBtn.classList.toggle("on",!!pushAllowed);
+  pushBtn.onclick=async()=>{
+    const currentlyAllowed=Notification.permission==="granted";
+    if(!currentlyAllowed&&!pushAllowed){
+      const perm=await Notification.requestPermission();
+      LS.s("pushAllowed",perm==="granted");
+      pushBtn.classList.toggle("on",perm==="granted");
+      pushBtn.textContent=perm==="granted"?"🔔":"🔔";
+    }else{
+      LS.s("pushAllowed",!pushAllowed);
+      pushBtn.classList.toggle("on",!pushAllowed);
+      pushBtn.textContent=!pushAllowed?"🔔":"🔔";
+    }
+  }
+  if(pushAllowed||Notification.permission==="granted"){
+    pushBtn.classList.add("on");
+  }
+}
 
+// функция показа уведомления
+function showPush(title,text){
+  if(Notification.permission==="granted"){
+    new Notification(title,{body:text,icon:"icon-192.png"});
+  }
+}
+
+/* ---------- пример показа при новом сообщении в чате ---------- */
+// можно вызывать из чата: showPush("Новое сообщение", "Кто-то написал в чат")
+// Показываем пример при загрузке, если разрешено:
+if(Notification.permission==="granted"&&Math.random()<0.1){
+  showPush("MYSPACE","Привет! Это тестовое уведомление.")
+}
+</script>
 </body>
 </html>
