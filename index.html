@@ -845,6 +845,26 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 .cbB small{display:block;font-size:10px;opacity:.6;margin-top:3px;text-align:right}
 .online-dot{display:inline-block;width:8px;height:8px;background:var(--ac3);border-radius:50%;box-shadow:0 0 6px var(--ac3);margin-left:4px;position:relative;top:-1px;animation:onlinePulse 2s ease-in-out infinite}
 @keyframes onlinePulse{0%,100%{opacity:1}50%{opacity:.5}}
+.gift-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--ln);border-radius:14px;margin:6px 0;cursor:pointer;transition:.2s}
+.gift-item:active{background:var(--card2);transform:scale(.98)}
+.gift-item .e{font-size:26px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 4px 12px -6px var(--ac)}
+.gift-item .i{flex:1;min-width:0}
+.gift-item .n{font-weight:700;color:var(--tx)}
+.gift-item .c{color:var(--ac);font-weight:700;font-size:13px}
+.gift-item.sel{border-color:var(--ac2);background:rgba(255,111,181,.12)}
+.gift-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.gift-card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;text-align:center;cursor:pointer;transition:.2s}
+.gift-card:active{transform:scale(.96);border-color:var(--ac2)}
+.gift-card .e{font-size:34px;margin-bottom:8px}
+.gift-card .n{font-weight:700;margin-bottom:4px;color:var(--tx)}
+.gift-card .c{color:var(--ac);font-weight:700;font-size:13px}
+.gift-card.sel{border-color:var(--ac2);background:rgba(255,111,181,.12)}
+.gift-row{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--card);border-radius:12px;margin:6px 0;border:1px solid var(--ln)}
+.gift-row .e{font-size:24px}
+.gift-row .i{flex:1;min-width:0}
+.gift-row .f{font-size:12px;color:var(--mu)}
+.gift-row .t{font-size:13px;color:var(--tx)}
+.gift-sent{color:#3ddc97;font-weight:700;font-size:12px}
 </style>
 <script>
 (function(){
@@ -1017,6 +1037,16 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
   <button class="btn" id="mSave">Сохранить</button><button class="btn alt" id="mCancel">Отмена</button>
 </div></div>
 
+<!-- МОДАЛКА ПОДАРКОВ -->
+<div class="modal" id="giftM"><div class="sheet">
+  <h3>🎁 Подарок для <span id="giftToName">участника</span></h3>
+  <p class="sub" style="margin:6px 0 10px">Выбери подарок и отправь. XP спишется с твоего баланса.</p>
+  <div class="gift-grid" id="giftGrid"></div>
+  <div style="margin-top:10px"><label style="display:block;font-size:12px;color:var(--mu);margin-bottom:6px">Сообщение (необязательно)</label><textarea id="giftMsg" maxlength="100" style="width:100%;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:10px 13px;font:inherit;min-height:56px"></textarea></div>
+  <div class="msg" id="giftMsgErr"></div>
+  <div style="display:flex;gap:10px;margin-top:14px"><button class="btn alt" id="giftCancel">Отмена</button><button class="btn" id="giftSend">Отправить подарок</button></div>
+</div></div>
+
 <script>
 /* ============ РЕДАКТИРУЙ ТОЛЬКО ЭТОТ БЛОК ============ */
 const CONFIG = {
@@ -1124,9 +1154,53 @@ function confetti(x,y,list){const em=list||["💜","✨","🔥","⭐","🥨","�
 const mid=()=>[innerWidth/2,innerHeight/2];
 
 /* ---------- профиль, XP, бейджи ---------- */
-const BADGES={first:["👋","Первый визит"],rules:["📜","Знаток правил"],tg:["✈️","Свой человек"],wall:["💌","Автор пожелания"],vote:["🗳️","Избиратель"],game:["🥨","Ловец сухариков"],photo:["📸","Фотограф"],react:["❤️","Реакция"],secret:["🕵️","Нашёл секрет"],wheel:["🎡","Испытал удачу"],quiz:["🧠","Знаток чата"],streak:["🔥","Серия 3 дня"],streak100:["🏆","Легенда MYSPACE · 100 дней"]};
+const BADGES={first:["👋","Первый визит"],rules:["📜","Знаток правил"],tg:["✈️","Свой человек"],wall:["💌","Автор пожелания"],vote:["🗳️","Избиратель"],game:["🥨","Ловец сухариков"],photo:["📸","Фотограф"],react:["❤️","Реакция"],secret:["🕵️","Нашёл секрет"],wheel:["🎡","Испытал удачу"],quiz:["🧠","Знаток чата"],streak:["🔥","Серия 3 дня"],streak100:["🏆","Легенда MYSPACE · 100 дней"],gift:["🎁","Щедрый даритель"]};
 const RANKS=["Новичок","Свой","Друг чата","Звезда","Легенда"];
 let xpv=LS.g("xp",0),have=LS.g("badges",[]),user=LS.g("user",null);
+/* ---------- подарки ---------- */
+const GIFTS=[
+  {e:"💜",n:"Сердце",c:10},
+  {e:"🔥",n:"Огонь",c:20},
+  {e:"🍬",n:"Конфета",c:5},
+  {e:"🎁",n:"Сюрприз",c:50},
+  {e:"💎",n:"Алмаз",c:100},
+  {e:"🥨",n:"Сухарик",c:15},
+  {e:"⭐",n:"Звезда",c:30},
+  {e:"🌹",n:"Роза",c:25}
+];
+let giftSel=null,giftTo=null;
+const GIFT_KEY="myspace_gifts";
+function giftsLoad(){return LS.g(GIFT_KEY,[])}
+function giftsSave(arr){LS.s(GIFT_KEY,arr)}
+function myGifts(){return giftsLoad().filter(g=>g.to===activityId())}
+function giftCost(){return giftSel?GIFTS[giftSel].c:0}
+function drawGiftGrid(){
+  const g=$("giftGrid");if(!g)return;
+  g.innerHTML=GIFTS.map((it,i)=>'<div class="gift-card'+(giftSel===i?" sel":"")+'" onclick="giftPick('+i+')"><div class="e">'+it.e+'</div><div class="n">'+esc(it.n)+'</div><div class="c">'+it.c+' XP</div></div>').join("");
+}
+window.giftPick=function(i){giftSel=i;drawGiftGrid()};
+window.giftOpen=function(toUid,toName){
+  giftTo={uid:toUid,name:toName};giftSel=null;$("giftToName").textContent=toName;$("giftMsg").value="";$("giftMsgErr").textContent="";drawGiftGrid();$("giftM").classList.add("on")}
+function giftClose(){$("giftM").classList.remove("on");giftTo=null;giftSel=null}
+async function giftSend(){
+  if(!user){$("giftMsgErr").textContent="Сначала войди в аккаунт.";return}
+  if(!giftTo){giftClose();return}
+  if(giftSel===null){$("giftMsgErr").textContent="Выбери подарок.";return}
+  const cost=giftCost();if(xpv<cost){$("giftMsgErr").textContent="Недостаточно XP. Нужно "+cost+".";return}
+  const msg=$("giftMsg").value.trim().slice(0,100);
+  const row={from:activityId(),fromName:user.name||user.username||"Участник",to:giftTo.uid,toName:giftTo.name,emoji:GIFTS[giftSel].e,name:GIFTS[giftSel].n,cost,cost,msg,ts:Date.now()};
+  const ok=await add("gifts",row);
+  if(ok){xp(-cost,true);giftClose();toast("Подарок отправлен 🎁");unlock("gift");drawDirectory();renderProfile();}
+  else $("giftMsgErr").textContent=lastErr||"Не удалось отправить подарок.";
+}
+$("giftCancel").onclick=giftClose;$("giftSend").onclick=giftSend;
+watch("gifts",{by:"ts",n:200},list=>{try{drawGiftsInProfile()}catch(e){}});
+function drawGiftsInProfile(){
+  const box=$("profileGifts");if(!box)return;
+  const mine=myGifts();
+  if(!mine.length){box.innerHTML='<p class="muted" style="text-align:center">Пока нет подарков. Кто-то может подарить тебе что-то приятное 💜</p>';return}
+  box.innerHTML='<small style="color:var(--ac);font-weight:700">ПОДАРКИ ТЕБЕ</small>'+mine.map(g=>'<div class="gift-row"><span class="e">'+esc(g.emoji)+'</span><div class="i"><div class="t">'+esc(g.fromName||"Кто-то")+' подарил «'+esc(g.name)+'»</div><div class="f">'+new Date(g.ts).toLocaleDateString("ru-RU")+(g.msg?' · «'+esc(g.msg)+'"':'')+'</div></div></div>').join("");
+}
 
 /* ===== СИСТЕМА ДРУЗЕЙ ===== */
 const FRIENDS_KEY = "myspace_friends";
@@ -1220,7 +1294,9 @@ function renderProfile(){
   $("profPane").innerHTML='<div class="center">'+avatar().replace("ph","ph\" style=\"width:84px;height:84px;font-size:34px;margin:0 auto").replace('class="ph" style','class="ph" style')+'<h2 style="margin-top:10px">'+esc(user.name)+'</h2>'+(user.username?'<a class="hd" href="'+tgl(user.username)+'" target="_blank" rel="noopener">@'+esc(user.username)+'</a>':"")+'<div class="role">'+(user.verified?"✓ ПОДТВЕРЖДЁН TELEGRAM":user.manual?"ВХОД ПО НИКУ":"TELEGRAM (БЕЗ ПРОВЕРКИ)")+'</div></div>'
    +'<div class="card" style="margin-top:14px"><small>УРОВЕНЬ '+lvl()+' · '+esc(rank()).toUpperCase()+'</small><h3>'+xpv+' XP</h3><div class="bar"><i style="width:'+((xpv%60)/60*100)+'%"></i></div><p>До следующего уровня: '+into+' XP</p></div>'
    +'<h3 style="margin:16px 0 0">Бейджи '+have.length+'/'+Object.keys(BADGES).length+'</h3><div class="badges">'+Object.keys(BADGES).map(k=>'<div class="badge'+(have.includes(k)?" on":"")+'"><b>'+BADGES[k][0]+'</b>'+BADGES[k][1]+'</div>').join("")+'</div>'
+   +'<div class="card" style="margin-top:14px"><div id="profileGifts"></div></div>'
    +'<button class="btn alt" id="logout" style="margin-top:14px">Выйти</button>';
+  drawGiftsInProfile();
   $("logout").onclick=()=>{user=null;LS.s("user",null);renderHead();renderProfile();toast("Ты вышел из аккаунта")};
 }
 function setUser(u){user=u;LS.s("user",u);unlock("tg");saveCloudProfile();renderHead();renderProfile();drawDaily();setOnline();heartbeat();toast("Добро пожаловать, "+u.name+"! 💜");confetti(...mid())}
@@ -1717,7 +1793,7 @@ const profileMarkup=p=>{
   const nm=String(p.displayName||p.name||p.username||"Участник").slice(0,40),un=String(p.username||"").replace(/^@/,"");
   const uid=p.uid||"";const isF=friendsIsFriend(uid);const onl=isOnline(uid)
   const ph=safePhoto(p.photo),dc=decoOf(p.deco);const avatarHtml='<span class="ph"'+dc.attr+'>'+(dc.photo||(ph?'<img src="'+esc(ph)+'" alt="">':esc(nm.trim()[0]||"?").toUpperCase()))+'</span>'+(onl?'<span class="online-dot" title="Онлайн"></span>':"");const ttl=dc.title?' <span class="pill">'+esc(dc.title)+'</span>':"";
-  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>');return a;
+  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>')+(user&&uid&&uid!==activityId()?'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="giftOpen(\''+esc(uid||"")+'\',\''+esc(nm)+'\')">🎁 Подарить</button>':'');return a;
 };
 watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory();});
 watch("online",{by:"ts",n:100},list=>{onlineList=list;drawOnlineBadge();drawDirectory();});
