@@ -1572,13 +1572,16 @@ document.addEventListener("click",e=>{
 });
 
 /* ---------- данные: Firebase с запасным режимом ---------- */
-let fb=null,live=false,lastErr="";const regs=[];
-const errText=e=>{const c=(e&&e.code)||"";return c==="permission-denied"?"Нет доступа: опубликуй правила в Firestore (вкладка Rules).":c==="unavailable"?"Нет связи с Firebase. Проверь интернет.":c==="timeout"?"Долго нет ответа. Проверь Authorized domains и правила Firebase.":"Не удалось сохранить"+(c?" ("+c+")":"")+". Проверь Firebase."};
+let fb=null,live=false,lastErr="",cloudErr="";const regs=[];
+const errText=e=>{const c=(e&&e.code)||"";return c==="permission-denied"?"Нет доступа: опубликуй правила в Firestore (вкладка Rules).":c==="unavailable"?"Нет связи с Firebase. Проверь интернет.":c==="timeout"?"Долго нет ответа. Проверь Authorized domains и правила Firebase.":(c==="failed-precondition"||c==="unimplemented")?"База Firestore ещё не создана: открой Firebase → Firestore → Create database.":"Не удалось сохранить"+(c?" ("+c+")":"")+". Проверь Firebase."};
 const LOC=c=>LS.g("loc_"+c,[]);
 const view=r=>{const a=LOC(r.col).slice();if(r.o.by)a.sort((x,y)=>(y[r.o.by]||0)-(x[r.o.by]||0));return a.slice(0,r.o.n||50)};
-function modeText(){$$(".mode").forEach(e=>e.textContent=live?"Общие данные: видят все ✓":"Локальный режим (только это устройство)")}
+/* локальные (ещё не отправленные) сообщения всегда видны поверх облака — ничего не теряется */
+const mergeLoc=(r,cloud)=>{try{const loc=LOC(r.col);if(!loc.length)return cloud;const seen=new Set(cloud.map(x=>JSON.stringify(x)));const extra=loc.filter(x=>!seen.has(JSON.stringify(x)));if(!extra.length)return cloud;const m=cloud.concat(extra);if(r.o.by)m.sort((a,b)=>(b[r.o.by]||0)-(a[r.o.by]||0));return m}catch(e){return cloud}};
+const locPending=()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("loc_")===0){const a=LS.g(k,[]);if(Array.isArray(a))n+=a.length}}}catch(e){}return n};
+function modeText(){$$(".mode").forEach(e=>{const p=locPending();e.textContent=live?(p?"Общие данные ✓ · отправляю "+p+"…":"Общие данные: видят все ✓"):(fb&&cloudErr?("Синхронизация не идёт: "+cloudErr):(fb?"Подключаемся к облаку…":"Локальный режим (только это устройство)"))})}
 function sub(r){try{const cs=[];if(r.o.by)cs.push(fb.orderBy(r.o.by,"desc"));cs.push(fb.limit(r.o.n||50));
-  fb.onSnapshot(fb.query(fb.collection(fb.db,r.col),...cs),sn=>{live=true;r.cb(sn.docs.map(d=>d.data()));modeText()},()=>{live=false;r.cb(view(r));modeText()})}catch(e){live=false;r.cb(view(r));modeText()}}
+  fb.onSnapshot(fb.query(fb.collection(fb.db,r.col),...cs),sn=>{live=true;cloudErr="";r.cb(mergeLoc(r,sn.docs.map(d=>d.data())));modeText()},e=>{live=false;cloudErr=errText(e);r.cb(view(r));modeText()})}catch(e){live=false;cloudErr=errText(e);r.cb(view(r));modeText()}}
 function watch(col,o,cb){const r={col,o,cb};regs.push(r);cb(view(r));if(fb)sub(r)}
 async function add(col,data){
   if(fb){
