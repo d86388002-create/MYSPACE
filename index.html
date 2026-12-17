@@ -662,6 +662,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <button type="submit" id="chatSend" class="btn" style="margin:0;padding:11px 18px;border-radius:99px">➤</button>
       <button type="button" id="chatAi" class="btn alt" title="ИИ отвечает в чате вместо тебя" style="margin:0;padding:11px 14px;border-radius:99px">🤖</button>
     </form>
+    <div class="msg" id="chatMsg"></div>
   </div>
 </section>
 
@@ -1540,6 +1541,9 @@ watch("wall",{by:"ts",n:30},list=>{const g=$("wGrid");
 $("wSend").onclick=async()=>{const text=$("wText").value.trim(),name=$("wName").value.trim().slice(0,40)||"Аноним";
   if(!text){$("wMsg").textContent="Напиши пару слов.";return}
   if(Date.now()-LS.g("wallLast",0)<30000){$("wMsg").textContent="Подожди немного перед следующим.";return}
+  const scan=aiScan(text);
+  if(scan.level>=2){$("wMsg").textContent="⚠️ Сообщение содержит нецензурную лексику и не может быть отправлено.";return}
+  $("wMsg").textContent="";
   $("wSend").disabled=true;
   if(await add("wall",{text:text.slice(0,200),name,ts:Date.now()})){$("wText").value="";$("wMsg").textContent="Отправлено 💜";LS.s("wallLast",Date.now());confetti(innerWidth/2,innerHeight/2,["💌","💜"]);xp(10);unlock("wall");aiReport(text,"wall",name)}
   $("wSend").disabled=false};
@@ -1571,10 +1575,12 @@ watch("chat",{by:"ts",n:60},list=>{
 $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const text=$("chatIn").value.trim();if(!text)return;
+  const scan=aiScan(text);
+  if(scan.level>=2){$("chatMsg").textContent="⚠️ Сообщение содержит нецензурную лексику и не может быть отправлено.";$("chatSend").disabled=false;return}
+  $("chatMsg").textContent="";
   $("chatSend").disabled=true;
   const ok=await add("chat",{text:text.slice(0,300),name:chatSelf(),uid:activityId(),username:(user&&user.username)||"",photo:(user&&photoOk(user.photo))?user.photo:"",ts:Date.now()});
   if(ok){$("chatIn").value="";xp(2);
-    const scan=aiReport(text,"chat",chatSelf());
     if(scan.level>=3)toast("⚠️ ИИ заметил грубость — админы увидят это сообщение");
     if(aiAutoOn){const r=aiChatReply(text);if(r)setTimeout(()=>{aiSay(r)},900+Math.random()*900)}
   }
