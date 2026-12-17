@@ -435,6 +435,37 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .hol-time span{font-size:11px;color:var(--mu);letter-spacing:.06em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){.garland i,.garland b{animation:none;opacity:.9}.garland b{transform:translateX(-50%)}}
 /* ===== /ПРАЗДНИЧНАЯ ТЕМА ===== */
+
+/* ===== MYSPACE 2027 — дизайн-слой (глубокий тёмный, лаванда, стекло, анимации) ===== */
+:root{--bg:#0a0714;--card:rgba(255,255,255,.05);--card2:rgba(155,123,255,.13);--tx:#f3f0ff;--mu:#b0a8d8;--ac:#9b7bff;--ac2:#ff7ab8;--ac3:#7dd3ff;--ln:rgba(255,255,255,.11);--nav:rgba(10,7,20,.8)}
+:root[data-theme="light"]{--bg:#f6f3ff;--card:rgba(255,255,255,.85);--card2:rgba(155,123,255,.1);--tx:#1d1738;--mu:#625b8a;--ac:#7a55f0;--ac2:#e0489c;--ac3:#0a9fc9;--ln:rgba(60,40,140,.15);--nav:rgba(246,243,255,.82)}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.13);box-shadow:0 10px 40px -24px rgba(155,123,255,.55)}
+:root[data-theme="light"] .card{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.7));box-shadow:0 10px 34px -26px rgba(122,85,240,.5)}
+.tab.on{animation:tabIn .45s cubic-bezier(.2,.75,.2,1) both}
+@keyframes tabIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:none}}
+.tab.on .card{animation:cardUp .5s cubic-bezier(.2,.75,.2,1) both}
+.tab.on .card:nth-child(2){animation-delay:.06s}.tab.on .card:nth-child(3){animation-delay:.12s}.tab.on .card:nth-child(4){animation-delay:.18s}
+@keyframes cardUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.btn,.tiles button,#tabbar button,.hbtn{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s,background .25s}
+.btn:active,.tiles button:active,#tabbar button:active,.hbtn:active{transform:scale(.95)}
+#walletBtn{font-weight:800;color:var(--ac3);gap:6px;padding:4px 12px}
+#walletBtn b{color:var(--tx);font-variant-numeric:tabular-nums}
+#walletBtn.pop{animation:walPop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes walPop{0%{transform:scale(1)}35%{transform:scale(1.18);box-shadow:0 0 0 6px rgba(125,211,255,.25)}100%{transform:scale(1)}}
+.wallet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.wallet-grid div{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 6px;text-align:center}
+.wallet-grid b{display:block;font-size:20px;font-weight:800}.wallet-grid span{font-size:10px;color:var(--mu);letter-spacing:.05em;text-transform:uppercase}
+.wallet-hist{max-height:230px;overflow:auto;margin-top:8px}
+.wallet-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.wallet-row:last-child{border-bottom:0}
+.wallet-row .amt{font-weight:800;color:#3ddc97;white-space:nowrap}.wallet-row .amt.neg{color:#ff6f8d}
+.wallet-row small{display:block;color:var(--mu);font-size:11px}
+.coin-chip{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:9px 12px;margin:7px 0}
+.coin-chip i{font-style:normal;font-size:22px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.coin-chip b{font-size:14px}.coin-chip small{display:block;color:var(--mu);font-size:11px;font-weight:400}
+.coin-chip .rar{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--card2);color:var(--ac);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.tab.on,.tab.on .card,#walletBtn.pop{animation:none!important}}
+/* ===== /MYSPACE 2027 ===== */
 </style>
 <script>
 /* Праздники: какой праздник сейчас активен (данные + выбор). Всё остальное — в основном скрипте. */
@@ -475,7 +506,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
-<header><div id="brand"></div><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none"><span class="online-dot" style="margin-right:2px"></span>Онлайн: <span>0</span></button><button id="theme" aria-label="Тема">◐</button></header>
+<header><div id="brand"></div><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none"><span class="online-dot" style="margin-right:2px"></span>Онлайн: <span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
 
 <main>
 <!-- ГЛАВНАЯ -->
@@ -1010,6 +1041,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </nav>
 <div id="musicDock" style="display:none"></div>
 
+<div class="modal" id="walletM"><div class="sheet"><div class="tag">MYSPACE Wallet</div><h2 style="margin:6px 0 2px">🪙 Мой кошелёк</h2><p class="muted" style="font-size:13px;margin:0">Внутренняя валюта сообщества. MC не настоящие деньги и не выводятся.</p><div class="wallet-grid"><div><b id="walBal">0</b><span>баланс XP</span></div><div><b id="walWins">0</b><span>розыгрышей</span></div><div><b id="walRew">0</b><span>наград</span></div></div><div class="tag" style="margin-top:6px">История операций</div><div class="wallet-hist" id="walHist"></div><div class="tag" style="margin-top:12px">Монеты MC · 2027</div><div id="walCoins"></div><button class="btn alt" id="walClose" type="button" style="width:100%;margin-top:12px">Закрыть</button></div></div>
 <div class="modal" id="sheetM"><div class="sheet">
   <div id="loginPane">
     <h3>Вход через Telegram ✈️</h3>
@@ -1076,6 +1108,13 @@ const CONFIG = {
   news: {date:"06.12.2026",title:"Большое обновление: магазин и новые фишки",text:"Всем привет! В MYSPACE появилось большое обновление: магазин, где за XP можно купить рамки, значки, фоны, эффекты, титулы и фото на аватар, а ещё открыть сундук-сюрприз. Плюс появились задания и вопрос дня, воспоминания, личные письма в Telegram и админ-панель. Заходи, копи XP и делай свой профиль особенным!",credit:""},
   motto: {start:"Действуем смело, побеждаем уверенно!",end:"Вместе мы сила — вместе мы победа!"}, /* девиз: первый в начале текста, второй в конце */
   shopText: "Добро пожаловать в магазин MYSPACE! Трать накопленный XP на украшения аватара: твой образ увидят все, когда ты нажмёшь «Показать мой образ всем». Новые вещи и скидки дня появляются регулярно. Выбирай украшения и создавай свой уникальный образ!",
+  /* Четыре фирменные монеты MC (MYSPACE 2027). Ценность/соотношение — согласовать с владельцем до запуска экономики. */
+  mcCoins: [
+    {id:"bronze",name:"MC Бронза",icon:"🥉",rarity:"обычная",color:"#e0a37a",earn:"Ежедневные входы и простые задания",use:"Мелкие украшения профиля"},
+    {id:"silver",name:"MC Серебро",icon:"🥈",rarity:"редкая",color:"#c9d4e8",earn:"Викторины, опросы и серии дней",use:"Рамки и значки среднего уровня"},
+    {id:"gold",name:"MC Золото",icon:"🥇",rarity:"эпическая",color:"#ffd166",earn:"Розыгрыши, события и достижения",use:"Редкие рамки, фоны и титулы"},
+    {id:"diamond",name:"MC Алмаз",icon:"💎",rarity:"легендарная",color:"#7dd3ff",earn:"Особые вклады в сообщество",use:"Коллекционные и лимитированные предметы"}
+  ],
   rules: [
     ["🤝","Уважай участников","Относись к другим так, как хочешь, чтобы относились к тебе. Уважай мнения и личные границы."],
     ["🛑","Без оскорблений и травли","Запрещены унижения, угрозы, дискриминация, травля и намеренные провокации."],
@@ -2615,8 +2654,27 @@ drawDirectory();
     const b=document.createElement("button");b.type="button";b.className="fchip";b.dataset.nick=m[1];b.dataset.name=r[2];
     const n=document.createElement("b");n.textContent=r[2];const s=document.createElement("span");s.textContent=r[3];b.append(n,s);box.appendChild(b)})}
 
+/* ---------- MYSPACE WALLET (2027) ---------- */
+const WAL={key:"myspace_wallet_hist",
+  log(){return LS.g(this.key,[])},
+  add(n,why){const l=this.log();l.unshift({t:Date.now(),n:n,why:why||""});if(l.length>60)l.length=60;LS.s(this.key,l)},
+  wins(){try{return giveaways.filter(g=>g.status==="ended"&&user&&g.winner===activityId()).length}catch(e){return 0}},
+  open(){this.draw();$("walletM").classList.add("on")},
+  draw(){
+    $("walBal").textContent=bal();
+    $("walWins").textContent=this.wins();
+    $("walRew").textContent=have.length;
+    const l=this.log();
+    $("walHist").innerHTML=l.length?l.map(r=>'<div class="wallet-row"><div>'+(r.why?esc(r.why):"Операция")+'<small>'+new Date(r.t).toLocaleString("ru-RU")+'</small></div><span class="amt'+(r.n<0?" neg":"")+'">'+(r.n>0?"+":"")+r.n+' XP</span></div>').join(""):'<p class="muted" style="font-size:13px;margin:6px 0">Пока пусто. Заработай XP — и история начнётся ✨</p>';
+    $("walCoins").innerHTML=(C.mcCoins||[]).map(c=>'<div class="coin-chip"><i>'+c.icon+'</i><div><b>'+esc(c.name)+'</b><small>'+esc(c.earn)+'</small></div><span class="rar" style="color:'+c.color+'">'+esc(c.rarity)+'</span></div>').join("")||'<p class="muted" style="font-size:13px;margin:6px 0">Монеты MC появятся после согласования экономики.</p>';
+  }};
+{const x=xp;xp=function(...a){x(...a);try{if(a[0])WAL.add(a[0],a[0]>0?"Начисление XP":"Покупка / списание");const b=$("walletBal");if(b){b.textContent=bal();const w=$("walletBtn");if(w){w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop")}}}catch(e){}}}
+$("walletBtn").onclick=()=>WAL.open();
+$("walClose").onclick=()=>$("walletM").classList.remove("on");
+$("walletM").onclick=e=>{if(e.target===$("walletM"))$("walletM").classList.remove("on")};
+
 /* ---------- запуск ---------- */
-drawRules();drawDaily();drawDay();renderHead();renderProfile();modeText();mountTg();unlock("first");
+drawRules();drawDaily();drawDay();renderHead();renderProfile();modeText();mountTg();unlock("first");try{$("walletBal").textContent=bal()}catch(e){}
 {const h=location.hash.replace("#","").split("/");if(h[0])go(h[0],h[1])}
 </script>
 <script type="text/plain" id="workerSrc">
