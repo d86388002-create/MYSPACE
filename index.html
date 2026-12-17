@@ -654,9 +654,11 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 
 <!-- ЧАТ -->
 <section class="tab" id="t-chat">
-  <div class="center" style="margin:20px 0 18px"><div class="tag">Общий чат</div><h2>Чат 🗨️</h2><p class="sub">Общайся с участниками сообщества в реальном времени.</p></div>
+  <div class="center" style="margin:20px 0 18px"><div class="tag">Общий чат</div><h2>Чат 🗨️</h2><p class="sub">Общайся с участниками сообщества в реальном времени.</p><button class="btn alt" id="chatClear" style="margin-left:10px;padding:6px 12px;font-size:12px;display:none">🗑 Очистить чат</button></div>
   <div class="card" style="display:flex;flex-direction:column;padding:0;overflow:hidden">
+    <div id="chatWelcome" style="padding:12px 16px;background:linear-gradient(135deg,rgba(255,111,181,.15),rgba(99,102,241,.15));border:1px solid var(--ln);border-radius:14px;margin-bottom:10px;font-size:13px;color:var(--tx)"></div>
     <div id="chatBox" style="display:flex;flex-direction:column;gap:10px;min-height:260px;max-height:56vh;overflow-y:auto;padding:16px;scroll-behavior:smooth"></div>
+    <div id="chatGiveaway" style="margin-top:10px;padding:12px 16px;background:linear-gradient(135deg,rgba(255,215,0,.15),rgba(255,111,181,.15));border:1px solid var(--ln);border-radius:14px;display:none"></div>
     <form id="chatForm" style="display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--ln);background:var(--card)">
       <input id="chatIn" type="text" maxlength="300" autocomplete="off" placeholder="Напиши сообщение…" style="flex:1;min-width:0;background:var(--bg);border:1px solid var(--ln);color:var(--tx);border-radius:99px;padding:11px 16px;font:inherit">
       <button type="submit" id="chatSend" class="btn" style="margin:0;padding:11px 18px;border-radius:99px">➤</button>
@@ -723,6 +725,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <div class="adm-section-head"><div><small>TRUST & SAFETY</small><h3>Центр модерации</h3></div><span class="adm-count" id="admPendingCount">0 ожидают</span></div>
       <div class="card"><small>🤖 ИИ-МОДЕРАЦИЯ</small><p class="muted">ИИ сам находит мат, оскорбления и спам в чате и на стене. Проверь и удали, если нужно.</p><div id="admAiFlags" class="adm-list"></div></div>
       <div class="card"><small>🔤 КАТЕГОРИИ СЛОВ</small><p class="muted">Выбери категории, по которым админ может удалять сообщения из чата.</p><div class="word-cats" id="adminWordCats"></div><button class="btn" id="adminDelByCats" type="button">🗑 Удалить сообщения по выбранным категориям</button><div class="msg" id="adminDelMsg"></div></div>
+      <div class="card"><small>🎁 РОЗЫГРЫШИ</small><p class="muted">Начни розыгрыш +1000 XP. Лимит 10 человек — первый нажимает забирает приз.</p><button class="btn" id="adminStartGiveaway" type="button">🚀 Начать розыгрыш (+1000 XP)</button><div class="msg" id="adminGiveawayMsg"></div></div>
       <div class="card"><small>🚩 ЖАЛОБЫ УЧАСТНИКОВ</small><p class="muted">Просматривай обращения и отмечай решённые. Удаление необратимо.</p><div id="admReports" class="adm-list"></div></div>
       <div class="card"><small>💜 ПОЖЕЛАНИЯ УЧАСТНИКОВ</small><p class="muted">Все пожелания, отправленные на общей стене, появляются здесь автоматически.</p><div id="admWishes" class="adm-list"></div></div>
       <div class="card"><small>✉️ ЛИЧНЫЕ ПИСЬМА И ПОЖЕЛАНИЯ</small><p class="muted">Жалобы, благодарности, идеи и желания из формы «Письмо».</p><div id="admLetters" class="adm-list"></div></div>
@@ -1333,9 +1336,9 @@ function renderProfile(){
    +'<div class="card" style="margin-top:14px"><div id="profileGifts"></div></div>'
    +'<button class="btn alt" id="logout" style="margin-top:14px">Выйти</button>';
   drawGiftsInProfile();
-  $("logout").onclick=()=>{user=null;LS.s("user",null);renderHead();renderProfile();toast("Ты вышел из аккаунта")};
+  $("logout").onclick=()=>{user=null;LS.s("user",null);renderHead();renderProfile();toast("Ты вышел из аккаунта");updateChatClearBtn()};
 }
-function setUser(u){user=u;LS.s("user",u);unlock("tg");saveCloudProfile();renderHead();renderProfile();drawDaily();setOnline();heartbeat();toast("Добро пожаловать, "+u.name+"! 💜");confetti(...mid())}
+function setUser(u){user=u;LS.s("user",u);unlock("tg");saveCloudProfile();renderHead();renderProfile();drawDaily();setOnline();heartbeat();toast("Добро пожаловать, "+u.name+"! 💜");confetti(...mid());updateChatClearBtn()}
 window.onTgAuth=async u=>{
   let verified=false;
   if(C.authUrl){
@@ -1557,6 +1560,7 @@ const chatSelf=()=>user?(user.name||user.username||"Участник"):"Гост
 let aiAutoOn=LS.g("aiAutoReply",false);
 watch("chat",{by:"ts",n:60},list=>{
   const box=$("chatBox");if(!box)return;
+  renderWelcome();
   if(!list.length){box.innerHTML='<div class="empty">Пока тихо. Напиши первое сообщение! 💜</div>';return}
   box.innerHTML="";
   list.slice().reverse().forEach((x,i)=>{
@@ -1574,6 +1578,8 @@ watch("chat",{by:"ts",n:60},list=>{
   });
   box.scrollTop=box.scrollHeight;
 });
+watch("giveaways",{by:"ts",n:50},list=>{giveaways=list;renderGiveaway()});
+$("chatClear").onclick=clearChat;
 $("chatForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const text=$("chatIn").value.trim();if(!text)return;
@@ -1593,6 +1599,73 @@ const aiBtn=$("chatAi");
 function aiBtnSync(){if(!aiBtn)return;aiBtn.classList.toggle("on",aiAutoOn);aiBtn.textContent=aiAutoOn?"🤖✓":"🤖";aiBtn.title=aiAutoOn?"ИИ отвечает за тебя — нажми, чтобы выключить":"ИИ отвечает в чате вместо тебя — нажми, чтобы включить"}
 aiBtnSync();
 aiBtn.addEventListener("click",()=>{aiAutoOn=!aiAutoOn;LS.s("aiAutoReply",aiAutoOn);aiBtnSync();toast(aiAutoOn?"🤖 ИИ теперь отвечает в чате за тебя":"ИИ больше не отвечает за тебя")});
+
+/* ---------- приветствие в чате ---------- */
+function renderWelcome(){
+  const box=$("chatWelcome");if(!box)return;
+  box.innerHTML='<b>💬 Добро пожаловать в чат!</b> Здесь ты можешь общаться с участниками сообщества, но <span style="color:#ff4444;font-weight:700">нельзя писать маты и оскорблять других</span>. За каждое сообщение даётся +2 XP. Будь вежлив — так тут уютнее 💜';
+}
+
+/* ---------- розыгрыши ---------- */
+let giveaways=[];const GIVEAWAY_PRIZE=1000;const GIVEAWAY_LIMIT=10;
+
+function renderGiveaway(){
+  const box=$("chatGiveaway");if(!box)return;
+  const active=giveaways.find(g=>g.status==="active");
+  if(!active){box.style.display="none";return}
+  const participants=active.participants||[];
+  const joined=participants.length;
+  const meJoined=participants.includes(activityId());
+  const canJoin=joined<GIVEAWAY_LIMIT&&!meJoined&&user;
+  box.style.display="block";
+  box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div><b>🎁 Розыгрыш: +'+GIVEAWAY_PRIZE+' XP</b><div class="muted" style="font-size:12px">Участников: '+joined+'/'+GIVEAWAY_LIMIT+' · Первый нажимает — забирает приз</div></div></div>'+(meJoined?'<div class="msg" style="background:var(--ac2);color:#fff">Ты участвуешь в розыгрыше. Жди результата! 🍀</div>':canJoin?'<button class="btn" id="giveawayJoin" type="button">✅ Участвовать в розыгрыше</button>':joined>=GIVEAWAY_LIMIT?'<div class="msg">Лимит участников исчерпан. Розыгрыш скоро завершится.</div>':'<div class="msg">Войди, чтобы участвовать.</div>');
+  if(canJoin)$("giveawayJoin").onclick=joinGiveaway;
+}
+
+async function startGiveaway(){
+  if(!adminPanelOpen()){toast("Только админ может начать розыгрыш");return}
+  if(!fb){toast("Нет связи с Firebase");return}
+  const row={prize:GIVEAWAY_PRIZE,limit:GIVEAWAY_LIMIT,participants:[],winner:null,status:"active",ts:Date.now(),createdBy:activityId()};
+  const ok=await add("giveaways",row);
+  if(ok){toast("Розыгрыш начался! +"+GIVEAWAY_PRIZE+" XP, лимит "+GIVEAWAY_LIMIT+" человек");admLog("Розыгрыш started","+1000 XP, лимит 10")}
+}
+
+async function joinGiveaway(){
+  if(!user){toast("Войди, чтобы участвовать");return}
+  const active=giveaways.find(g=>g.status==="active");
+  if(!active){toast("Активного розыгрыша нет");return}
+  const participants=active.participants||[];
+  if(participants.length>=GIVEAWAY_LIMIT){toast("Лимит участников исчерпан");return}
+  if(participants.includes(activityId())){toast("Ты уже участвуешь");return}
+  participants.push(activityId());
+  try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");await F.updateDoc(F.doc(fb.db,"giveaways",active._id),{participants});toast("Ты участвуешь в розыгрыше! 🍀");if(participants.length>=GIVEAWAY_LIMIT){endGiveaway(active)}}
+  catch(e){toast("Не удалось присоединиться")}
+}
+
+async function endGiveaway(g){
+  const participants=g.participants||[];
+  const winnerUid=participants[0];
+  if(!winnerUid){toast("В розыгрыше не было участников");return}
+  try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");await F.updateDoc(F.doc(fb.db,"giveaways",g._id),{status:"ended",winner:winnerUid});}catch(e){}
+  xp(GIVEAWAY_PRIZE,true);
+  toast("🎉 Победитель розыгрыша забирает +"+GIVEAWAY_PRIZE+" XP!");
+  confetti(...mid(),["🎁","💎","✨"]);
+  renderGiveaway();
+}
+
+/* ---------- очистка чата ---------- */
+async function clearChat(){
+  if(!adminPanelOpen()){toast("Только админ может очищать чат");return}
+  if(!confirm("Удалить все сообщения из чата? Это необратимо."))return;
+  if(!fb){LOC("chat").length=0;LS.s("loc_chat",[]);toast("Чат очищен (локально)");return}
+  try{
+    const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+    const sn=await F.getDocs(F.query(F.collection(fb.db,"chat")));
+    for(const d of sn.docs){await F.deleteDoc(F.doc(fb.db,"chat",d.id))}
+    toast("Чат очищен. Удалено сообщений: "+sn.size);
+    admLog("Очистка чата","удалено: "+sn.size);
+  }catch(e){toast("Не удалось очистить чат: "+errText(e))}
+}
 
 /* ---------- реакции на сообщения ---------- */
 function reactUpdate(msgId,emoji,uid){
@@ -2255,9 +2328,9 @@ function drawAdminJournal(){const box=$("admJournal");if(!box)return;const a=LS.
 function admSwitchView(name){$$("#admNav button").forEach(b=>b.classList.toggle("on",b.dataset.aview===name));$$("#admBody .adm-view").forEach(v=>v.classList.toggle("on",v.dataset.adminView===name));if(name==="journal")drawAdminJournal();if(name==="analytics")drawAdminAnalytics();if(name==="purchases")drawAdminPurchases();if(name==="moderation")renderAdminWordCats()}
 function admSub(){
   if(admSubs||!adminPanelOpen())return;
-  if(!fb){["wall","memories","reports","letters","notifications","profiles","purchases","aiFlags","chat"].forEach(col=>{admData[col]=LOC(col).map(x=>({...x}));});drawAdmin();return;}
+  if(!fb){["wall","memories","reports","letters","notifications","profiles","purchases","aiFlags","chat","giveaways"].forEach(col=>{admData[col]=LOC(col).map(x=>({...x}));});drawAdmin();return;}
   admSubs=true;
-  ["wall","memories","reports","letters","notifications","profiles","purchases","aiFlags","chat"].forEach(col=>{try{
+  ["wall","memories","reports","letters","notifications","profiles","purchases","aiFlags","chat","giveaways"].forEach(col=>{try{
     fb.onSnapshot(fb.query(fb.collection(fb.db,col),fb.orderBy("ts","desc"),fb.limit(100)),sn=>{admData[col]=sn.docs.map(d=>({...d.data(),_id:d.id}));drawAdmin()},()=>{})
   }catch(e){}})}
 {const t=setInterval(()=>{if(admSubs)clearInterval(t);else admSub()},2000)}
@@ -2322,7 +2395,7 @@ function syncAdminUI(){
   if(open){admSub();drawAdminTasks();$("admTeamList").innerHTML=admTeamMarkup();drawAdminJournal();}
   drawAdmin();
 }
-$("admLockNow").onclick=()=>{adminMemoryUnlocked=false;adminSessionRole="";adminSessionName="";try{sessionStorage.removeItem("myspace_admin_unlocked");sessionStorage.removeItem("myspace_admin_role");sessionStorage.removeItem("myspace_admin_name")}catch(e){}syncAdminUI();go("home");toast("Сеанс завершён 🔒")};
+$("admLockNow").onclick=()=>{adminMemoryUnlocked=false;adminSessionRole="";adminSessionName="";try{sessionStorage.removeItem("myspace_admin_unlocked");sessionStorage.removeItem("myspace_admin_role");sessionStorage.removeItem("myspace_admin_name")}catch(e){}syncAdminUI();go("home");toast("Сеанс завершён 🔒");updateChatClearBtn()};
 $("admUnlock").onclick=async()=>{
   const msg=$("admGateMsg"),key=String($("admAccessCode").value||"").trim().replace(/^@/,"").toUpperCase(),secret=String($("admSecretCode").value||"").trim().toUpperCase();msg.classList.remove("err");
   const entry=ADMIN_KEYS[key];
@@ -2330,7 +2403,7 @@ $("admUnlock").onclick=async()=>{
   let okPw=false;try{okPw=(await sha256(secret))===ADMIN_PANEL_HASH}catch(e){}
   if(!okPw){msg.classList.add("err");msg.textContent="Секретный код неверный. Попробуй ещё раз.";$("admSecretCode").value="";return}
   adminMemoryUnlocked=true;adminSessionRole=entry.role;adminSessionName=entry.name;try{sessionStorage.setItem("myspace_admin_unlocked","yes");sessionStorage.setItem("myspace_admin_role",entry.role);sessionStorage.setItem("myspace_admin_name",entry.name)}catch(e){}
-  $("admAccessCode").value="";$("admSecretCode").value="";msg.textContent="Личность подтверждена. Открываем персональную панель…";syncAdminUI();admSwitchView("overview");go("admin");$("admBody").classList.remove("adm-enter");void $("admBody").offsetWidth;$("admBody").classList.add("adm-enter");toast("Добро пожаловать, "+entry.name+" ✨");
+  $("admAccessCode").value="";$("admSecretCode").value="";msg.textContent="Личность подтверждена. Открываем персональную панель…";syncAdminUI();admSwitchView("overview");go("admin");$("admBody").classList.remove("adm-enter");void $("admBody").offsetWidth;$("admBody").classList.add("adm-enter");toast("Добро пожаловать, "+entry.name+" ✨");updateChatClearBtn();
 };
 $("admAccessCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("admSecretCode").focus()});
 $("admSecretCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("admUnlock").click()});
@@ -2345,7 +2418,8 @@ $("admCheck").onclick=()=>{
 };
 $("admCopyNick").onclick=async()=>{try{await navigator.clipboard.writeText(admNickSnippet);toast("Строка доступа скопирована ✓")}catch(e){toast("Скопируй строку из сообщения вручную")}};
 $("admNav").addEventListener("click",e=>{const b=e.target.closest("[data-aview]");if(b&&!b.classList.contains("hide"))admSwitchView(b.dataset.aview)});
-$("adminDelByCats").onclick=adminDelByCats;
+$("adminDelByCats").onclick=adminDelByCats;$("adminStartGiveaway").onclick=startGiveaway;
+function updateChatClearBtn(){const b=$("chatClear");if(b)b.style.display=adminPanelOpen()?"inline-block":"none"}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-admin-view-jump]");if(b)admSwitchView(b.dataset.adminViewJump)});
 $("admLogClear").onclick=()=>{if(!confirm("Очистить локальный журнал действий?"))return;LS.s("myspace_admin_journal",[]);drawAdminJournal();toast("Журнал очищен")};
 $("annSend").onclick=async()=>{
