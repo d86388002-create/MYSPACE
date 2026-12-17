@@ -1593,7 +1593,7 @@ async function add(col,data){
       const lim=col==="memories"?8:200;
       if(!LS.s("loc_"+col,a.slice(0,lim))){toast(lastErr+" Не удалось сохранить даже локально.");return false}
       regs.filter(r=>r.col===col).forEach(r=>r.cb(view(r)));
-      toast("Сохранено только на этом устройстве. Общая публикация не удалась.");
+      toast("Нет связи с облаком — сообщение сохранено и отправится всем автоматически, когда связь вернётся.");
       modeText();
       return true;
     }
@@ -1625,15 +1625,49 @@ function drawActivity(){
   $("activityBoard").innerHTML=all.length?all.slice(0,50).map((a,i)=>'<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)"><b style="width:28px;color:var(--ac);font-size:18px">'+(i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.')+'</b><span class="mini">'+esc((a.name||"?").trim()[0].toUpperCase())+'</span><div style="flex:1;min-width:0"><b>'+esc(a.name)+'</b>'+(a.username?'<div class="muted" style="font-size:12px">@'+esc(a.username)+'</div>':'')+'<div class="muted" style="font-size:12px">📅 '+a.visits.size+' виз. · ⚡ '+a.actions+' действий · 🔥 серия '+a.streak+'</div></div><b>'+a.xp+' XP</b></div>').join(""):'<p class="muted">Пока нет активности. Войди на сайт и начни участвовать 💜</p>';
 }
 watch("activity",{by:"ts",n:1500},list=>{activityRows=list;drawActivity();try{drawAdminVisits()}catch(e){}});
-(async()=>{try{
-  const A=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
-        F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js"),
-        S=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js");
-  const app=A.initializeApp({apiKey:"AIzaSyArXgj1boXt-4_qmowmK6Pkl0bXyoCe2WA",authDomain:"myspase-3305d.firebaseapp.com",projectId:"myspase-3305d",storageBucket:"myspase-3305d.firebasestorage.app",messagingSenderId:"1016695934795",appId:"1:1016695934795:web:fff8277583e371b4eb22ce",measurementId:"G-KPKQK17KLF"});
-  fb={db:F.getFirestore(app),collection:F.collection,addDoc:F.addDoc,query:F.query,orderBy:F.orderBy,limit:F.limit,onSnapshot:F.onSnapshot,
-      storage:S.getStorage(app),ref:S.ref,uploadBytes:S.uploadBytes,getDownloadURL:S.getDownloadURL};
-  regs.forEach(sub);if(user&&user.verified)saveCloudProfile()
-}catch(e){fb=null}setTimeout(modeText,4000)})();
+/* ===== Общий доступ: подключаемся к Firebase с повторами и догоняем локальные сообщения ===== */
+let cloudSyncing=false;
+async function syncLocalToCloud(){
+  if(!fb||cloudSyncing)return;cloudSyncing=true;
+  try{
+    const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+    const keys=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("loc_")===0)keys.push(k)}
+    for(const k of keys){
+      const rows=LS.g(k,[]);
+      if(!Array.isArray(rows)||!rows.length)continue;
+      const done=new Set();let any=false,abort=false;
+      for(const row of rows){
+        try{await F.addDoc(F.collection(fb.db,k.slice(4)),row);done.add(JSON.stringify(row));any=true}
+        catch(e){if(e&&e.code==="permission-denied"){abort=true;break}}
+      }
+      if(any){
+        const cur=LS.g(k,[]);
+        const rest=(Array.isArray(cur)?cur:[]).filter(r=>!done.has(JSON.stringify(r)));
+        if(rest.length)LS.s(k,rest.slice(-200));else try{localStorage.removeItem(k)}catch(e){}
+      }
+      if(abort)break;
+    }
+  }catch(e){}
+  cloudSyncing=false;modeText()
+}
+(async()=>{
+  for(let n=0;n<90&&!fb;n++){
+    try{
+      const A=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+            F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js"),
+            S=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js");
+      const app=(A.getApps&&A.getApps().length)?A.getApp():A.initializeApp({apiKey:"AIzaSyArXgj1boXt-4_qmowmK6Pkl0bXyoCe2WA",authDomain:"myspase-3305d.firebaseapp.com",projectId:"myspase-3305d",storageBucket:"myspase-3305d.firebasestorage.app",messagingSenderId:"1016695934795",appId:"1:1016695934795:web:fff8277583e371b4eb22ce",measurementId:"G-KPKQK17KLF"});
+      fb={db:F.getFirestore(app),collection:F.collection,addDoc:F.addDoc,query:F.query,orderBy:F.orderBy,limit:F.limit,onSnapshot:F.onSnapshot,
+          storage:S.getStorage(app),ref:S.ref,uploadBytes:S.uploadBytes,getDownloadURL:S.getDownloadURL};
+      regs.forEach(sub);if(user&&user.verified)saveCloudProfile();
+      syncLocalToCloud();
+      try{clearInterval(window.__cloudSyncT);window.__cloudSyncT=setInterval(syncLocalToCloud,45000)}catch(e){}
+      break;
+    }catch(e){fb=null;await new Promise(r=>setTimeout(r,n<4?4000:20000))}
+  }
+  modeText();
+})();
 watch("gifts",{by:"ts",n:200},list=>{try{drawGiftsInProfile()}catch(e){}});
 
 /* ---------- реакции и опросы (общие голоса) ---------- */
