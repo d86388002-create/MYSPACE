@@ -804,6 +804,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 <!-- ЧАТ -->
 <section class="tab" id="t-chat">
   <div class="center" style="margin:20px 0 14px"><div class="tag">Live chat</div><h2>Чат 💭</h2><p class="sub">Общий чат, истории и личные сообщения — всё в одном месте.</p></div>
+  <div class="msg mode" style="display:block;text-align:center;font-size:12px;margin:-6px 0 8px"></div>
   <div class="seg" data-g="chat"><button data-p="room" class="on">💬 Общий чат</button><button data-p="stories">📸 Истории</button><button data-p="dm">✉️ Личные<span class="notice-badge hide" id="dmBadge"></span></button></div>
   <div class="pane on" data-g="chat" data-p="room">
     <div id="chatWelcome" style="padding:12px 16px;background:linear-gradient(135deg,rgba(255,111,181,.15),rgba(99,102,241,.15));border:1px solid var(--ln);border-radius:14px;margin:10px 0 0;font-size:13px;color:var(--tx)"></div>
@@ -1596,7 +1597,7 @@ async function add(col,data){
       const lim=col==="memories"?8:200;
       if(!LS.s("loc_"+col,a.slice(0,lim))){toast(lastErr+" Не удалось сохранить даже локально.");return false}
       regs.filter(r=>r.col===col).forEach(r=>r.cb(view(r)));
-      toast("Нет связи с облаком — сообщение сохранено и отправится всем автоматически, когда связь вернётся.");
+      toast("Не отправилось в облако: "+lastErr+" Сообщение сохранено — отправится всем автоматически, когда причина устранена.");
       modeText();
       return true;
     }
