@@ -1040,6 +1040,14 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 <!-- МОДАЛКА ПОДАРКОВ -->
 <div class="modal" id="giftM"><div class="sheet">
   <h3>🎁 Подарок для <span id="giftToName">участника</span></h3>
+  <div style="margin:6px 0 10px">
+    <label style="display:block;font-size:12px;color:var(--mu);margin-bottom:6px">Кому подарить — введи Telegram-ник или имя</label>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="giftSearch" maxlength="40" placeholder="@username или имя" autocapitalize="none" autocomplete="off" style="flex:1;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:10px 13px;font:inherit">
+      <button class="btn alt" id="giftSearchBtn" style="padding:10px 14px">Найти</button>
+    </div>
+    <div class="msg" id="giftSearchMsg"></div>
+  </div>
   <p class="sub" style="margin:6px 0 10px">Выбери подарок и отправь. XP спишется с твоего баланса.</p>
   <div class="gift-grid" id="giftGrid"></div>
   <div style="margin-top:10px"><label style="display:block;font-size:12px;color:var(--mu);margin-bottom:6px">Сообщение (необязательно)</label><textarea id="giftMsg" maxlength="100" style="width:100%;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:10px 13px;font:inherit;min-height:56px"></textarea></div>
@@ -1180,7 +1188,9 @@ function drawGiftGrid(){
 }
 window.giftPick=function(i){giftSel=i;drawGiftGrid()};
 window.giftOpen=function(toUid,toName){
-  giftTo={uid:toUid,name:toName};giftSel=null;$("giftToName").textContent=toName;$("giftMsg").value="";$("giftMsgErr").textContent="";drawGiftGrid();$("giftM").classList.add("on")}
+  giftTo={uid:toUid,name:toName};giftSel=null;$("giftToName").textContent=toName;$("giftMsg").value="";$("giftMsgErr").textContent="";
+  const s=$("giftSearch");if(s)s.value="";const m=$("giftSearchMsg");if(m){m.textContent="";m.style.color=""}
+  drawGiftGrid();$("giftM").classList.add("on")}
 function giftClose(){$("giftM").classList.remove("on");giftTo=null;giftSel=null}
 async function giftSend(){
   if(!user){$("giftMsgErr").textContent="Сначала войди в аккаунт.";return}
@@ -1194,6 +1204,31 @@ async function giftSend(){
   else $("giftMsgErr").textContent=lastErr||"Не удалось отправить подарок.";
 }
 $("giftCancel").onclick=giftClose;$("giftSend").onclick=giftSend;
+function giftLookup(q){
+  const s=String(q||"").trim().toLowerCase().replace(/^@/,"");
+  if(!s)return null;
+  for(const p of publicProfiles){
+    const un=String(p.username||"").replace(/^@/,"").toLowerCase();
+    const nm=String(p.displayName||p.name||"").toLowerCase();
+    if(un===s||nm.includes(s))return {uid:p.uid||"tg_"+un,name:String(p.displayName||p.name||p.username||un),username:un};
+  }
+  const all=[...C.admins,...C.friends];
+  for(const a of all){
+    const un=String(a[3]||"").replace(/^@/,"").toLowerCase();
+    const nm=String(a[2]||"").toLowerCase();
+    if(un===s||nm.includes(s))return {uid:"tg_"+un,name:a[2],username:un};
+  }
+  return null;
+}
+window.giftSearchGo=function(){
+  const q=$("giftSearch").value,msg=$("giftSearchMsg"),found=giftLookup(q);
+  if(found){giftTo={uid:found.uid,name:found.name};$("giftToName").textContent=found.name;msg.style.color="var(--ac3)";msg.textContent="Найден: "+found.name+(found.username?" (@"+found.username+")":"")+".";drawGiftGrid();return}
+  const nick=String(q||"").trim().replace(/^@/,"");
+  if(nick){giftTo={uid:"tg_"+nick.toLowerCase(),name:nick};$("giftToName").textContent=nick;msg.style.color="var(--mu)";msg.textContent="Участник не найден, но подарок отправится на @"+nick+".";drawGiftGrid();return}
+  msg.style.color="var(--err)";msg.textContent="Введи ник или имя.";
+};
+$("giftSearchBtn").onclick=giftSearchGo;
+$("giftSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();giftSearchGo()}});
 function drawGiftsInProfile(){
   const box=$("profileGifts");if(!box)return;
   const mine=myGifts();
