@@ -1194,7 +1194,6 @@ async function giftSend(){
   else $("giftMsgErr").textContent=lastErr||"Не удалось отправить подарок.";
 }
 $("giftCancel").onclick=giftClose;$("giftSend").onclick=giftSend;
-watch("gifts",{by:"ts",n:200},list=>{try{drawGiftsInProfile()}catch(e){}});
 function drawGiftsInProfile(){
   const box=$("profileGifts");if(!box)return;
   const mine=myGifts();
@@ -1399,6 +1398,7 @@ watch("activity",{by:"ts",n:1500},list=>{activityRows=list;drawActivity();try{dr
       storage:S.getStorage(app),ref:S.ref,uploadBytes:S.uploadBytes,getDownloadURL:S.getDownloadURL};
   regs.forEach(sub);if(user&&user.verified)saveCloudProfile()
 }catch(e){fb=null}setTimeout(modeText,4000)})();
+watch("gifts",{by:"ts",n:200},list=>{try{drawGiftsInProfile()}catch(e){}});
 
 /* ---------- реакции и опросы (общие голоса) ---------- */
 const E=["❤️","🔥","😂"];let VC={};
