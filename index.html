@@ -1574,7 +1574,13 @@ document.addEventListener("click",e=>{
 
 /* ---------- данные: Firebase с запасным режимом ---------- */
 let fb=null,live=false,lastErr="",cloudErr="";const regs=[];
-const errText=e=>{const c=(e&&e.code)||"";return c==="permission-denied"?"Нет доступа: опубликуй правила в Firestore (вкладка Rules).":c==="unavailable"?"Нет связи с Firebase. Проверь интернет.":c==="timeout"?"Долго нет ответа. Проверь Authorized domains и правила Firebase.":(c==="failed-precondition"||c==="unimplemented")?"База Firestore ещё не создана: открой Firebase → Firestore → Create database.":"Не удалось сохранить"+(c?" ("+c+")":"")+". Проверь Firebase."};
+const errText=e=>{const c=(e&&e.code)||"",m=String((e&&e.message)||"");
+  if(c==="permission-denied"){
+    if(/insufficient permissions/i.test(m))return "Правила Firestore закрывают запись: замени правила в консоли и нажми Publish.";
+    if(/api.?key|refer+er|blocked|denied.*key/i.test(m))return "Блокирует ключ API (ограничение по доменам): Project settings → API keys → сними ограничение.";
+    return "Firebase отклонил запись: "+m.slice(0,170);
+  }
+  return c==="unavailable"?"Нет связи с Firebase. Проверь интернет.":c==="timeout"?"Долго нет ответа. Проверь Authorized domains и правила Firebase.":(c==="failed-precondition"||c==="unimplemented")?"База Firestore ещё не создана: открой Firebase → Firestore → Create database.":"Не удалось сохранить"+(c?" ("+c+")":"")+". Проверь Firebase."};
 const LOC=c=>LS.g("loc_"+c,[]);
 const view=r=>{const a=LOC(r.col).slice();if(r.o.by)a.sort((x,y)=>(y[r.o.by]||0)-(x[r.o.by]||0));return a.slice(0,r.o.n||50)};
 /* локальные (ещё не отправленные) сообщения всегда видны поверх облака — ничего не теряется */
