@@ -475,6 +475,21 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .dm-bub.me{margin-left:auto;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
 .dm-bub small{display:block;font-size:10px;opacity:.75;margin-top:3px}
 #dmIn{outline:none}#dmIn:focus{border-color:var(--ac)}
+/* ===== КАЛЕНДАРЬ ===== */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.cal-h{font-size:10px;color:var(--mu);text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.cal-d{aspect-ratio:1;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border:1px solid var(--ln);border-radius:12px;font-size:13px;font-weight:700;color:var(--tx);position:relative;transition:transform .15s,border-color .2s}
+.cal-d:active{transform:scale(.93)}
+.cal-d.mut{opacity:.35}
+.cal-d.has{border-color:var(--ac)}
+.cal-d.sel{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.cal-d.today{box-shadow:0 0 0 2px var(--ac3)}
+.cal-d i{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--ac2);pointer-events:none}
+.cal-d.sel i{background:#fff}
+.cal-ev{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.cal-ev:last-child{border-bottom:0}
+.cal-ev .sys{margin-left:auto;font-size:10px;font-weight:800;color:var(--ac);background:var(--card2);border-radius:99px;padding:2px 8px;white-space:nowrap}
+/* ===== /КАЛЕНДАРЬ ===== */
 /* ===== /ЛИЧНЫЕ СООБЩЕНИЯ ===== */
 /* ===== /MYSPACE 2027 ===== */
 </style>
@@ -614,6 +629,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <input class="field" id="profileDisplayName" maxlength="40" placeholder="Как тебя называть">
       <textarea class="field" id="profileAbout" maxlength="180" rows="3" placeholder="Немного о себе — до 180 символов"></textarea>
       <input class="field" id="profileInterests" maxlength="100" placeholder="Интересы через запятую">
+      <input class="field" id="profileStatus" maxlength="40" placeholder="Статус — короткая фраза под именем">
       <button class="btn" id="savePublicProfile">Сохранить профиль</button><div class="msg" id="profileMsg"></div>
       <div style="margin-top:12px;display:flex;align-items:center;gap:10px"><label style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;color:var(--tx);font-size:13px;cursor:pointer">📷 Загрузить аватарку<input type="file" id="profilePhoto" accept="image/*" hidden></label><div class="msg" id="profilePhotoMsg"></div></div>
       <div class="note">Публичный профиль не подтверждает личность. Настоящая проверка Telegram выполняется отдельно через сервер.</div>
@@ -1025,6 +1041,18 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
   <div class="card" style="margin-top:14px"><small>🏆 РЕЙТИНГ УЧАСТНИКОВ</small><div id="activityBoard" style="margin-top:10px"><p class="muted">Загружаем активность…</p></div><p class="muted" style="font-size:12px;margin-bottom:0">В рейтинг попадают участники, которые вошли через Telegram или по нику. Данные обновляются по мере активности.</p></div>
 </section>
 
+<!-- КАЛЕНДАРЬ СОБЫТИЙ -->
+<section class="tab" id="t-calendar">
+  <div class="center" style="margin:20px 0 18px"><div class="tag">Events</div><h2>Календарь событий 📅</h2><p class="sub">Обязательная функция MYSPACE: даты сообщества, твои события и напоминания.</p></div>
+  <div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button class="btn alt" id="calPrev" type="button" style="padding:6px 14px;margin:0">←</button><b id="calLabel" style="font-size:16px"></b><button class="btn alt" id="calNext" type="button" style="padding:6px 14px;margin:0">→</button></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Точка под днём — в этот день есть событие.</p></div>
+  <div class="card" style="margin-top:14px"><small>СОБЫТИЯ ДНЯ <span id="calSelLbl"></span></small><div id="calDay" style="margin-top:8px"></div></div>
+  <div class="card" style="margin-top:14px"><small>ДОБАВИТЬ СВОЕ СОБЫТИЕ</small>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="calTitle" maxlength="50" placeholder="Название" style="flex:1;min-width:140px;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:10px 12px;font:inherit"><input type="date" id="calDate" style="background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:10px;font:inherit"><button class="btn" id="calAdd" type="button" style="margin:0;padding:10px 16px">Добавить</button></div>
+    <div class="msg" id="calMsg"></div></div>
+</section>
+
 <!-- РЕКЛАМНЫЕ БЛОКИ -->
 <section class="tab" id="t-ads">
   <div class="center" style="margin:20px 0 18px"><div class="tag">РЕКЛАМА</div><h2>📢 Наши проекты</h2><p class="sub">Подписывайся и добавляй в мини-приложения Telegram.</p></div>
@@ -1048,7 +1076,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </main>
 
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-t="ads"><b>📢</b>Реклама</button><button data-push class="on" style="color:var(--ac);">🔔</button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="ai"><b>🤖</b>AI</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-t="ads"><b>📢</b>Реклама</button><button data-t="calendar"><b>📅</b>Календарь</button><button data-push class="on" style="color:var(--ac);">🔔</button>
 </nav>
 <div id="musicDock" style="display:none"></div>
 
@@ -1076,6 +1104,8 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
     <input type="text" id="profileDisplayName" maxlength="40" placeholder="Имя или ник" style="width:100%;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit;margin:6px 0">
     <textarea id="profileAbout" maxlength="180" placeholder="Расскажи о себе…" style="width:100%;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit;margin:6px 0;min-height:70px"></textarea>
     <input type="text" id="profileInterests" maxlength="100" placeholder="Интересы" style="width:100%;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit;margin:6px 0">
+    <input type="text" id="profileStatus" maxlength="40" placeholder="Статус — короткая фраза под именем" style="width:100%;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit;margin:6px 0">
+    <label style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;color:var(--tx);font-size:13px;cursor:pointer;margin:6px 0"><input type="checkbox" id="profileHidden"> 🕵️ Скрыть мой профиль из списка участников</label>
     <div style="margin-top:12px;display:flex;align-items:center;gap:10px"><label style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:8px 12px;color:var(--tx);font-size:13px;cursor:pointer">📷 Загрузить аватарку<input type="file" id="profilePhoto" accept="image/*" hidden></label><div class="msg" id="profilePhotoMsg"></div></div>
     <button class="btn" id="savePublicProfile">Сохранить профиль</button><div class="msg" id="profileMsg"></div>
   </div>
@@ -1388,7 +1418,7 @@ function renderProfile(){
   $("loginPane").classList.toggle("hide",!!user);$("profPane").classList.toggle("hide",!user);
   if(!user)return;
   const into=60-(xpv%60);
-  $("profPane").innerHTML='<div class="center">'+avatar().replace("ph","ph\" style=\"width:84px;height:84px;font-size:34px;margin:0 auto").replace('class="ph" style','class="ph" style')+'<h2 style="margin-top:10px">'+esc(user.name)+'</h2>'+(user.username?'<a class="hd" href="'+tgl(user.username)+'" target="_blank" rel="noopener">@'+esc(user.username)+'</a>':"")+'<div class="role">'+(user.verified?"✓ ПОДТВЕРЖДЁН TELEGRAM":user.manual?"ВХОД ПО НИКУ":"TELEGRAM (БЕЗ ПРОВЕРКИ)")+'</div></div>'
+  $("profPane").innerHTML='<div class="center">'+avatar().replace("ph","ph\" style=\"width:84px;height:84px;font-size:34px;margin:0 auto").replace('class="ph" style','class="ph" style')+'<h2 style="margin-top:10px">'+esc(user.name)+'</h2>'+(user.status?'<div class="motto-sub" style="font-weight:700;color:var(--ac2)">✨ '+esc(user.status)+'</div>':'')+(user.username?'<a class="hd" href="'+tgl(user.username)+'" target="_blank" rel="noopener">@'+esc(user.username)+'</a>':"")+'<div class="role">'+(user.verified?"✓ ПОДТВЕРЖДЁН TELEGRAM":user.manual?"ВХОД ПО НИКУ":"TELEGRAM (БЕЗ ПРОВЕРКИ)")+'</div></div>'
    +'<div class="card" style="margin-top:14px"><small>УРОВЕНЬ '+lvl()+' · '+esc(rank()).toUpperCase()+'</small><h3>'+xpv+' XP</h3><div class="bar"><i style="width:'+((xpv%60)/60*100)+'%"></i></div><p>До следующего уровня: '+into+' XP</p></div>'
    +'<h3 style="margin:16px 0 0">Бейджи '+have.length+'/'+Object.keys(BADGES).length+'</h3><div class="badges">'+Object.keys(BADGES).map(k=>'<div class="badge'+(have.includes(k)?" on":"")+'"><b>'+BADGES[k][0]+'</b>'+BADGES[k][1]+'</div>').join("")+'</div>'
    +'<div class="card" style="margin-top:14px"><div id="profileGifts"></div></div>'
@@ -1417,7 +1447,7 @@ $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/
   $("nickErr").textContent="";setUser({name:v,username:v,photo:"",verified:false,manual:true})};
 
 /* ---------- навигация ---------- */
-const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai","goodnews","help","ads"];
+const TABS=["home","rules","people","photos","feed","chat","play","activity","calendar","admin","ai","goodnews","help","ads"];
 $("admTab").addEventListener("click",()=>go("admin"));
 function canAdmin(){try{return isCommunityAdmin()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
@@ -2017,7 +2047,7 @@ const profileMarkup=p=>{
   const nm=String(p.displayName||p.name||p.username||"Участник").slice(0,40),un=String(p.username||"").replace(/^@/,"");
   const uid=p.uid||"";const isF=friendsIsFriend(uid);const onl=isOnline(uid)
   const ph=safePhoto(p.photo),dc=decoOf(p.deco);const avatarHtml='<span class="ph"'+dc.attr+'>'+(dc.photo||(ph?'<img src="'+esc(ph)+'" alt="">':esc(nm.trim()[0]||"?").toUpperCase()))+'</span>'+(onl?'<span class="online-dot" title="Онлайн"></span>':"");const ttl=dc.title?' <span class="pill">'+esc(dc.title)+'</span>':"";
-  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>')+(user&&uid&&uid!==activityId()?'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="giftOpen(\''+esc(uid||"")+'\',\''+esc(nm)+'\')">🎁 Подарить</button>':'')+(user&&uid&&uid!==activityId()?'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="dmOpen(\''+esc(uid)+'\',\''+esc(nm)+'\')">💌</button>':'');return a;
+  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div>'+(p.status?'<div class="muted" style="color:var(--ac2);font-weight:600">✨ '+esc(p.status)+'</div>':'')+'</div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>')+(user&&uid&&uid!==activityId()?'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="giftOpen(\''+esc(uid||"")+'\',\''+esc(nm)+'\')">🎁 Подарить</button>':'')+(user&&uid&&uid!==activityId()?'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="dmOpen(\''+esc(uid)+'\',\''+esc(nm)+'\')">💌</button>':'');return a;
 };
 watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory();});
 watch("online",{by:"ts",n:100},list=>{onlineList=list;drawOnlineBadge();drawDirectory();});
@@ -2026,7 +2056,7 @@ watch("reports",{by:"ts",n:40},list=>{communityReports=list;setTimeout(drawAdmin
 watch("wall",{by:"ts",n:30},list=>{communityWall=list;drawSearch()});
 watch("memories",{by:"ts",n:60},list=>{communityMemories=list;drawSearch()});
 function drawDirectory(){const box=$("directoryList");if(!box)return;box.innerHTML="";
-  const known=[...C.admins.map(a=>({displayName:a[2],username:String(a[3]||"").replace(/^@/,""),about:a[4],photo:"",ts:0})),...publicProfiles];
+  const meU=user?String(user.username||"").toLowerCase():"";const known=[...C.admins.map(a=>({displayName:a[2],username:String(a[3]||"").replace(/^@/,""),about:a[4],photo:"",ts:0})),...publicProfiles].filter(p=>!(p.hidden&&String(p.username||"").toLowerCase()!==meU));
   const seen=new Set(),uniq=[];known.forEach(p=>{const key=(p.username||p.displayName||p.name||"").toLowerCase();if(key&&!seen.has(key)){seen.add(key);uniq.push(p)}});
   if(!uniq.length){box.textContent="Пока нет публичных профилей.";return}uniq.slice(0,100).forEach(p=>box.appendChild(profileMarkup(p)));
 }
@@ -2045,16 +2075,16 @@ function drawAdminDesk(){const box=$("adminDeskContent");if(!box)return;if(!admi
   box.innerHTML="";if(!communityReports.length){box.textContent="Новых обращений пока нет.";return}communityReports.forEach(r=>{const d=document.createElement("div");d.className="notice";const b=document.createElement("b");b.textContent=String(r.subject||"Обращение");const p=document.createElement("p");p.textContent=String(r.details||"");const sm=document.createElement("small");sm.textContent=(r.author||"Участник")+" · "+(r.ts?new Date(r.ts).toLocaleString("ru-RU"):"");d.append(b,p,sm);box.appendChild(d)})
 }
 $("savePublicProfile").onclick=async()=>{if(!user){$("profileMsg").textContent="Сначала войди в аккаунт.";return}
-  const displayName=$("profileDisplayName").value.trim().slice(0,40)||user.name||"Участник",about=$("profileAbout").value.trim().slice(0,180),interests=$("profileInterests").value.trim().slice(0,100);
-  const data={displayName,about,interests,username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()};
-  user.displayName=displayName;user.about=about;user.interests=interests;LS.s("user",user);renderHead();
+  const displayName=$("profileDisplayName").value.trim().slice(0,40)||user.name||"Участник",about=$("profileAbout").value.trim().slice(0,180),interests=$("profileInterests").value.trim().slice(0,100),status=$("profileStatus").value.trim().slice(0,40),hidden=!!($("profileHidden")&&$("profileHidden").checked);
+  const data={displayName,about,interests,status,hidden,username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()};
+  user.displayName=displayName;user.about=about;user.interests=interests;user.status=status;user.hidden=hidden;LS.s("user",user);renderHead();
   const ok=await add("profiles",data);$("profileMsg").textContent=ok?"Профиль сохранён. Если Firebase недоступен, он может быть виден только на этом устройстве.":(lastErr||"Не удалось сохранить профиль.");
 };
 $("profilePhoto").onchange=async(e)=>{const f=e.target.files[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)){$("profilePhotoMsg").textContent="Поддерживаются JPG, PNG и WebP.";return}if(f.size>8*1024*1024){$("profilePhotoMsg").textContent="Слишком большой файл (максимум 8 МБ).";return}$("profilePhotoMsg").textContent="Загружаю аватарку…";try{const uploaded=await uploadPhoto(f);user.photo=uploaded.url;LS.s("user",user);renderHead();drawDirectory();const ok=await add("profiles",{displayName:user.displayName||user.name||"Участник",about:user.about||"",interests:user.interests||"",username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()});$("profilePhotoMsg").textContent=ok?"Аватарка обновлена 📸":"Аватарка сохранена локально, профиль не удалось отправить на сервер.";if(!ok)$("profilePhotoMsg").textContent+=" ("+(lastErr||"")+")";}catch(err){$("profilePhotoMsg").textContent="Не удалось загрузить фото. Попробуй другое.";}e.target.value=""};
 $("sendReport").onclick=async()=>{const subject=$("reportSubject").value.trim(),details=$("reportDetails").value.trim();if(!subject||!details){$("reportMsg").textContent="Заполни тему и описание.";return}
   lastErr="";const [ok,tg]=await Promise.all([add("reports",{subject:subject.slice(0,80),details:details.slice(0,400),author:curName()||"Аноним",ts:Date.now()}),toOwner("complaint","Тема: "+subject+"\n\n"+details)]);$("reportMsg").textContent=tg?"Жалоба отправлена Дилшоду в Telegram и сохранена. Спасибо.":ok?(lastErr?"Жалоба сохранена только на этом устройстве: общая отправка пока недоступна.":"Жалоба отправлена в общую очередь администрации. Спасибо."):(lastErr||"Не удалось отправить.");if(ok||tg){$("reportSubject").value="";$("reportDetails").value=""}
 };
-function syncProfileFields(){if(!user)return;$("profileDisplayName").value=user.displayName||user.name||"";$("profileAbout").value=user.about||"";$("profileInterests").value=user.interests||""}
+function syncProfileFields(){if(!user)return;$("profileDisplayName").value=user.displayName||user.name||"";$("profileAbout").value=user.about||"";$("profileInterests").value=user.interests||"";const st=$("profileStatus");if(st)st.value=user.status||"";const hd=$("profileHidden");if(hd)hd.checked=!!user.hidden}
 const oldOpenSheet=openSheet;
 openSheet=()=>{oldOpenSheet();syncProfileFields();drawAdminDesk()};
 $("me").addEventListener("click",()=>{syncProfileFields();drawAdminDesk()});
@@ -2724,7 +2754,15 @@ async function dmSend(){const inp=$("dmIn");if(!dmPeer||!inp)return;const text=i
   if(ok){inp.value="";dmRenderThread();xp(2);unlock("dm")}else toast(lastErr||"Не удалось отправить")}
 function dmBlock(){if(!dmPeer)return;const bl=dmBlocked();if(bl.indexOf(dmPeer)<0)bl.push(dmPeer);LS.s("dm_block",bl);
   toast("Пользователь заблокирован 🚫");dmShowList()}
-watch("dm",{by:"ts",n:200},list=>{dmAll=list;dmBadge();if($("dmM").classList.contains("on")){dmPeer?dmRenderThread():dmRenderList()}});
+let dmPrevMax=0;
+watch("dm",{by:"ts",n:200},list=>{
+  const me=dmMyId();
+  if(dmPrevMax&&me&&$("dmM")&&!$("dmM").classList.contains("on")){
+    const fresh=list.filter(m=>m.ts>dmPrevMax&&m.to===me&&m.from!==me&&dmBlocked().indexOf(m.from)<0);
+    if(fresh.length){const m=fresh[0];toast("💌 "+(m.fromName||"Кто-то")+": "+String(m.text||"").slice(0,60));
+      try{if(typeof showPush==="function"&&Notification.permission==="granted")showPush("Новое сообщение",String(m.text||"").slice(0,80))}catch(e){}}}
+  dmPrevMax=Math.max(dmPrevMax,...list.map(m=>m.ts||0));
+  dmAll=list;dmBadge();if($("dmM").classList.contains("on")){dmPeer?dmRenderThread():dmRenderList()}});
 $("dmBtn").onclick=()=>{dmShowList();$("dmM").classList.add("on")};
 $("dmClose").onclick=$("dmClose2").onclick=()=>$("dmM").classList.remove("on");
 $("dmBack").onclick=dmShowList;
@@ -2733,6 +2771,46 @@ $("dmIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.prev
 $("dmBlockBtn").onclick=dmBlock;
 $("dmList").addEventListener("click",e=>{const b=e.target.closest("[data-dm]");if(!b)return;dmOpen(b.dataset.dm,b.dataset.nm)});
 $("dmM").addEventListener("click",e=>{if(e.target===$("dmM"))$("dmM").classList.remove("on")});
+
+/* ---------- КАЛЕНДАРЬ СОБЫТИЙ (MYSPACE 2027 · п.14) ---------- */
+let calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel="",calUser=[];
+const CAL_MN=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const CAL_WD=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+const calKey=(y,m,d)=>y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+function calAll(){return EVENTS.map(e=>({t:String(e.t||""),d:String(e.d||"").slice(0,10),sys:true}))
+  .concat(BDAYS.map(p=>({t:p.n+" · день рождения 🎂",d:calKey(new Date().getFullYear(),p.m-1,p.d),sys:true})))
+  .concat(calUser.map(e=>({t:String(e.t||"").slice(0,60),d:String(e.d||"").slice(0,10),sys:false,author:String(e.author||"")})));}
+watch("events",{by:"ts",n:100},list=>{calUser=list;drawCal();drawCalDay();});
+function drawCal(){
+  const g=$("calGrid");if(!g)return;
+  $("calLabel").textContent=CAL_MN[calM]+" "+calY;
+  const evs=calAll(),days=new Date(calY,calM+1,0).getDate(),first=new Date(calY,calM,1).getDay(),pad=(first+6)%7;
+  const today=calKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+  let h=CAL_WD.map(w=>'<div class="cal-h">'+w+"</div>").join("");
+  for(let i=0;i<pad;i++)h+='<div class="cal-d mut" style="visibility:hidden">·</div>';
+  for(let d=1;d<=days;d++){const k=calKey(calY,calM,d),has=evs.some(e=>e.d===k);
+    h+='<button class="cal-d'+(has?" has":"")+(k===calSel?" sel":"")+(k===today?" today":"")+'" type="button" data-cal="'+k+'">'+d+(has?"<i></i>":"")+"</button>"}
+  g.innerHTML=h;
+  g.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{calSel=b.dataset.cal;drawCal();drawCalDay()});
+}
+function drawCalDay(){
+  const box=$("calDay");if(!box)return;
+  const lbl=$("calSelLbl");if(lbl)lbl.textContent=calSel?" · "+calSel:"";
+  const evs=calAll().filter(e=>e.d===(calSel||calKey(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))).sort((a,b)=>String(a.t).localeCompare(String(b.t)));
+  box.innerHTML=evs.length?evs.map(e=>'<div class="cal-ev"><span>'+(e.sys?"🎉":"📌")+"</span><span>"+esc(e.t)+'</span>'+(e.sys?'<span class="sys">MYSPACE</span>':'<span class="sys" style="color:var(--ac3)">'+esc(e.author||"участник")+"</span>")+"</div>").join(""):'<p class="muted" style="font-size:14px;margin:4px 0">Событий нет. Добавь своё ниже 👇</p>';
+}
+$("calPrev").onclick=()=>{calM--;if(calM<0){calM=11;calY--}calSel="";drawCal();drawCalDay()};
+$("calNext").onclick=()=>{calM++;if(calM>11){calM=0;calY++}calSel="";drawCal();drawCalDay()};
+$("calAdd").onclick=async()=>{
+  const t=$("calTitle").value.trim().slice(0,50),d=$("calDate").value;
+  if(!t||!d){$("calMsg").textContent="Укажи название и дату.";return}
+  if(!user){$("calMsg").textContent="Войди, чтобы добавлять события.";return}
+  $("calAdd").disabled=true;
+  const ok=await add("events",{t,d,author:curName()||"Участник",uid:activityId(),ts:Date.now()});
+  $("calAdd").disabled=false;
+  if(ok){$("calTitle").value="";$("calMsg").textContent="Событие добавлено 📅";calSel=d;const p=d.split("-");calY=+p[0];calM=+p[1]-1;drawCal();drawCalDay();xp(5);confetti(...mid(),["📅","✨"])}
+  else $("calMsg").textContent=lastErr||"Не удалось сохранить."};
+drawCal();drawCalDay();
 
 /* ---------- запуск ---------- */
 drawRules();drawDaily();drawDay();renderHead();renderProfile();modeText();mountTg();unlock("first");try{$("walletBal").textContent=bal()}catch(e){}
