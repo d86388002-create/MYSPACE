@@ -722,6 +722,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <div class="adm-view" data-admin-view="moderation">
       <div class="adm-section-head"><div><small>TRUST & SAFETY</small><h3>Центр модерации</h3></div><span class="adm-count" id="admPendingCount">0 ожидают</span></div>
       <div class="card"><small>🤖 ИИ-МОДЕРАЦИЯ</small><p class="muted">ИИ сам находит мат, оскорбления и спам в чате и на стене. Проверь и удали, если нужно.</p><div id="admAiFlags" class="adm-list"></div></div>
+      <div class="card"><small>🔤 КАТЕГОРИИ СЛОВ</small><p class="muted">Выбери категории, по которым админ может удалять сообщения из чата.</p><div class="word-cats" id="adminWordCats"></div><button class="btn" id="adminDelByCats" type="button">🗑 Удалить сообщения по выбранным категориям</button><div class="msg" id="adminDelMsg"></div></div>
       <div class="card"><small>🚩 ЖАЛОБЫ УЧАСТНИКОВ</small><p class="muted">Просматривай обращения и отмечай решённые. Удаление необратимо.</p><div id="admReports" class="adm-list"></div></div>
       <div class="card"><small>💜 ПОЖЕЛАНИЯ УЧАСТНИКОВ</small><p class="muted">Все пожелания, отправленные на общей стене, появляются здесь автоматически.</p><div id="admWishes" class="adm-list"></div></div>
       <div class="card"><small>✉️ ЛИЧНЫЕ ПИСЬМА И ПОЖЕЛАНИЯ</small><p class="muted">Жалобы, благодарности, идеи и желания из формы «Письмо».</p><div id="admLetters" class="adm-list"></div></div>
@@ -1568,6 +1569,7 @@ watch("chat",{by:"ts",n:60},list=>{
     const stored=LS.g("myspace_reactions",{});
     const r=stored[msgId]||"";
     d.innerHTML='<span class="mini">'+img+'</span><div class="cbB"><b>'+esc(who)+'</b><p>'+esc(x.text)+'</p><small>'+t+'</small><div class="reacts" data-msg-id="'+msgId+'">'+(r?Object.entries(r).map(([u,em])=>`<span class="react-emoji" title="${esc(u)}">${esc(em)}</span>`).join(""):'')+'</div>';
+    if(adminPanelOpen()&&x._id){const db=document.createElement("button");db.className="danger";db.textContent="🗑";db.title="Удалить сообщение";db.onclick=()=>adminDel("chat",x._id);d.querySelector(".cbB").appendChild(db)}
     box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
@@ -1653,6 +1655,54 @@ function aiScan(text){
   if(hits.length)level=hits.length>=3?3:2;
   if(spam||shout)level=Math.max(level,1);
   return{level:level,hits:hits,spam:spam,shout:shout};
+}
+const WORD_CATS={
+  mat:{label:"Мат",color:"#ff4444",words:["бля","бляд","блядь","блять","блят","бляха","сука","сучка","сучк","пизд","пизда","пиздюк","пиздят","пиздюля","пиздюлина","хуй","хуя","хуе","хуи","хуёв","хуево","хуеплет","хуесос","ебал","ебан","ебать","ебат","ебет","ебу","ебуч","ебучий","ёбн","ебн","заеб","наеб","отъеб","уеб","уебок","уёбок","мудак","мудила","мудил","пидор","пидар","педик","пидорок","гандон","гондон","долбоеб","долбаеб","долбоёб","ахуе","охуе","нахуй","похуй","говно","срать","срань","срач","жоп","жопа","жопой","залуп","залупа","манда","мандавошка","шлюх","шлюха","проститут","ублюд","выбляд","выблядок","хер","херн","хрен","курв","курва"]},
+  insult:{label:"Оскорбления",color:"#ff8844",words:["тварь","мразь","дебил","идиот","кретин","дурак","дура","тупой","тупая","тупиц","тупица","лох","лохма","чмо","быдло","козел","козёл","сволоч","сволочь","падл","падло","скотин","урод","психопат","идиотк"]},
+  threat:{label:"Угрозы",color:"#ff0000",words:["ненавиж","убей","убью","сдохни","сдохн","сгинь","чтоб ты сдох","заткнись","заткни","пошел ты","пошёл ты","иди на","иди на хуй"]},
+  spam:{label:"Спам и реклама",color:"#4444ff",words:["t.me","telegram.org","http://","https://","реклама","купи","продам","скидка","бонус","заработок","зарабатыв"]}
+};
+let adminWordCats=LS.g("admin_word_cats",{mat:true,insult:true,threat:true,spam:false});
+function adminWordCatMatch(text,cat){
+  const t=aiClean(text);
+  const words=WORD_CATS[cat].words;
+  return words.some(w=>{
+    const ww=w.replace(/ё/g,"е");
+    return t.split(" ").some(x=>x===ww||(ww.length>=3&&x.indexOf(ww)===0)||(x.length>=4&&ww.indexOf(x)===0&&ww.length>=3));
+  });
+}
+function renderAdminWordCats(){
+  const box=$("adminWordCats");if(!box)return;
+  box.innerHTML="";
+  Object.entries(WORD_CATS).forEach(([key,cat])=>{
+    const on=!!adminWordCats[key];
+    const d=document.createElement("label");
+    d.className="chk-row";
+    d.style.display="flex";d.style.alignItems="center";d.style.gap="8px";d.style.padding="6px 0";
+    const cb=document.createElement("input");cb.type="checkbox";cb.checked=on;
+    cb.addEventListener("change",()=>{adminWordCats[key]=cb.checked;LS.s("admin_word_cats",adminWordCats);});
+    const b=document.createElement("b");b.textContent=cat.label;b.style.color=cat.color;
+    const p=document.createElement("p");p.textContent=cat.words.length+" слов";p.style.margin="0";p.style.fontSize="12px";p.style.color="var(--mu)";
+    d.append(cb,b,p);box.append(d);
+  });
+}
+async function adminDelByCats(){
+  if(!adminPanelOpen())return;
+  if(!fb){toast("Нет связи с Firebase");return}
+  const cats=Object.entries(adminWordCats).filter(([k,v])=>v).map(([k])=>k);
+  if(!cats.length){$("adminDelMsg").textContent="Выбери хотя бы одну категорию.";return}
+  const chats=admData.chat||[];
+  let del=0;
+  for(const x of chats){
+    if(!x._id)continue;
+    const hit=cats.some(c=>adminWordCatMatch(x.text||"",c));
+    if(hit){
+      try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");await F.deleteDoc(F.doc(fb.db,"chat",x._id));del++;}catch(e){}
+    }
+  }
+  $("adminDelMsg").textContent=del?"Удалено сообщений: "+del:"Ничего не найдено по выбранным категориям.";
+  admLog("Массовое удаление чата по категориям",cats.join(", ")+" · удалено: "+del);
+  setTimeout(()=>{$("adminDelMsg").textContent=""},4000);
 }
 const AI_REPLIES=[
   "Я тут 👋 Если что-то непонятно про сайт — спрашивай, подскажу.",
@@ -2202,12 +2252,12 @@ const admData={purchases:[],wall:[],memories:[],reports:[],letters:[],notificati
 function admLog(action,detail){const a=LS.g("myspace_admin_journal",[]);a.unshift({at:Date.now(),by:adminSessionName||"Администратор",action,detail:String(detail||"")});LS.s("myspace_admin_journal",a.slice(0,100));drawAdminJournal()}
 function admTeamMarkup(){return [{n:"Дилшод",h:"@dilshod_228",r:"Владелец",i:"👑"},{n:"Лена",h:"@sportrun_05",r:"Администратор",i:"🌷"},{n:"Таня",h:"@bloodmistr",r:"Администратор",i:"🛡"}].map(x=>`<div class="adm-team-row"><span class="adm-avatar">${x.i}</span><div><b>${x.n}</b><small>${x.h} · ${x.r}</small></div></div>`).join("")}
 function drawAdminJournal(){const box=$("admJournal");if(!box)return;const a=LS.g("myspace_admin_journal",[]);box.innerHTML="";if(!a.length){box.textContent="Пока действий нет. Решения модерации и публикации появятся здесь.";return}a.slice(0,60).forEach(x=>{const d=document.createElement("div");d.className="adm-item";const b=document.createElement("b"),p=document.createElement("p"),sm=document.createElement("small");b.textContent=x.action;p.textContent=x.detail;sm.textContent=(x.by||"Админ")+" · "+new Date(x.at).toLocaleString("ru-RU");d.append(b,p,sm);box.append(d)})}
-function admSwitchView(name){$$("#admNav button").forEach(b=>b.classList.toggle("on",b.dataset.aview===name));$$("#admBody .adm-view").forEach(v=>v.classList.toggle("on",v.dataset.adminView===name));if(name==="journal")drawAdminJournal();if(name==="analytics")drawAdminAnalytics();if(name==="purchases")drawAdminPurchases()}
+function admSwitchView(name){$$("#admNav button").forEach(b=>b.classList.toggle("on",b.dataset.aview===name));$$("#admBody .adm-view").forEach(v=>v.classList.toggle("on",v.dataset.adminView===name));if(name==="journal")drawAdminJournal();if(name==="analytics")drawAdminAnalytics();if(name==="purchases")drawAdminPurchases();if(name==="moderation")renderAdminWordCats()}
 function admSub(){
   if(admSubs||!adminPanelOpen())return;
-  if(!fb){["wall","memories","reports","letters","notifications","profiles","purchases","aiFlags"].forEach(col=>{admData[col]=LOC(col).map(x=>({...x}));});drawAdmin();return;}
+  if(!fb){["wall","memories","reports","letters","notifications","profiles","purchases","aiFlags","chat"].forEach(col=>{admData[col]=LOC(col).map(x=>({...x}));});drawAdmin();return;}
   admSubs=true;
-  ["wall","memories","reports","letters","notifications","profiles","purchases","aiFlags"].forEach(col=>{try{
+  ["wall","memories","reports","letters","notifications","profiles","purchases","aiFlags","chat"].forEach(col=>{try{
     fb.onSnapshot(fb.query(fb.collection(fb.db,col),fb.orderBy("ts","desc"),fb.limit(100)),sn=>{admData[col]=sn.docs.map(d=>({...d.data(),_id:d.id}));drawAdmin()},()=>{})
   }catch(e){}})}
 {const t=setInterval(()=>{if(admSubs)clearInterval(t);else admSub()},2000)}
@@ -2295,6 +2345,7 @@ $("admCheck").onclick=()=>{
 };
 $("admCopyNick").onclick=async()=>{try{await navigator.clipboard.writeText(admNickSnippet);toast("Строка доступа скопирована ✓")}catch(e){toast("Скопируй строку из сообщения вручную")}};
 $("admNav").addEventListener("click",e=>{const b=e.target.closest("[data-aview]");if(b&&!b.classList.contains("hide"))admSwitchView(b.dataset.aview)});
+$("adminDelByCats").onclick=adminDelByCats;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-admin-view-jump]");if(b)admSwitchView(b.dataset.adminViewJump)});
 $("admLogClear").onclick=()=>{if(!confirm("Очистить локальный журнал действий?"))return;LS.s("myspace_admin_journal",[]);drawAdminJournal();toast("Журнал очищен")};
 $("annSend").onclick=async()=>{
