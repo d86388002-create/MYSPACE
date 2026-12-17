@@ -465,6 +465,17 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .coin-chip b{font-size:14px}.coin-chip small{display:block;color:var(--mu);font-size:11px;font-weight:400}
 .coin-chip .rar{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--card2);color:var(--ac);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.tab.on,.tab.on .card,#walletBtn.pop{animation:none!important}}
+/* ===== ЛИЧНЫЕ СООБЩЕНИЯ (MYSPACE 2027) ===== */
+.dm-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--ln);border-radius:14px;background:var(--card);margin:6px 0;color:var(--tx);text-align:left;transition:transform .15s,border-color .2s}
+.dm-row:active{transform:scale(.98)}
+.dm-row b{display:block;font-size:14px}
+.dm-row small{display:block;color:var(--mu);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:56vw}
+.dm-row .dm-un{background:var(--ac2);color:#fff;font-size:10px;font-weight:800;border-radius:99px;padding:1px 7px;margin-left:auto;flex:none}
+.dm-bub{max-width:82%;padding:9px 13px;border-radius:16px;background:var(--card);border:1px solid var(--ln);margin:7px 0;font-size:14px;word-break:break-word;animation:in .3s}
+.dm-bub.me{margin-left:auto;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.dm-bub small{display:block;font-size:10px;opacity:.75;margin-top:3px}
+#dmIn{outline:none}#dmIn:focus{border-color:var(--ac)}
+/* ===== /ЛИЧНЫЕ СООБЩЕНИЯ ===== */
 /* ===== /MYSPACE 2027 ===== */
 </style>
 <script>
@@ -506,7 +517,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
-<header><div id="brand"></div><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none"><span class="online-dot" style="margin-right:2px"></span>Онлайн: <span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
+<header><div id="brand"></div><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none"><span class="online-dot" style="margin-right:2px"></span>Онлайн: <span>0</span></button><button class="hbtn" id="dmBtn" type="button" aria-label="Личные сообщения" style="flex:none;padding:4px 10px">💌<span id="dmBadge" class="notice-badge hide" style="background:var(--ac2);color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:0 6px;margin-left:3px"></span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
 
 <main>
 <!-- ГЛАВНАЯ -->
@@ -1042,6 +1053,14 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 <div id="musicDock" style="display:none"></div>
 
 <div class="modal" id="walletM"><div class="sheet"><div class="tag">MYSPACE Wallet</div><h2 style="margin:6px 0 2px">🪙 Мой кошелёк</h2><p class="muted" style="font-size:13px;margin:0">Внутренняя валюта сообщества. MC не настоящие деньги и не выводятся.</p><div class="wallet-grid"><div><b id="walBal">0</b><span>баланс XP</span></div><div><b id="walWins">0</b><span>розыгрышей</span></div><div><b id="walRew">0</b><span>наград</span></div></div><div class="tag" style="margin-top:6px">История операций</div><div class="wallet-hist" id="walHist"></div><div class="tag" style="margin-top:12px">Монеты MC · 2027</div><div id="walCoins"></div><button class="btn alt" id="walClose" type="button" style="width:100%;margin-top:12px">Закрыть</button></div></div>
+<div class="modal" id="dmM"><div class="sheet">
+  <div id="dmListWrap"><div style="display:flex;justify-content:space-between;align-items:center"><div class="tag">Личные сообщения</div><button class="btn alt" id="dmClose" type="button" style="padding:6px 14px;margin:0">✕</button></div>
+  <div id="dmList" style="margin-top:10px"></div>
+  <p class="muted" style="font-size:12px;margin-top:10px">Напиши сообщение из профиля участника — кнопка 💌. Мошенникам и спамерам — 🚫 блокировка в диалоге.</p></div>
+  <div id="dmThreadWrap" class="hide"><div style="display:flex;gap:8px;align-items:center"><button class="btn alt" id="dmBack" type="button" style="padding:6px 12px;margin:0">←</button><b id="dmTitle" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b><button class="btn alt" id="dmBlockBtn" type="button" style="padding:6px 10px;margin:0;font-size:12px" title="Заблокировать">🚫</button><button class="btn alt" id="dmClose2" type="button" style="padding:6px 12px;margin:0">✕</button></div>
+  <div id="dmMsgs" style="max-height:48vh;overflow:auto;margin-top:10px"></div>
+  <div style="display:flex;gap:8px;margin-top:10px"><input id="dmIn" maxlength="500" placeholder="Сообщение…" style="flex:1;background:var(--card);border:1px solid var(--ln);color:var(--tx);border-radius:12px;padding:11px 13px;font:inherit"><button class="btn" id="dmSend" type="button" style="margin:0;padding:11px 16px">➤</button></div></div>
+</div></div>
 <div class="modal" id="sheetM"><div class="sheet">
   <div id="loginPane">
     <h3>Вход через Telegram ✈️</h3>
@@ -1998,7 +2017,7 @@ const profileMarkup=p=>{
   const nm=String(p.displayName||p.name||p.username||"Участник").slice(0,40),un=String(p.username||"").replace(/^@/,"");
   const uid=p.uid||"";const isF=friendsIsFriend(uid);const onl=isOnline(uid)
   const ph=safePhoto(p.photo),dc=decoOf(p.deco);const avatarHtml='<span class="ph"'+dc.attr+'>'+(dc.photo||(ph?'<img src="'+esc(ph)+'" alt="">':esc(nm.trim()[0]||"?").toUpperCase()))+'</span>'+(onl?'<span class="online-dot" title="Онлайн"></span>':"");const ttl=dc.title?' <span class="pill">'+esc(dc.title)+'</span>':"";
-  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>')+(user&&uid&&uid!==activityId()?'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="giftOpen(\''+esc(uid||"")+'\',\''+esc(nm)+'\')">🎁 Подарить</button>':'');return a;
+  const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>')+(user&&uid&&uid!==activityId()?'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="giftOpen(\''+esc(uid||"")+'\',\''+esc(nm)+'\')">🎁 Подарить</button>':'')+(user&&uid&&uid!==activityId()?'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="dmOpen(\''+esc(uid)+'\',\''+esc(nm)+'\')">💌</button>':'');return a;
 };
 watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory();});
 watch("online",{by:"ts",n:100},list=>{onlineList=list;drawOnlineBadge();drawDirectory();});
@@ -2672,6 +2691,48 @@ const WAL={key:"myspace_wallet_hist",
 $("walletBtn").onclick=()=>WAL.open();
 $("walClose").onclick=()=>$("walletM").classList.remove("on");
 $("walletM").onclick=e=>{if(e.target===$("walletM"))$("walletM").classList.remove("on")};
+
+/* ---------- ЛИЧНЫЕ СООБЩЕНИЯ (MYSPACE 2027) ---------- */
+let dmAll=[],dmPeer=null,dmPeerName="";
+const dmBlocked=()=>LS.g("dm_block",[]);
+const dmMyId=()=>user?activityId():"";
+function dmUnread(){const me=dmMyId();if(!me)return 0;const bl=dmBlocked(),seen=LS.g("dm_seen",0);
+  return dmAll.filter(m=>m.to===me&&m.from!==me&&bl.indexOf(m.from)<0&&(m.ts||0)>seen).length}
+function dmBadge(){const n=dmUnread(),b=$("dmBadge");if(!b)return;b.textContent=n?String(n):"";b.classList.toggle("hide",!n)}
+function dmRenderList(){const box=$("dmList");if(!box)return;const me=dmMyId(),bl=dmBlocked();
+  const peers={};dmAll.forEach(m=>{if(!me)return;const peer=m.from===me?m.to:m.from;if(!peer||peer===me||bl.indexOf(peer)>=0)return;
+    if(!peers[peer]||m.ts>peers[peer].ts)peers[peer]={id:peer,name:(m.from===me?m.toName:m.fromName)||peer,last:String(m.text||"").slice(0,70),ts:m.ts||0,from:m.from}});
+  const list=Object.values(peers).sort((a,b)=>b.ts-a.ts);
+  box.innerHTML=list.length?list.map(d=>'<button class="dm-row" type="button" data-dm="'+esc(d.id)+'" data-nm="'+esc(d.name)+'"><span class="ph" style="width:38px;height:38px;font-size:16px">'+esc((d.name||"?").trim()[0].toUpperCase())+'</span><span style="flex:1;min-width:0"><b>'+esc(d.name)+'</b><small>'+(d.from===me?"Ты: ":"")+esc(d.last)+'</small></span></button>').join(""):'<p class="muted" style="font-size:14px">Пока нет диалогов. Открой профиль участника и нажми 💌 — напишите друг другу.</p>'}
+function dmRenderThread(){const box=$("dmMsgs");if(!box||!dmPeer)return;const me=dmMyId();
+  const msgs=dmAll.filter(m=>(m.from===me&&m.to===dmPeer)||(m.from===dmPeer&&m.to===me)).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  box.innerHTML=msgs.length?msgs.map(m=>'<div class="dm-bub'+(m.from===me?" me":"")+'">'+esc(String(m.text||""))+'<small>'+new Date(m.ts||0).toLocaleString("ru-RU")+'</small></div>').join(""):'<p class="muted" style="font-size:14px">Напиши первое сообщение ✨</p>';
+  box.scrollTop=box.scrollHeight;
+  if(me){LS.s("dm_seen",Math.max(LS.g("dm_seen",0),Date.now()));dmBadge()}}
+function dmShowList(){dmPeer=null;$("dmListWrap").classList.remove("hide");$("dmThreadWrap").classList.add("hide");dmRenderList();dmBadge()}
+function dmOpen(uid,name){if(!user){toast("Войди, чтобы писать личные сообщения");openSheet();return}
+  dmPeer=String(uid||"");dmPeerName=String(name||"Участник");if(!dmPeer){toast("Не удалось определить получателя");return}
+  $("dmListWrap").classList.add("hide");$("dmThreadWrap").classList.remove("hide");
+  $("dmTitle").textContent=dmPeerName;$("dmIn").value="";
+  dmRenderThread();$("dmM").classList.add("on")}
+window.dmOpen=dmOpen;
+async function dmSend(){const inp=$("dmIn");if(!dmPeer||!inp)return;const text=inp.value.trim().slice(0,500);
+  if(!text||!user)return;if(dmBlocked().indexOf(dmPeer)>=0){toast("Сначала разблокируй пользователя 🚫");return}
+  $("dmSend").disabled=true;
+  const ok=await add("dm",{from:dmMyId(),fromName:String(user.name||"Участник").slice(0,40),to:dmPeer,toName:dmPeerName,text,ts:Date.now()});
+  $("dmSend").disabled=false;
+  if(ok){inp.value="";dmRenderThread();xp(2);unlock("dm")}else toast(lastErr||"Не удалось отправить")}
+function dmBlock(){if(!dmPeer)return;const bl=dmBlocked();if(bl.indexOf(dmPeer)<0)bl.push(dmPeer);LS.s("dm_block",bl);
+  toast("Пользователь заблокирован 🚫");dmShowList()}
+watch("dm",{by:"ts",n:200},list=>{dmAll=list;dmBadge();if($("dmM").classList.contains("on")){dmPeer?dmRenderThread():dmRenderList()}});
+$("dmBtn").onclick=()=>{dmShowList();$("dmM").classList.add("on")};
+$("dmClose").onclick=$("dmClose2").onclick=()=>$("dmM").classList.remove("on");
+$("dmBack").onclick=dmShowList;
+$("dmSend").onclick=dmSend;
+$("dmIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();dmSend()}});
+$("dmBlockBtn").onclick=dmBlock;
+$("dmList").addEventListener("click",e=>{const b=e.target.closest("[data-dm]");if(!b)return;dmOpen(b.dataset.dm,b.dataset.nm)});
+$("dmM").addEventListener("click",e=>{if(e.target===$("dmM"))$("dmM").classList.remove("on")});
 
 /* ---------- запуск ---------- */
 drawRules();drawDaily();drawDay();renderHead();renderProfile();modeText();mountTg();unlock("first");try{$("walletBal").textContent=bal()}catch(e){}
