@@ -2492,9 +2492,8 @@ try{(function(){
   drawBell();
   async function notifyPush(row){
     try{
+      /* отправляем пуш ВСЕМ подписчикам с любого устройства — отправителю не нужен свой 🔔 */
       if(!PUSH_W||!fb)return;
-      if(typeof Notification==="undefined"||Notification.permission!=="granted")return;
-      if(!LS.g("pushOn",false))return;
       const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
       const snap=await F.getDocs(F.collection(fb.db,"pushSubs"));
       const subs=snap.docs.map(d=>d.data()).filter(s=>s&&s.endpoint&&s.keys&&s.keys.p256dh&&s.keys.auth);
