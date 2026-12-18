@@ -2272,7 +2272,7 @@ document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hid
 /* ---------- Чат и истории ---------- */
 try{(function(){
   const DAY=864e5;
-  const SAFE=u=>typeof u==="string"&&(/^https:\/\/(firebasestorage\.googleapis\.com|storage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u));
+  const SAFE=u=>typeof u==="string"&&(/^https:\/\/(firebasestorage\.googleapis\.com|storage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u)||/^data:audio\/[a-z0-9.+-]+;base64,/.test(u));
   const me=()=>activityId();
   const isMine=x=>!!user&&x.uid===me();
   const mayDel=x=>isMine(x)||canAdmin();
@@ -2406,13 +2406,22 @@ try{(function(){
     const type=(vRec&&vRec.mimeType)||"audio/webm";vRec=null;vStream=null;
     const blob=new Blob(vChunks,{type});vChunks=[];
     if(!blob.size){$("chtMsg").textContent="Запись пустая — попробуй ещё";return}
-    if(!(fb&&fb.storage)){$("chtMsg").textContent="Голосовые требуют Firebase Storage: включи его в консоли (Storage → Get started).";return}
     $("chtMsg").textContent="Отправляю голосовое…";
     try{
-      const name="voice/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+(type.includes("mp4")?".m4a":".webm");
-      const r=fb.ref(fb.storage,name);
-      await fb.uploadBytes(r,blob,{contentType:type});
-      const url=await fb.getDownloadURL(r);
+      /* сначала пробуем Storage; если его нет или отказ — сохраняем голос прямо в сообщении */
+      let url="";
+      if(fb&&fb.storage){
+        try{
+          const name="voice/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+(type.includes("mp4")?".m4a":".webm");
+          const r=fb.ref(fb.storage,name);
+          await fb.uploadBytes(r,blob,{contentType:type});
+          url=await fb.getDownloadURL(r);
+        }catch(e){url=""}
+      }
+      if(!url){
+        if(blob.size>700*1024){$("chtMsg").textContent="Запись слишком большая — сократи до ~60 секунд";return}
+        url=await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(blob)});
+      }
       const before=streakNow(false);
       const row=who({text:"",ts:Date.now(),voice:{url,dur}});
       row.streak=streakNow(true);
@@ -2421,7 +2430,7 @@ try{(function(){
         const dl=LS.g("chtDays",[]);if(!dl.includes(today())){dl.push(today());LS.s("chtDays",dl.slice(-400))}
         drawStreak();const n=row.streak;if(n>before&&[2,3,7,14,30,50,100,365].includes(n)){confetti(innerWidth/2,innerHeight/2,["🔥","✨","💜"]);toast("🔥 Серия: "+n+" "+pl(n,"день","дня","дней")+" подряд!")}}
       else $("chtMsg").textContent=lastErr||"Не удалось отправить";
-    }catch(e){$("chtMsg").textContent="Не загрузилось голосовое: "+(errText(e)||"")}
+    }catch(e){$("chtMsg").textContent="Не отправилось голосовое: "+(errText(e)||"")}
   }
   $("chtVoice").onclick=voiceTap;
   const EMO="😀😂🥹😍😎🤔😭🥳👍🙏❤️🔥✨🎉💜😅🤝😴🤯🙌💪👀🫶🌹☕🍕🎮📸🎄🌙⭐".match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu)||[];
