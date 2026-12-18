@@ -511,6 +511,11 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 #chtIn:focus,#dmIn:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 18%,transparent)}
 #chtSend,#dmSend{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:0;box-shadow:0 6px 16px color-mix(in srgb,var(--ac) 38%,transparent);transition:transform .15s,opacity .2s,box-shadow .2s}
 #chtIn:placeholder-shown+#chtSend,#dmIn:placeholder-shown+#dmSend{opacity:.5;box-shadow:none}
+@media (max-width:520px){
+  .cht-bar{gap:6px;padding:14px 10px 10px}
+  .cht-bar button,.cht-ph{width:40px;height:40px;font-size:16px}
+  #chtIn,#dmIn{min-height:48px;padding:12px 14px}
+}
 .cht-deco{display:none;position:absolute;top:-13px;font-size:24px;line-height:1;pointer-events:none;z-index:2;animation:chtbob 3.2s ease-in-out infinite}
 .cht-deco.l{left:12px}
 .cht-deco.r{right:14px;animation-delay:-1.6s}
@@ -629,7 +634,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
-<header><div id="brand"></div><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none"><span class="online-dot" style="margin-right:2px"></span>Онлайн: <span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
+<header><div id="brand"></div><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
 
 <main>
 <!-- ГЛАВНАЯ -->
@@ -820,7 +825,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <div id="chtReply" class="cht-reply hide"><span id="chtReplyTx"></span><button id="chtReplyX" type="button" aria-label="Отменить ответ">✕</button></div>
       <div id="chtEmo" class="cht-emo hide"></div>
       <div id="chtTyping" class="hide"></div>
-      <div class="cht-bar"><button id="chtEmoBtn" type="button" aria-label="Смайлики">😊</button><label class="cht-ph" aria-label="Отправить фото">📎<input type="file" id="chtFile" accept="image/*" hidden></label><textarea id="chtIn" rows="1" maxlength="500" placeholder="Напиши сообщение…"></textarea><button id="chatAi" type="button" title="ИИ отвечает в чате вместо тебя">🤖</button><button id="chtSend" type="button" aria-label="Отправить">➤</button></div>
+      <div class="cht-bar"><button id="chtEmoBtn" type="button" aria-label="Смайлики">😊</button><label class="cht-ph" aria-label="Отправить фото">📎<input type="file" id="chtFile" accept="image/*" hidden></label><textarea id="chtIn" rows="1" maxlength="500" placeholder="Сообщение…"></textarea><button id="chatAi" type="button" title="ИИ отвечает в чате вместо тебя">🤖</button><button id="chtSend" type="button" aria-label="Отправить">➤</button></div>
       <div class="msg" id="chtMsg" style="padding:0 14px 10px"></div>
     </div>
   </div>
@@ -2560,8 +2565,8 @@ try{(function(){
   window.openDM=u=>{u=normU(u);if(!u)return;go("chat","dm");if(needLogin())return;openThread(u)};
   document.addEventListener("focusin",e=>{if(e.target&&e.target.matches&&e.target.matches("input,textarea"))document.body.classList.add("typing")});
   document.addEventListener("focusout",e=>{if(!e.relatedTarget||!e.relatedTarget.matches||!e.relatedTarget.matches("input,textarea"))document.body.classList.remove("typing")});
-  (function(){const o=window.__hol;if(!o)return;const g=(o.h.dec&&o.h.dec.g)||[];
-    document.querySelectorAll(".cht-bar").forEach(bar=>{[["l",o.h.e],["r",g[1]||g[0]||"✨"]].forEach(([c,e])=>{const sp=document.createElement("span");sp.className="cht-deco "+c;sp.textContent=e;sp.setAttribute("aria-hidden","true");bar.appendChild(sp)})})})();
+  (function(){const o=window.__hol;if(!o)return;const d=o.h.dec||{},isEmo=d.t==="emoji"&&Array.isArray(d.g),g=isEmo?d.g:[];
+    document.querySelectorAll(".cht-bar").forEach(bar=>{[["l",o.h.e],["r",(isEmo&&g[1])||"✨"]].forEach(([c,e])=>{const sp=document.createElement("span");sp.className="cht-deco "+c;sp.textContent=e;sp.setAttribute("aria-hidden","true");bar.appendChild(sp)})})})();
 })()}catch(e){console.error("chat",e)}
 
 /* ---------- Праздники: тема, частицы, гирлянда, отсчёт, пожелания ---------- */
