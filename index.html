@@ -1606,7 +1606,7 @@ $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/
 /* ---------- навигация ---------- */
 const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai","goodnews","help","ads"];
 $("admTab").addEventListener("click",()=>go("admin"));
-function canAdmin(){try{return isCommunityAdmin()}catch(e){return false}}
+function canAdmin(){try{return isCommunityAdmin()&&adminPanelOpen()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
 function go(t,sub){if(!TABS.includes(t))t="home";$$ (".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   if(t==="goodnews")goodNewsRender();
@@ -2967,12 +2967,28 @@ const ADMIN_KEYS={DILSHOD_228:{name:"Дилшод",role:"owner"},SPORTRUN_05:{na
 // Общий секретный код для входа во вкладку. Не является серверной защитой.
 const ADMIN_PANEL_HASH="c2f5b2375d8540f3039763bd4d9f9675deec482dac88d0edeb89fa612deeb1e6";
 const sha256=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-let adminMemoryUnlocked=false,adminSessionRole="",adminSessionName="";
-const adminUnlocked=()=>{try{return sessionStorage.getItem("myspace_admin_unlocked")==="yes"||adminMemoryUnlocked}catch(e){return adminMemoryUnlocked}};
+/* Сеанс админки живёт только в памяти замыкания: без секретного кода панель не открыть ни через sessionStorage, ни прямой записью переменных. */
+const AdminAuth=(()=>{let u=false,r="",n="";
+  return Object.freeze({
+    open:()=>!!u,
+    role:()=>r,
+    name:()=>n,
+    async tryUnlock(key,secret){
+      const entry=ADMIN_KEYS[key];
+      if(!entry)return"none";
+      let ok=false;try{ok=(await sha256(secret))===ADMIN_PANEL_HASH}catch(e){}
+      if(!ok)return"bad";
+      u=true;r=entry.role;n=entry.name;return"ok";
+    },
+    end(){u=false;r="";n=""}
+  });})();
+const adminUnlocked=()=>AdminAuth.open();
 const adminPanelOpen=()=>adminUnlocked();
-try{adminSessionRole=sessionStorage.getItem("myspace_admin_role")||"";adminSessionName=sessionStorage.getItem("myspace_admin_name")||""}catch(e){}
+const admRole=()=>AdminAuth.role();
+const admName=()=>AdminAuth.name();
+try{sessionStorage.removeItem("myspace_admin_unlocked");sessionStorage.removeItem("myspace_admin_role");sessionStorage.removeItem("myspace_admin_name")}catch(e){}
 const admData={purchases:[],wall:[],memories:[],reports:[],letters:[],notifications:[],profiles:[]};let admSubs=false;let admNickSnippet="";
-function admLog(action,detail){const a=LS.g("myspace_admin_journal",[]);a.unshift({at:Date.now(),by:adminSessionName||"Администратор",action,detail:String(detail||"")});LS.s("myspace_admin_journal",a.slice(0,100));drawAdminJournal()}
+function admLog(action,detail){const a=LS.g("myspace_admin_journal",[]);a.unshift({at:Date.now(),by:admName()||"Администратор",action,detail:String(detail||"")});LS.s("myspace_admin_journal",a.slice(0,100));drawAdminJournal()}
 function admTeamMarkup(){return [{n:"Дилшод",h:"@dilshod_228",r:"Владелец",i:"👑"},{n:"Лена",h:"@sportrun_05",r:"Администратор",i:"🌷"},{n:"Таня",h:"@bloodmistr",r:"Администратор",i:"🛡"}].map(x=>`<div class="adm-team-row"><span class="adm-avatar">${x.i}</span><div><b>${x.n}</b><small>${x.h} · ${x.r}</small></div></div>`).join("")}
 function drawAdminJournal(){const box=$("admJournal");if(!box)return;const a=LS.g("myspace_admin_journal",[]);box.innerHTML="";if(!a.length){box.textContent="Пока действий нет. Решения модерации и публикации появятся здесь.";return}a.slice(0,60).forEach(x=>{const d=document.createElement("div");d.className="adm-item";const b=document.createElement("b"),p=document.createElement("p"),sm=document.createElement("small");b.textContent=x.action;p.textContent=x.detail;sm.textContent=(x.by||"Админ")+" · "+new Date(x.at).toLocaleString("ru-RU");d.append(b,p,sm);box.append(d)})}
 function admSwitchView(name){$$("#admNav button").forEach(b=>b.classList.toggle("on",b.dataset.aview===name));$$("#admBody .adm-view").forEach(v=>v.classList.toggle("on",v.dataset.adminView===name));if(name==="journal")drawAdminJournal();if(name==="analytics")drawAdminAnalytics();if(name==="purchases")drawAdminPurchases();if(name==="moderation")renderAdminWordCats()}
@@ -2990,7 +3006,7 @@ async function adminDel(col,id){
   if(!confirm("Удалить запись? Это нельзя отменить."))return;
   try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");await F.deleteDoc(F.doc(fb.db,col,id));admLog("Удалена запись",col+" · "+id);toast("Удалено ✓")}catch(e){toast(errText(e))}
 }
-async function adminResolveReport(id){if(!adminPanelOpen()||!fb)return;if(!confirm("Отметить жалобу как решённую?"))return;try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");await F.updateDoc(F.doc(fb.db,"reports",id),{status:"resolved",resolvedAt:Date.now(),resolvedBy:adminSessionName||"admin"});admLog("Жалоба решена",id);toast("Жалоба отмечена решённой ✓")}catch(e){toast(errText(e))}}
+async function adminResolveReport(id){if(!adminPanelOpen()||!fb)return;if(!confirm("Отметить жалобу как решённую?"))return;try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");await F.updateDoc(F.doc(fb.db,"reports",id),{status:"resolved",resolvedAt:Date.now(),resolvedBy:admName()||"admin"});admLog("Жалоба решена",id);toast("Жалоба отмечена решённой ✓")}catch(e){toast(errText(e))}}
 
 function drawAdminVisits(){const st=$("admVisitStats"),ls=$("admVisitList");if(!st||!ls)return;
   const m=new Map();(typeof activityRows!=="undefined"?activityRows:[]).forEach(r=>{if(!r||!r.uid)return;let a=m.get(r.uid);if(!a){a={tg:String(r.uid).indexOf("tg_")===0,name:r.name||"Участник",username:r.username||"",days:new Set(),actions:0,xp:0,last:0};m.set(r.uid,a)}
@@ -3024,7 +3040,7 @@ function drawAdmin(){try{drawAdminPurchases()}catch(e){}
   drawAdminAnalytics();
 }
 function syncAdminUI(){
-  const open=adminUnlocked(),own=adminSessionRole==="owner";
+  const open=adminUnlocked(),own=admRole()==="owner";
   if(!$ ("admTab"))return;
   $("admTab").classList.remove("hide");
   $("admTab").classList.toggle("admin-visible",open);
@@ -3033,11 +3049,11 @@ function syncAdminUI(){
   $("admBody").classList.toggle("hide",!open);
   $("admGateInfo").textContent="Введи свой персональный ник доступа.";$("admUnlock").disabled=false;
   if(open){
-    const owner=adminSessionRole==="owner";
-    $("admWelcomeName").textContent="Добро пожаловать, "+(adminSessionName|| (owner?"Дилшод":"администратор"))+"!";
+    const owner=admRole()==="owner";
+    $("admWelcomeName").textContent="Добро пожаловать, "+(admName()|| (owner?"Дилшод":"администратор"))+"!";
     $("admWelcomeRole").textContent=owner?"👑 ВЛАДЕЛЕЦ · ПОЛНЫЙ ДОСТУП":"🛡 АДМИНИСТРАТОР · МОДЕРАЦИЯ";
-    $("admRoleIcon").textContent=owner?"👑":(adminSessionName==="Лена"?"🌷":"🛡");
-    $("admTab").innerHTML="<b>🛡</b>"+(owner?"Владелец":adminSessionName||"Моя панель");
+    $("admRoleIcon").textContent=owner?"👑":(admName()==="Лена"?"🌷":"🛡");
+    $("admTab").innerHTML="<b>🛡</b>"+(owner?"Владелец":admName()||"Моя панель");
     $("admWorkerTools").classList.toggle("hide",!owner);
   }
   $("admOwnerNav").classList.toggle("hide",!own);
@@ -3045,21 +3061,19 @@ function syncAdminUI(){
   if(open){admSub();drawAdminTasks();$("admTeamList").innerHTML=admTeamMarkup();drawAdminJournal();}
   drawAdmin();
 }
-$("admLockNow").onclick=()=>{adminMemoryUnlocked=false;adminSessionRole="";adminSessionName="";try{sessionStorage.removeItem("myspace_admin_unlocked");sessionStorage.removeItem("myspace_admin_role");sessionStorage.removeItem("myspace_admin_name")}catch(e){}syncAdminUI();go("home");toast("Сеанс завершён 🔒");updateChatClearBtn()};
+$("admLockNow").onclick=()=>{AdminAuth.end();try{sessionStorage.removeItem("myspace_admin_unlocked");sessionStorage.removeItem("myspace_admin_role");sessionStorage.removeItem("myspace_admin_name")}catch(e){}syncAdminUI();go("home");toast("Сеанс завершён 🔒");updateChatClearBtn()};
 $("admUnlock").onclick=async()=>{
   const msg=$("admGateMsg"),key=String($("admAccessCode").value||"").trim().replace(/^@/,"").toUpperCase(),secret=String($("admSecretCode").value||"").trim().toUpperCase();msg.classList.remove("err");
-  const entry=ADMIN_KEYS[key];
-  if(!entry){msg.classList.add("err");msg.textContent="Такого ника нет. Проверь написание.";return}
-  let okPw=false;try{okPw=(await sha256(secret))===ADMIN_PANEL_HASH}catch(e){}
-  if(!okPw){msg.classList.add("err");msg.textContent="Секретный код неверный. Попробуй ещё раз.";$("admSecretCode").value="";return}
-  adminMemoryUnlocked=true;adminSessionRole=entry.role;adminSessionName=entry.name;try{sessionStorage.setItem("myspace_admin_unlocked","yes");sessionStorage.setItem("myspace_admin_role",entry.role);sessionStorage.setItem("myspace_admin_name",entry.name)}catch(e){}
-  $("admAccessCode").value="";$("admSecretCode").value="";msg.textContent="Личность подтверждена. Открываем персональную панель…";syncAdminUI();admSwitchView("overview");go("admin");$("admBody").classList.remove("adm-enter");void $("admBody").offsetWidth;$("admBody").classList.add("adm-enter");toast("Добро пожаловать, "+entry.name+" ✨");updateChatClearBtn();
+  const res=await AdminAuth.tryUnlock(key,secret);
+  if(res==="none"){msg.classList.add("err");msg.textContent="Такого ника нет. Проверь написание.";return}
+  if(res!=="ok"){msg.classList.add("err");msg.textContent="Секретный код неверный. Попробуй ещё раз.";$("admSecretCode").value="";return}
+  $("admAccessCode").value="";$("admSecretCode").value="";msg.textContent="Личность подтверждена. Открываем персональную панель…";syncAdminUI();admSwitchView("overview");go("admin");$("admBody").classList.remove("adm-enter");void $("admBody").offsetWidth;$("admBody").classList.add("adm-enter");toast("Добро пожаловать, "+admName()+" ✨");updateChatClearBtn();
 };
 $("admAccessCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("admSecretCode").focus()});
 $("admSecretCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("admUnlock").click()});
 
 $("admCheck").onclick=()=>{
-  const out=$("admCheckOut");if(!adminPanelOpen()||adminSessionRole!=="owner")return;
+  const out=$("admCheckOut");if(!adminPanelOpen()||admRole()!=="owner")return;
   const v=$("admNick").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"").toLowerCase();
   out.classList.remove("err");$("admCopyNick").classList.add("hide");
   if(!/^[a-z][a-z0-9_]{4,31}$/.test(v)){out.classList.add("err");out.textContent="Ник: 5–32 символа, латиница, цифры и _";return}
