@@ -1,0 +1,16 @@
+{
+  "name": "MYSPACE — наш чат",
+  "short_name": "MYSPACE",
+  "description": "Общий чат, истории и личные сообщения сообщества MYSPACE.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090714",
+  "theme_color": "#090714",
+  "lang": "ru",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

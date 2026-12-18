@@ -15,6 +15,10 @@ self.addEventListener("push", function (e) {
     });
   })());
 });
+/* fetch-обработчик нужен Chrome для критериев установки приложения (PWA);
+   respondWith не вызываем — запросы идут в сеть как обычно */
+self.addEventListener("fetch", function () {});
+
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();
   e.waitUntil((async function () {
