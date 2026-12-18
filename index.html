@@ -1132,16 +1132,26 @@ function localAnswer(q){
   var t=norm(q);
   return (/спасиб|благодар|спс/.test(t)?"Всегда пожалуйста 💜 ":"")+FALLBACKS[Math.floor(Math.random()*FALLBACKS.length)];
 }
-function workerUrl(){try{return (typeof CONFIG!=="undefined"&&CONFIG.push&&CONFIG.push.worker)||""}catch(e){return""}}
+/* живой ИИ: Pollinations — бесплатно, без ключей; пуш-воркер не участвует */
+var AI_URL="https://text.pollinations.ai/openai";
+var SYS="Ты — MYSPACE AI, ИИ-помощник сайта MYSPACE — интернет-сообщества с общим чатом, личными сообщениями, разделом «Люди», лентой, XP и уровнями, магазином за XP, розыгрышами, играми, заданиями и правилами. Ты НЕ ассистент другой компании: на вопрос «кто ты» отвечай «Я MYSPACE AI — помощник этого сайта» и никогда не называй себя ChatGPT, Gemini, Llama, Claude, Google, OpenAI или иными. Помогай с вопросами про сайт, правила, XP и поддерживай простой разговор. Отвечай ТОЛЬКО по-русски, тепло и коротко — до 4 предложений.";
 async function aiReal(q){
-  var url=workerUrl();if(!url)throw new Error("no-url");
-  var msgs=HIST.slice(-14).map(function(m){return{role:m.r==="me"?"user":"assistant",content:String(m.t).slice(0,1500)}});
+  var msgs=[{role:"system",content:SYS}];
+  HIST.slice(-14).forEach(function(m){msgs.push({role:m.r==="me"?"user":"assistant",content:String(m.t).slice(0,1500)})});
   msgs.push({role:"user",content:String(q).slice(0,1500)});
-  var r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"ai",messages:msgs})});
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},45000):null;
+  var r;
+  try{
+    r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-oss-20b",messages:msgs,private:true}),signal:ctrl?ctrl.signal:undefined});
+  }finally{if(to)clearTimeout(to)}
   var d={};try{d=await r.json()}catch(e){}
-  if(!r.ok||d.error)throw new Error(d.error||("http "+r.status));
-  if(!d.reply)throw new Error("empty");
-  return String(d.reply).slice(0,2000);
+  var reply=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+  if(!r.ok||!reply){
+    if(r.status===402||r.status===429)throw new Error("rate");
+    throw new Error((d&&d.error&&d.error.message)||("http "+r.status));
+  }
+  return String(reply).trim().slice(0,2000)||"…";
 }
 var aiHintShown=false;
 function aiHint(msg){if(aiHintShown)return;aiHintShown=true;try{toast(msg)}catch(e){}}
@@ -1154,8 +1164,7 @@ async function answer(q){
   try{a=await aiReal(q)}
   catch(e){
     var msg=String(e&&e.message||e);
-    if(msg.indexOf("no-ai-binding")>=0)aiHint("🤖 MYSPACE AI не подключён: в Worker → Settings → Bindings → добавь Workers AI, имя переменной — AI");
-    else if(msg.indexOf("no-url")>=0)aiHint("ИИ не настроен: нет Worker в настройках");
+    if(msg==="rate")aiHint("⏳ У бесплатного ИИ лимит ~1 ответ в 30 секунд — сейчас отвечу из базы знаний 😌");
     a=localAnswer(q);
   }
   typing(false);
