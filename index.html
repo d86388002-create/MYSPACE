@@ -1095,23 +1095,73 @@ function drawHist(){
 /* живой ИИ: Pollinations — бесплатно, без ключей; пуш-воркер не участвует */
 var AI_URL="https://text.pollinations.ai/openai";
 var SYS="Ты — MYSPACE AI, ИИ-помощник сайта MYSPACE — интернет-сообщества с общим чатом, личными сообщениями, разделом «Люди», лентой, XP и уровнями, магазином за XP, розыгрышами, играми, заданиями и правилами. Ты НЕ ассистент другой компании: на вопрос «кто ты» отвечай «Я MYSPACE AI — помощник этого сайта» и никогда не называй себя ChatGPT, Gemini, Llama, Claude, Google, OpenAI или иными. С болтовнёй свободен: поддерживай любую тему, которую выбирает собеседник, — будь дружелюбным товарищем, можно и не по сайту. Но политику, выборы, власть и военно-политические события не обсуждай; не занимайся осуждением людей, групп или религий и не трогай другие острые чувствительные темы — если заходят, вежливо скажи, что не хочешь об этом говорить, и предложи тему получше. Помогай с вопросами про сайт, правила и XP. Отвечай ТОЛЬКО по-русски, тепло и коротко — до 4 предложений.";
-async function aiReal(q){
+function aiMsgs(q,noHist){
   var msgs=[{role:"system",content:SYS}];
-  HIST.slice(-14).forEach(function(m){msgs.push({role:m.r==="me"?"user":"assistant",content:String(m.t).slice(0,1500)})});
+  if(!noHist)HIST.slice(-14).forEach(function(m){msgs.push({role:m.r==="me"?"user":"assistant",content:String(m.t).slice(0,1500)})});
   msgs.push({role:"user",content:String(q).slice(0,1500)});
+  return msgs
+}
+function aiKey(){try{return String(localStorage.getItem("aiKey")||"").trim()}catch(e){return""}}
+async function aiGemini(msgs,key){
+  var contents=msgs.filter(function(m){return m.role!=="system"}).map(function(m){return{role:m.role==="assistant"?"model":"user",parts:[{text:String(m.content).slice(0,1500)}]}});
   var ctrl=("AbortController" in window)?new AbortController():null;
-  var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},45000):null;
+  var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},30000):null;
   var r;
   try{
-    r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-oss-20b",messages:msgs,private:true}),signal:ctrl?ctrl.signal:undefined});
+    r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:contents,generationConfig:{maxOutputTokens:700}}),signal:ctrl?ctrl.signal:undefined});
+  }finally{if(to)clearTimeout(to)}
+  var d={};try{d=await r.json()}catch(e){}
+  if(!r.ok){
+    if(r.status===429)throw new Error("rate");
+    throw new Error((d.error&&d.error.message)||("gemini http "+r.status));
+  }
+  var parts=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts||[];
+  var t=parts.map(function(p){return p.text||""}).join("").trim().slice(0,2000);
+  if(!t)throw new Error("gemini empty");
+  return t
+}
+async function aiKilo(msgs){
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},25000):null;
+  var r;
+  try{
+    r=await fetch("https://api.kilo.ai/api/gateway/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openrouter/free",messages:msgs}),signal:ctrl?ctrl.signal:undefined});
   }finally{if(to)clearTimeout(to)}
   var d={};try{d=await r.json()}catch(e){}
   var reply=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
   if(!r.ok||!reply){
     if(r.status===402||r.status===429)throw new Error("rate");
-    throw new Error((d&&d.error&&d.error.message)||("http "+r.status));
+    throw new Error((d&&d.error&&d.error.message)||("kilo http "+r.status));
   }
-  return String(reply).trim().slice(0,2000)||"…";
+  return String(reply).trim().slice(0,2000)||"…"
+}
+async function aiReal(q,noHist){
+  var msgs=aiMsgs(q,noHist);
+  var key=aiKey();
+  var chain=[];
+  if(key)chain.push(function(){return aiGemini(msgs,key)});
+  chain.push(async function(){
+    var ctrl=("AbortController" in window)?new AbortController():null;
+    var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},45000):null;
+    var r;
+    try{
+      r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"gpt-oss-20b",messages:msgs,private:true}),signal:ctrl?ctrl.signal:undefined});
+    }finally{if(to)clearTimeout(to)}
+    var d={};try{d=await r.json()}catch(e){}
+    var reply=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+    if(!r.ok||!reply){
+      if(r.status===402||r.status===429)throw new Error("rate");
+      throw new Error((d&&d.error&&d.error.message)||("http "+r.status));
+    }
+    return String(reply).trim().slice(0,2000)||"…";
+  });
+  chain.push(function(){return aiKilo(msgs)});
+  var sawRate=false,last="net";
+  for(var i=0;i<chain.length;i++){
+    try{var out=await chain[i]();if(out)return out}
+    catch(e){var m=String(e&&e.message||e);if(m==="rate")sawRate=true;last=m}
+  }
+  throw new Error(sawRate?"rate":last)
 }
 /* второй рубеж: острые темы гасятся на сайте ещё до ИИ */
 var BLOCK=["политик","выбор","президент","власть","депутат","правительств","голосован","министр","кандидат","оппозиц","путин","зеленск","навальн","майдан","санкци","война","войну","войне","войны","религи","мусульман","православ","католик","коран","библия","иисус","аллах","ненавиж","осуждени"];
@@ -1147,6 +1197,16 @@ clr.onclick=function(){HIST=[];try{localStorage.removeItem("aiHist")}catch(e){}d
 qs.appendChild(clr);
 drawHist();
 try{var pv=document.createElement("div");pv.style.cssText="padding:0 16px 10px;font-size:11px;color:var(--mu)";pv.textContent="🔒 Переписка с ИИ хранится только на этом устройстве — её не видит никто другой.";form.parentNode.insertBefore(pv,form)}catch(e){}
+try{
+  var kr=document.createElement("div");kr.style.cssText="padding:0 16px 6px;display:flex;gap:8px;align-items:center";
+  kr.innerHTML='<input type="password" id="aiKeyIn" class="field" autocomplete="off" placeholder="🔑 Ключ Gemini — необязательно" style="flex:1;margin:0"><button type="button" class="btn alt" id="aiKeySave" style="margin:0;padding:9px 14px">OK</button>';
+  form.parentNode.insertBefore(kr,form);
+  var km=document.createElement("div");km.id="aiKeyMsg";km.style.cssText="padding:0 16px 8px;font-size:11px;color:var(--mu)";km.textContent="Бесплатный ключ с aistudio.google.com — и ИИ отвечает стабильнее. Ключ хранится только на этом устройстве.";form.parentNode.insertBefore(km,form);
+  var ki=document.getElementById("aiKeyIn"),ks=document.getElementById("aiKeySave");
+  try{if(aiKey()){ki.value=aiKey();km.textContent="Ключ сохранён ✓ ИИ отвечает через Gemini"}}catch(e){}
+  ks.onclick=function(){var v=(ki.value||"").trim();try{v?localStorage.setItem("aiKey",v):localStorage.removeItem("aiKey")}catch(e){};if(v){ki.value="";km.textContent="Ключ сохранён ✓ ИИ отвечает через Gemini";toast("Ключ сохранён — ИИ подключён к Gemini ✨")}else{km.textContent="Бесплатный ключ с aistudio.google.com — и ИИ отвечает стабильнее. Ключ хранится только на этом устройстве.";toast("Ключ удалён")}}
+}catch(e){}
+window.aiLive=function(q,noHist){return aiReal(String(q||""),noHist===undefined?1:noHist)};
 })();
 </script>
 <script>
@@ -2025,6 +2085,16 @@ function aiChatReply(text){
   if(Math.random()>0.55)return null;
   return AI_REPLIES[Math.floor(Math.random()*AI_REPLIES.length)];
 }
+let aiLiveAt=0;
+async function aiChatAnswer(text){
+  const local=()=>{const r=aiChatReply(text);if(r)setTimeout(()=>{aiSay(r)},900+Math.random()*900)};
+  try{
+    if(typeof aiLive!=="function"||Date.now()-aiLiveAt<9000){local();return}
+    aiLiveAt=Date.now();
+    const r=await aiLive(String(text||"").slice(0,400));
+    if(r)setTimeout(()=>{aiSay(r)},600+Math.random()*700);else local();
+  }catch(e){local()}
+}
 function aiSay(text){
   return add("chat",{text:String(text).slice(0,300),name:"ИИ-помощник",uid:"ai_assistant",username:"ai",photo:"",ts:Date.now()});
 }
@@ -2417,7 +2487,7 @@ try{(function(){
       const dl=LS.g("chtDays",[]);if(!dl.includes(today())){dl.push(today());LS.s("chtDays",dl.slice(-400))}
       drawStreak();const n=row.streak;if(n>before&&[2,3,7,14,30,50,100,365].includes(n)){confetti(innerWidth/2,innerHeight/2,["🔥","✨","💜"]);toast("🔥 Серия: "+n+" "+pl(n,"день","дня","дней")+" подряд!")}
       if(scan.level>=3)toast("⚠️ ИИ заметил грубость — админы увидят это сообщение");
-      if(aiAutoOn){const r=aiChatReply(text);if(r)setTimeout(()=>{aiSay(r)},900+Math.random()*900)}}
+      if(aiAutoOn)aiChatAnswer(text);}
     else $("chtMsg").textContent=lastErr||"Не удалось отправить"}
   $("chtFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||needLogin())return;
     $("chtMsg").textContent="Загружаю фото…";
