@@ -959,7 +959,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     </div>
     <div class="adm-view" data-admin-view="owner">
       <div class="adm-owner-hero"><div style="font-size:30px">👑</div><div><b>Пульт владельца</b><small>Расширенные инструменты доступны только владельцу</small></div></div>
-      <div class="card"><small>🔐 КОМАНДА И ДОСТУП</small><h3>Текущая команда</h3><div id="admOwnerTeam" class="adm-team"></div><p class="muted">Чтобы добавить администратора, впиши его Telegram-ник и скопируй строку для CONFIG. После этого нужно внести её в список adminNicks и опубликовать обновлённый файл.</p><input class="field" id="admNick" maxlength="40" placeholder="@username нового администратора"><button class="btn alt" id="admCheck" type="button">Подготовить строку доступа</button><div class="msg" id="admCheckOut"></div><button class="btn alt hide" id="admCopyNick" type="button">Скопировать строку</button></div>
+      <div class="card"><small>🔐 КОМАНДА И ДОСТУП</small><h3>Текущая команда</h3><div id="admOwnerTeam" class="adm-team"></div><p class="muted">Чтобы добавить администратора, впиши его Telegram-ник и скопируй строку для CONFIG. После этого нужно внести её в список adminNicks и опубликовать обновлённый файл.</p><p class="muted" style="margin:6px 0 0;font-size:13px">Серверный UID для правил Firestore: <b id="admUid">—</b></p><input class="field" id="admNick" maxlength="40" placeholder="@username нового администратора"><button class="btn alt" id="admCheck" type="button">Подготовить строку доступа</button><div class="msg" id="admCheckOut"></div><button class="btn alt hide" id="admCopyNick" type="button">Скопировать строку</button></div>
       <div class="card" id="admWorkerTools"><small>⚙️ ИНСТРУМЕНТЫ CLOUDFLARE</small><p class="muted">Экспорт кода Worker для обработки писем MYSPACE.</p><button class="btn alt" id="copyWorker" type="button">Скопировать код Worker</button></div>
       <div class="note">Важно: назначение прав через HTML/JavaScript не является защищённой серверной системой. Для настоящего управления ролями нужна серверная авторизация и правила Firebase.</div>
     </div>
@@ -1638,9 +1638,12 @@ function modeText(){$$(".mode").forEach(e=>{const p=locPending();e.textContent=l
 function sub(r){try{const cs=[];if(r.o.by)cs.push(fb.orderBy(r.o.by,"desc"));cs.push(fb.limit(r.o.n||50));
   fb.onSnapshot(fb.query(fb.collection(fb.db,r.col),...cs),sn=>{live=true;cloudErr="";const rows=sn.docs.map(d=>d.data());r.cloud=rows;r.cb(mergeLoc(r,rows));modeText()},e=>{live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()})}catch(e){live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()}}
 function watch(col,o,cb){const r={col,o,cb};regs.push(r);cb(view(r));if(fb)sub(r)}
+var fbUid=null,authReady=Promise.resolve();
 async function add(col,data){
+  try{await authReady}catch(e){}
   if(fb){
     try{
+      try{data.authUid=fbUid||null}catch(e){}
       await fb.addDoc(fb.collection(fb.db,col),data);
       return true;
     }catch(e){
@@ -1686,6 +1689,7 @@ watch("activity",{by:"ts",n:1500},list=>{activityRows=list;drawActivity();try{dr
 /* ===== Общий доступ: подключаемся к Firebase с повторами и догоняем локальные сообщения ===== */
 let cloudSyncing=false;
 async function syncLocalToCloud(){
+  try{await authReady}catch(e){}
   if(!fb||cloudSyncing)return;cloudSyncing=true;
   try{
     const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
@@ -1696,7 +1700,7 @@ async function syncLocalToCloud(){
       if(!Array.isArray(rows)||!rows.length)continue;
       const done=new Set();let any=false,abort=false;
       for(const row of rows){
-        try{await F.addDoc(F.collection(fb.db,k.slice(4)),row);done.add(JSON.stringify(row));any=true}
+        try{row.authUid=fbUid||null;await F.addDoc(F.collection(fb.db,k.slice(4)),row);done.add(JSON.stringify(row));any=true}
         catch(e){if(e&&e.code==="permission-denied"){abort=true;break}}
       }
       if(any){
@@ -1718,6 +1722,12 @@ async function syncLocalToCloud(){
       const app=(A.getApps&&A.getApps().length)?A.getApp():A.initializeApp({apiKey:"AIzaSyArXgj1boXt-4_qmowmK6Pkl0bXyoCe2WA",authDomain:"myspase-3305d.firebaseapp.com",projectId:"myspase-3305d",storageBucket:"myspase-3305d.firebasestorage.app",messagingSenderId:"1016695934795",appId:"1:1016695934795:web:fff8277583e371b4eb22ce",measurementId:"G-KPKQK17KLF"});
       fb={db:F.getFirestore(app),collection:F.collection,addDoc:F.addDoc,setDoc:F.setDoc,doc:F.doc,query:F.query,orderBy:F.orderBy,limit:F.limit,onSnapshot:F.onSnapshot,
           storage:S.getStorage(app),ref:S.ref,uploadBytes:S.uploadBytes,getDownloadURL:S.getDownloadURL};
+      try{
+        const AU=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
+        const au=AU.getAuth(app);
+        authReady=AU.signInAnonymously(au).then(c=>{fbUid=(c&&c.user&&c.user.uid)||null;return fbUid}).catch(()=>{try{fbUid=au.currentUser&&au.currentUser.uid||null}catch(e){fbUid=null}return fbUid});
+        try{authReady.then(u=>{const el=document.getElementById("admUid");if(el)el.textContent=u||"—"})}catch(e){}
+      }catch(e){authReady=Promise.resolve(null)}
       regs.forEach(sub);if(user&&user.verified)saveCloudProfile();
       syncLocalToCloud();
       try{clearInterval(window.__cloudSyncT);window.__cloudSyncT=setInterval(syncLocalToCloud,45000)}catch(e){}
@@ -3055,6 +3065,7 @@ function syncAdminUI(){
     $("admRoleIcon").textContent=owner?"👑":(admName()==="Лена"?"🌷":"🛡");
     $("admTab").innerHTML="<b>🛡</b>"+(owner?"Владелец":admName()||"Моя панель");
     $("admWorkerTools").classList.toggle("hide",!owner);
+    try{const ue=$("admUid");if(ue)ue.textContent=fbUid||"подожди секунду…"}catch(e){}
   }
   $("admOwnerNav").classList.toggle("hide",!own);
   if(!own&&$("admNav").querySelector("[data-aview=owner]").classList.contains("on"))admSwitchView("overview");
