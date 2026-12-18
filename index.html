@@ -597,6 +597,12 @@ body.typing #fxc{opacity:0;transition:opacity .25s}
 .coin-chip i{font-style:normal;font-size:22px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 .coin-chip b{font-size:14px}.coin-chip small{display:block;color:var(--mu);font-size:11px;font-weight:400}
 .coin-chip .rar{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--card2);color:var(--ac);white-space:nowrap}
+.mc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.mc-grid div{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:13px 8px;text-align:center}
+.mc-grid i{font-style:normal;font-size:30px;line-height:1.2;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
+.mc-grid b{display:block;font-size:22px;font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.mc-grid span{font-size:11px;color:var(--mu);letter-spacing:.06em;text-transform:uppercase}
+@media(min-width:600px){.mc-grid{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.tab.on,.tab.on .card,#walletBtn.pop{animation:none!important}}
 /* ===== /MYSPACE 2027 ===== */
 </style>
@@ -1210,7 +1216,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </div></div>
 
 
-<div class="modal" id="walletM"><div class="sheet"><div class="tag">MYSPACE Wallet</div><h2 style="margin:6px 0 2px">🪙 Мой кошелёк</h2><p class="muted" style="font-size:13px;margin:0">Внутренняя валюта сообщества. MC не настоящие деньги и не выводятся.</p><div class="wallet-grid"><div><b id="walBal">0</b><span>баланс XP</span></div><div><b id="walWins">0</b><span>розыгрышей</span></div><div><b id="walRew">0</b><span>наград</span></div></div><div class="tag" style="margin-top:6px">История операций</div><div class="wallet-hist" id="walHist"></div><div class="tag" style="margin-top:12px">Монеты MC · 2027</div><div id="walCoins"></div><button class="btn alt" id="walClose" type="button" style="width:100%;margin-top:12px">Закрыть</button></div></div>
+<div class="modal" id="walletM"><div class="sheet"><div class="tag">MYSPACE Wallet</div><h2 style="margin:6px 0 2px">🪙 Мой кошелёк</h2><p class="muted" style="font-size:13px;margin:0">Внутренняя валюта сообщества. MC не настоящие деньги и не выводятся.</p><div id="mcGrid" class="mc-grid"></div><div class="wallet-grid"><div><b id="walBal">0</b><span>баланс XP</span></div><div><b id="walWins">0</b><span>розыгрышей</span></div><div><b id="walRew">0</b><span>наград</span></div></div><div class="tag" style="margin-top:6px">История операций</div><div class="wallet-hist" id="walHist"></div><div class="tag" style="margin-top:12px">Монеты MC · 2027</div><div id="walCoins"></div><button class="btn alt" id="walClose" type="button" style="width:100%;margin-top:12px">Закрыть</button></div></div>
 <div class="modal" id="sheetM"><div class="sheet">
   <div id="loginPane">
     <h3>Вход через Telegram ✈️</h3>
@@ -3121,6 +3127,20 @@ const ALIAS={"community":["people","members"],"community/directory":["people","m
 document.addEventListener("click",e=>{if(e.target.closest('.seg button[data-p="news"]')){LS.s("noticeReadAt",Date.now());updateNoticeBadges()}});
 drawQuests();drawDQ();
 
+/* ---------- MC-монеты (2027): балансы, посев для админов ---------- */
+const MC_IDS=["bronze","silver","gold","diamond"];
+const MC_META={bronze:{icon:"🥉",name:"Бронза"},silver:{icon:"🥈",name:"Серебро"},gold:{icon:"🥇",name:"Золото"},diamond:{icon:"💎",name:"Алмаз"}};
+const mcFmt=n=>String(Math.max(0,n|0)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+function mcIsAdmin(){try{if(isCommunityAdmin())return true;const u=String(user&&user.username||"").replace(/^@/,"").toLowerCase();return !!u&&u===String(C.owner||"").toLowerCase()}catch(e){return false}}
+function mcBal(){
+  let b=null;try{b=JSON.parse(localStorage.getItem("mcBal")||"null")}catch(e){b=null}
+  if(!b||typeof b!=="object")b={bronze:0,silver:0,gold:0,diamond:0,seeded:0};
+  if(!b.seeded&&mcIsAdmin()){MC_IDS.forEach(id=>b[id]=5000);b.seeded=1}
+  try{localStorage.setItem("mcBal",JSON.stringify(b))}catch(e){}
+  return b
+}
+function mcPay(id,n){const b=mcBal();if((b[id]||0)<n)return false;b[id]=(b[id]||0)-n;try{localStorage.setItem("mcBal",JSON.stringify(b))}catch(e){}return true}
+function mcGrid(){const b=mcBal();return MC_IDS.map(id=>{const m=MC_META[id];return '<div><i>'+m.icon+'</i><b>'+mcFmt(b[id]||0)+'</b><span>'+m.name+'</span></div>'}).join("")}
 /* ---------- жалобы лично владельцу + магазин XP для аватара ---------- */
 async function toOwner(type,text){
   if(!C.authUrl||Date.now()-LS.g("repLast",0)<30000)return false;
@@ -3148,6 +3168,18 @@ THM.forEach(t=>ITEMS.push({cat:"theme",id:t[0],key:"th_"+t[0],name:"Тема "+t
 NK.forEach(n=>ITEMS.push({cat:"nick",id:n[0],key:"nk_"+n[0],name:"Ник: "+n[1],price:150}));
 SHOPST.forEach(x=>ITEMS.push({cat:"status",id:x[0],key:"st_"+x[0],name:"Статус "+x[1],price:80}));
 const CATS=[["theme","Темы сайта","ТЕМЫ САЙТА · МЕНЯЮТ ЦВЕТА ВСЕГО САЙТА"],["nick","Цвет ника","ЦВЕТ ТВОЕГО НИКА"],["status","Статусы","ЭМОДЗИ-СТАТУС РЯДОМ С ИМЕНЕМ"],["frame","Рамки","РАМКИ"],["badge","Значки","ЗНАЧКИ НА АВАТАР"],["bg","Фоны","ФОН АВАТАРА"],["fx","Эффекты","ЭФФЕКТЫ"],["photo","Фото","ФОТО НА АВАТАР"],["title","Титулы","ТИТУЛЫ"]];
+/* MC-товары: покупаются за монеты MC (каждый — за свою монету), не за XP */
+TT.push(["mct","MC Золото",0]);
+NK.push(["mcs","Серебро MC","#c9d4e8"]);
+SHOPST.push(["mcb","🥉"]);
+THM.push(["mcd","Алмаз","#7dd3ff","#b388ff"]);
+CATS.unshift(["mcc","MC-товары","ПОКУПАЮТСЯ ЗА МОНЕТЫ MC · СПИСЫВАЮТСЯ НЕ С XP"]);
+ITEMS.push(
+ {cat:"status",id:"mcb",key:"st_mcb",name:"Статус MC Бронза",price:0,mc:{coin:"bronze",price:500}},
+ {cat:"nick",id:"mcs",key:"nk_mcs",name:"Ник: Серебро MC",price:0,mc:{coin:"silver",price:750}},
+ {cat:"title",id:"mct",key:"t_mct",name:"Титул MC Золото",price:0,mc:{coin:"gold",price:1000}},
+ {cat:"theme",id:"mcd",key:"th_mcd",name:"Тема Алмаз",price:0,mc:{coin:"diamond",price:1500}}
+);
 const sceneUrl=p=>"data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+p[3]+'"/><stop offset="1" stop-color="'+p[4]+'"/></linearGradient></defs><rect width="100" height="100" fill="url(#g)"/><text x="50" y="68" font-size="52" text-anchor="middle">'+p[2]+'</text></svg>');
 let spent=LS.g("spent",0),inv=LS.g("inv",[]),eq=LS.g("eq",{}),shopCat="all";
 function applyFx(){try{const r=document.documentElement,t=THM.find(x=>x[0]===eq.theme);
@@ -3180,6 +3212,16 @@ function buy(cat,id,price,key,name){
   pay(price,key);toast("Куплено: "+name+" ✓");confetti(innerWidth/2,innerHeight*.4,["✨","🛍️"]);
   if(key==="own"){drawShop();$("ownFile").click();return}
   equip(cat,id)}
+function mcBuy(it){
+  if(inv.includes(it.key)){equip(it.cat,it.id);return}
+  const coin=it.mc.coin,price=it.mc.price;
+  if(!mcPay(coin,price)){const b=mcBal();toast("Не хватает "+mcFmt(price-(b[coin]||0))+" "+MC_META[coin].icon);return}
+  recordPurchase(price,it.key,false);
+  inv.push(it.key);LS.s("inv",inv);
+  toast("Куплено за "+mcFmt(price)+" "+MC_META[coin].icon+": "+it.name+" ✓");
+  confetti(innerWidth/2,innerHeight*.4,["✨","🪙"]);
+  equip(it.cat,it.id)
+}
 function openChest(){
   if(bal()<CHEST){toast("Не хватает "+(CHEST-bal())+" XP");return}
   const pool=ITEMS.filter(i=>!inv.includes(i.key)&&i.key!=="own"&&i.price>0);
@@ -3195,9 +3237,12 @@ function drawShop(){
     if(i.cat==="nick"){const n=NK.find(x=>x[0]===i.id);return '<span class="ph" style="background:var(--card);border:1px solid var(--ln);color:'+n[2]+'">Aa</span>'}
     if(i.cat==="status"){const x=SHOPST.find(v=>v[0]===i.id);return '<span class="ph" style="background:var(--card);border:1px solid var(--ln);font-size:24px">'+x[1]+'</span>'}
     if(i.cat==="title")return '<span class="ph" style="font-size:22px">🏷️</span>';return '<span class="ph"'+a+">"+L+"</span>"};
-  const it=i=>{const has=inv.includes(i.key),on=eq[i.cat]===i.id,p=priceOf(i);const pr=on?"надето ✓":has?"есть · надеть":(i.price<=0?"🎁 подарок":p+" XP");return '<button class="shopi'+(on?" eq":"")+(has?" own":"")+'" data-sh="'+i.cat+"|"+i.id+"|"+p+"|"+i.key+"|"+i.name+'">'+(p<i.price&&i.price>0?'<i class="deal">−30%</i>':"")+prev(i)+"<b>"+i.name+'</b><span class="pr">'+pr+"</span></button>"};
+  const it=i=>{const has=inv.includes(i.key),on=eq[i.cat]===i.id,p=priceOf(i);
+    const pr=i.mc?(has?"есть · надеть":mcFmt(i.mc.price)+" "+MC_META[i.mc.coin].icon):(on?"надето ✓":has?"есть · надеть":(i.price<=0?"🎁 подарок":p+" XP"));
+    return '<button class="shopi'+(on?" eq":"")+(has?" own":"")+'" data-sh="'+i.cat+"|"+i.id+"|"+p+"|"+i.key+"|"+i.name+'">'+(p<i.price&&i.price>0?'<i class="deal">−30%</i>':"")+prev(i)+"<b>"+i.name+'</b><span class="pr">'+pr+"</span></button>"};
   const ttl=decoNow().title;
-  root.innerHTML='<div class="card"><small>ПРЕДСТАВЛЯЕМ</small>'+(C.motto&&C.motto.start?'<div class="motto">«'+esc(C.motto.start)+"»</div>":"")+'<p style="margin:8px 0">'+esc(C.shopText||"")+"</p>"+(C.motto&&C.motto.end?'<div class="motto">«'+esc(C.motto.end)+"»</div>":"")+(n.credit?'<div class="pill" style="display:inline-block">'+esc(n.credit)+"</div>":"")+"</div>"
+  root.innerHTML='<div class="card"><small>МОНЕТЫ MC · 2027</small><div class="mc-grid">'+mcGrid()+'</div><p class="muted" style="font-size:12px;margin:6px 0 0">Как получать: 🥉 ежедневные входы и задания · 🥈 викторины и серии дней · 🥇 розыгрыши и события · 💎 особые вклады в сообщество. Админы стартуют с 5 000 каждой. Трать монеты в разделе «MC-товары» — они списываются с баланса MC, XP не трогают.</p></div>'
+ +'<div class="card"><small>ПРЕДСТАВЛЯЕМ</small>'+(C.motto&&C.motto.start?'<div class="motto">«'+esc(C.motto.start)+"»</div>":"")+'<p style="margin:8px 0">'+esc(C.shopText||"")+"</p>"+(C.motto&&C.motto.end?'<div class="motto">«'+esc(C.motto.end)+"»</div>":"")+(n.credit?'<div class="pill" style="display:inline-block">'+esc(n.credit)+"</div>":"")+"</div>"
    +'<div class="card center" style="margin-top:12px"><small>МОЙ ОБРАЗ</small><div style="margin:12px 0">'+avatar().replace("ph",'ph" style="width:84px;height:84px;font-size:34px;margin:0 auto')+"</div>"+(ttl?'<div class="pill" style="display:inline-block;margin-bottom:8px">'+esc(ttl)+"</div>":"")+'<h3>Доступно: '+bal()+' XP</h3><p class="muted">Уровень не падает: тратятся только накопленные очки.</p><button class="btn" id="shopPub" type="button">🌐 Показать мой образ всем</button><button class="btn alt" id="shopReset" type="button">Снять всё</button></div>'
    +'<div class="card" style="margin-top:12px"><small>СУНДУК-СЮРПРИЗ · '+CHEST+' XP</small><p class="muted" style="margin:6px 0">Случайная вещь из магазина: рамка, значок, фон, эффект, фото, титул, тема сайта, цвет ника или статус.</p><button class="btn" id="shopChest" type="button">🎁 Открыть сундук</button>'+(dealIt&&!inv.includes(dk)?'<p class="muted" style="margin-top:10px">🔥 Скидка дня −30%: <b>'+esc(dealIt.name)+"</b> ("+esc(CATS.find(c=>c[0]===dealIt.cat)[1])+")</p>":"")+"</div>"
    +'<div class="shopf"><button data-cat="all" class="'+(shopCat==="all"?"on":"")+'">Все</button>'+CATS.map(c=>'<button data-cat="'+c[0]+'" class="'+(shopCat===c[0]?"on":"")+'">'+c[1]+"</button>").join("")+"</div>"
@@ -3206,6 +3251,8 @@ $("shopRoot").onclick=e=>{
   const c=e.target.closest("[data-cat]");if(c){shopCat=c.dataset.cat;drawShop();return}
   const b=e.target.closest("[data-sh]");
   if(b){const[cat,id,price,key,name]=b.dataset.sh.split("|");
+    const mi=ITEMS.find(x=>x.key===key);
+    if(mi&&mi.mc){mcBuy(mi);return}
     if(key==="own"&&inv.includes("own")&&!LS.g("ownPhoto","")){$("ownFile").click();return}
     buy(cat,id,+price,key,name);return}
   if(e.target.closest("#shopChest")){openChest();return}
@@ -3252,6 +3299,7 @@ const WAL={key:"myspace_wallet_hist",
   wins(){try{return giveaways.filter(g=>g.status==="ended"&&user&&g.winner===activityId()).length}catch(e){return 0}},
   open(){this.draw();$("walletM").classList.add("on")},
   draw(){
+    try{$("mcGrid").innerHTML=mcGrid()}catch(e){}
     $("walBal").textContent=bal();
     $("walWins").textContent=this.wins();
     $("walRew").textContent=have.length;
