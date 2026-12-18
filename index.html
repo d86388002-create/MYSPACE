@@ -516,6 +516,11 @@ body:has(#splash) .aurora i{animation-play-state:paused}
   .cht-bar button,.cht-ph{width:40px;height:40px;font-size:16px}
   #chtIn,#dmIn{min-height:48px;padding:12px 14px}
 }
+#chtVoice.rec{background:#e5484d;border-color:#e5484d;color:#fff;animation:vpulse .9s ease-in-out infinite;box-shadow:0 0 0 4px rgba(229,72,77,.25)}
+@keyframes vpulse{0%,100%{transform:scale(1)}50%{transform:scale(.9)}}
+.vmsg{display:flex;flex-direction:column;gap:4px;min-width:200px;max-width:260px}
+.vmsg audio{width:100%;height:38px}
+.vmsg .vtime{font-size:11px;color:var(--mu)}
 .cht-deco{display:none;position:absolute;top:-13px;font-size:24px;line-height:1;pointer-events:none;z-index:2;animation:chtbob 3.2s ease-in-out infinite}
 .cht-deco.l{left:12px}
 .cht-deco.r{right:14px;animation-delay:-1.6s}
@@ -825,7 +830,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <div id="chtReply" class="cht-reply hide"><span id="chtReplyTx"></span><button id="chtReplyX" type="button" aria-label="Отменить ответ">✕</button></div>
       <div id="chtEmo" class="cht-emo hide"></div>
       <div id="chtTyping" class="hide"></div>
-      <div class="cht-bar"><button id="chtEmoBtn" type="button" aria-label="Смайлики">😊</button><label class="cht-ph" aria-label="Отправить фото">📎<input type="file" id="chtFile" accept="image/*" hidden></label><textarea id="chtIn" rows="1" maxlength="500" placeholder="Сообщение…"></textarea><button id="chatAi" type="button" title="ИИ отвечает в чате вместо тебя">🤖</button><button id="chtSend" type="button" aria-label="Отправить">➤</button></div>
+      <div class="cht-bar"><button id="chtEmoBtn" type="button" aria-label="Смайлики">😊</button><label class="cht-ph" aria-label="Отправить фото">📎<input type="file" id="chtFile" accept="image/*" hidden></label><button id="chtVoice" type="button" aria-label="Голосовое сообщение">🎤</button><textarea id="chtIn" rows="1" maxlength="500" placeholder="Сообщение…"></textarea><button id="chatAi" type="button" title="ИИ отвечает в чате вместо тебя">🤖</button><button id="chtSend" type="button" aria-label="Отправить">➤</button></div>
       <div class="msg" id="chtMsg" style="padding:0 14px 10px"></div>
     </div>
   </div>
@@ -2310,6 +2315,10 @@ try{(function(){
       if(!mine){const n=document.createElement("b");n.className="cht-n";n.textContent=(x.name||"Участник")+(x.verified?" ✈️":"")+(isAdm(x)?" 👑":"")+(Number(x.streak)>=2?" 🔥"+Math.min(999,Number(x.streak)):"");b.appendChild(n)}
       if(x.reply&&x.reply.text){const q=document.createElement("div");q.className="cht-q";const qn=document.createElement("b");qn.textContent=String(x.reply.name||"");q.append(qn,document.createTextNode(String(x.reply.text).slice(0,80)));b.appendChild(q)}
       if(x.img&&SAFE(x.img)){const i=document.createElement("img");i.className="cht-img";i.loading="lazy";i.decoding="async";i.alt="Фото";i.src=x.img;i.onclick=()=>lightbox(x.img);b.appendChild(i)}
+      if(x.voice&&SAFE(x.voice.url)){const w=document.createElement("div");w.className="vmsg";
+        const a=document.createElement("audio");a.controls=true;a.preload="metadata";a.src=x.voice.url;a.setAttribute("playsinline","");
+        const cap=document.createElement("span");cap.className="vtime";cap.textContent="🎤 "+mmss(Number(x.voice.dur)||0);
+        w.append(a,cap);b.appendChild(w)}
       if(x.text){const p=document.createElement("p");p.textContent=x.text;b.appendChild(p)}
       {const rc=document.createElement("div");rc.className="reacts";
         const st=(LS.g("myspace_reactions",{})[ckey(x)])||{},whoR=user?(user.username||user.name||"Гость"):"Гость";
@@ -2322,7 +2331,7 @@ try{(function(){
           rc.appendChild(btn)});b.appendChild(rc)}
       const f=document.createElement("div");f.className="cht-f";
       const t=document.createElement("span");t.textContent=fmtT(x.ts);f.appendChild(t);
-      const rb=document.createElement("button");rb.type="button";rb.textContent="↩";rb.title="Ответить";rb.onclick=()=>setReply({name:x.name||"Участник",text:x.text||"📷 Фото"});f.appendChild(rb);
+      const rb=document.createElement("button");rb.type="button";rb.textContent="↩";rb.title="Ответить";rb.onclick=()=>setReply({name:x.name||"Участник",text:x.text||(x.voice?"🎤 Голосовое":"📷 Фото")});f.appendChild(rb);
       if(mayDel(x)){const db=document.createElement("button");db.type="button";db.textContent="🗑";db.title="Удалить";
         db.onclick=async()=>{if(!confirm("Удалить сообщение?"))return;try{await delDoc("chat",x);if(canAdmin()&&!isMine(x))admLog("Удалено сообщение чата",x.name+": "+String(x.text||"").slice(0,60))}catch(e){toast(errText(e))}};f.appendChild(db)}
       b.appendChild(f);
@@ -2371,6 +2380,50 @@ try{(function(){
     $("chtMsg").textContent="Загружаю фото…";
     try{const u=await uploadPhoto(f);if(u.localOnly){$("chtMsg").textContent="Фото не загрузилось на сервер (проверь Firebase Storage), другие его не увидят.";return}$("chtMsg").textContent="";await send(u.url)}
     catch(err){$("chtMsg").textContent="Не удалось отправить фото"}};
+  /* ---------- голосовые сообщения ---------- */
+  function mmss(s){s=Math.max(0,Math.round(Number(s)||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+  let vRec=null,vStream=null,vChunks=[],vStart=0,vTimer=0;
+  function voiceUI(on){$("chtVoice").classList.toggle("rec",!!on);if(!on&&!vRec)$("chtMsg").textContent=""}
+  async function voiceTap(){
+    if(vRec&&vRec.state==="recording"){vRec.stop();return}
+    if(needLogin())return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){$("chtMsg").textContent="Микрофон не поддерживается в этом браузере";return}
+    try{
+      vStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":(MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"");
+      vRec=mime?new MediaRecorder(vStream,{mimeType:mime}):new MediaRecorder(vStream);
+      vChunks=[];vRec.ondataavailable=e=>{if(e.data&&e.data.size)vChunks.push(e.data)};
+      vRec.onstop=voiceSent;
+      vStart=Date.now();vRec.start();voiceUI(true);
+      $("chtMsg").textContent="● Запись 0:00 — нажми 🎤 ещё раз, чтобы отправить";
+      vTimer=setInterval(()=>{const s=Math.floor((Date.now()-vStart)/1000);$("chtMsg").textContent="● Запись "+mmss(s)+" — нажми 🎤 ещё раз, чтобы отправить";if(s>=60&&vRec&&vRec.state==="recording")vRec.stop()},500);
+    }catch(e){try{if(vStream)vStream.getTracks().forEach(t=>t.stop())}catch(_){}vStream=null;vRec=null;voiceUI(false);$("chtMsg").textContent="Нет доступа к микрофону — разреши его в настройках браузера"}
+  }
+  async function voiceSent(){
+    clearInterval(vTimer);voiceUI(false);
+    const dur=Math.max(1,Math.round((Date.now()-vStart)/1000));
+    try{if(vStream)vStream.getTracks().forEach(t=>t.stop())}catch(e){}
+    const type=(vRec&&vRec.mimeType)||"audio/webm";vRec=null;vStream=null;
+    const blob=new Blob(vChunks,{type});vChunks=[];
+    if(!blob.size){$("chtMsg").textContent="Запись пустая — попробуй ещё";return}
+    if(!(fb&&fb.storage)){$("chtMsg").textContent="Голосовые требуют Firebase Storage: включи его в консоли (Storage → Get started).";return}
+    $("chtMsg").textContent="Отправляю голосовое…";
+    try{
+      const name="voice/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+(type.includes("mp4")?".m4a":".webm");
+      const r=fb.ref(fb.storage,name);
+      await fb.uploadBytes(r,blob,{contentType:type});
+      const url=await fb.getDownloadURL(r);
+      const before=streakNow(false);
+      const row=who({text:"",ts:Date.now(),voice:{url,dur}});
+      row.streak=streakNow(true);
+      const ok=await add("chat",row);
+      if(ok){$("chtMsg").textContent="";xp(2);list.scrollTop=list.scrollHeight;
+        const dl=LS.g("chtDays",[]);if(!dl.includes(today())){dl.push(today());LS.s("chtDays",dl.slice(-400))}
+        drawStreak();const n=row.streak;if(n>before&&[2,3,7,14,30,50,100,365].includes(n)){confetti(innerWidth/2,innerHeight/2,["🔥","✨","💜"]);toast("🔥 Серия: "+n+" "+pl(n,"день","дня","дней")+" подряд!")}}
+      else $("chtMsg").textContent=lastErr||"Не удалось отправить";
+    }catch(e){$("chtMsg").textContent="Не загрузилось голосовое: "+(errText(e)||"")}
+  }
+  $("chtVoice").onclick=voiceTap;
   const EMO="😀😂🥹😍😎🤔😭🥳👍🙏❤️🔥✨🎉💜😅🤝😴🤯🙌💪👀🫶🌹☕🍕🎮📸🎄🌙⭐".match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu)||[];
   const emo=$("chtEmo");EMO.forEach(g=>{const b=document.createElement("button");b.type="button";b.textContent=g;b.onclick=()=>{inp.value+=g;grow();inp.focus()};emo.appendChild(b)});
   $("chtEmoBtn").onclick=()=>emo.classList.toggle("hide");
