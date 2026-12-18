@@ -824,7 +824,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   <div class="pane on" data-g="chat" data-p="room">
     <div id="chatWelcome" style="padding:12px 16px;background:linear-gradient(135deg,rgba(255,111,181,.15),rgba(99,102,241,.15));border:1px solid var(--ln);border-radius:14px;margin:10px 0 0;font-size:13px;color:var(--tx)"></div>
     <div class="card cht">
-      <div class="cht-top"><span>Общий чат · пиши по-доброму 💜</span><span style="display:flex;gap:8px;align-items:center"><span id="chtOn" class="hide" style="font-size:11px;white-space:nowrap"></span><span id="chtStreak" class="cht-streak"></span><button id="chatClear" type="button" class="btn alt" style="display:none;padding:4px 10px;font-size:11px;margin:0">🗑 Очистить</button></span></div>
+      <div class="cht-top"><span>Общий чат · пиши по-доброму 💜</span><span style="display:flex;gap:8px;align-items:center"><button id="chtBell" type="button" aria-label="Уведомления" title="Уведомления" style="background:none;border:0;color:var(--mu);font-size:15px;cursor:pointer;padding:0;line-height:1">🔕</button><span id="chtOn" class="hide" style="font-size:11px;white-space:nowrap"></span><span id="chtStreak" class="cht-streak"></span><button id="chatClear" type="button" class="btn alt" style="display:none;padding:4px 10px;font-size:11px;margin:0">🗑 Очистить</button></span></div>
       <div id="chtList" class="cht-list"></div>
       <div id="chatGiveaway" style="margin:0 12px 10px;padding:12px 16px;background:linear-gradient(135deg,rgba(255,215,0,.15),rgba(255,111,181,.15));border:1px solid var(--ln);border-radius:14px;display:none"></div>
       <div id="chtReply" class="cht-reply hide"><span id="chtReplyTx"></span><button id="chtReplyX" type="button" aria-label="Отменить ответ">✕</button></div>
@@ -1276,6 +1276,7 @@ const CONFIG = {
   telegram: "",            /* ссылка на ваш чат, например https://t.me/название. Пусто: кнопка скрыта */
   tgBot: "MySpaceOfficial_Bot", /* бот @MySpaceOfficial_Bot. В BotFather → Domain: d86388002-create.github.io */
   authUrl: "", /* серверная проверка входа через Telegram (Cloudflare Worker) — по желанию; вход работает и без неё */
+  push: {worker: "https://coruscating-platypus-4bef28.d86388002.workers.dev", vapid: "BED4t8Nm94RU1xGgtkOPb3S49kUCLG-WHfce61tFx21HKYVKmsijzdTymjblBG7mfd_QHhmNBl43-vC5fXKpDig"}, /* Web Push: Worker-отправщик + VAPID public key */
   updated: "05.12.2026",
   owner: "dilshod_228",   /* владелец: видит блок «Доступ» в админ-панели */
   adminNicks: ["dilshod_228","renatamurtazina","sportrun_05","bloodmistr"], /* ники админов без @. Добавил ник сюда — человек получил доступ к панели */
@@ -2387,7 +2388,7 @@ try{(function(){
     const before=streakNow(false),row=who({text:text.slice(0,500),ts:Date.now()});row.streak=streakNow(true);if(img)row.img=img;if(replyTo)row.reply=replyTo;
     inp.value="";grow();setReply(null);typingOff();$("chtMsg").textContent="";
     const ok=await add("chat",row);
-    if(ok){xp(2);list.scrollTop=list.scrollHeight;
+    if(ok){notifyPush(row);xp(2);list.scrollTop=list.scrollHeight;
       const dl=LS.g("chtDays",[]);if(!dl.includes(today())){dl.push(today());LS.s("chtDays",dl.slice(-400))}
       drawStreak();const n=row.streak;if(n>before&&[2,3,7,14,30,50,100,365].includes(n)){confetti(innerWidth/2,innerHeight/2,["🔥","✨","💜"]);toast("🔥 Серия: "+n+" "+pl(n,"день","дня","дней")+" подряд!")}
       if(scan.level>=3)toast("⚠️ ИИ заметил грубость — админы увидят это сообщение");
@@ -2443,13 +2444,65 @@ try{(function(){
       const row=who({text:"",ts:Date.now(),voice:{url,dur}});
       row.streak=streakNow(true);
       const ok=await add("chat",row);
-      if(ok){$("chtMsg").textContent="";xp(2);list.scrollTop=list.scrollHeight;
+      if(ok){notifyPush(row);$("chtMsg").textContent="";xp(2);list.scrollTop=list.scrollHeight;
         const dl=LS.g("chtDays",[]);if(!dl.includes(today())){dl.push(today());LS.s("chtDays",dl.slice(-400))}
         drawStreak();const n=row.streak;if(n>before&&[2,3,7,14,30,50,100,365].includes(n)){confetti(innerWidth/2,innerHeight/2,["🔥","✨","💜"]);toast("🔥 Серия: "+n+" "+pl(n,"день","дня","дней")+" подряд!")}}
       else $("chtMsg").textContent=lastErr||"Не удалось отправить";
     }catch(e){$("chtMsg").textContent="Не отправилось голосовое: "+(errText(e)||"")}
   }
   $("chtVoice").onclick=voiceTap;
+  /* ---------- push-уведомления ---------- */
+  const PUSH_W=(CONFIG.push&&CONFIG.push.worker)||"";
+  const PUSH_K=(CONFIG.push&&CONFIG.push.vapid)||"";
+  function pushSupported(){return typeof Notification!=="undefined"&&"serviceWorker" in navigator&&"PushManager" in window}
+  function b64urlToU8(s){const b=atob(String(s).replace(/-/g,"+").replace(/_/g,"/"));const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+  async function pushSubsId(endpoint){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(endpoint));return [...new Uint8Array(buf)].slice(0,8).map(x=>x.toString(16).padStart(2,"0")).join("")}
+  function drawBell(){
+    const b=$("chtBell");if(!b)return;
+    const on=!!LS.g("pushOn",false)&&typeof Notification!=="undefined"&&Notification.permission==="granted";
+    b.textContent=on?"🔔":"🔕";
+    b.title=on?"Уведомления включены — нажми, чтобы выключить":"Включить уведомления о новых сообщениях";
+  }
+  async function pushEnable(){
+    if(!pushSupported()){toast("Этот браузер не поддерживает уведомления");return}
+    if(!PUSH_W||!PUSH_K){toast("Уведомления ещё не настроены");return}
+    let perm="default";
+    try{perm=await Notification.requestPermission()}catch(e){}
+    if(perm!=="granted"){toast("Уведомления запрещены — разреши их в настройках браузера");return}
+    try{
+      const reg=await navigator.serviceWorker.register("sw.js");
+      const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64urlToU8(PUSH_K)});
+      const j=sub.toJSON();
+      if(!fb||!fb.setDoc){toast("Нет связи с облаком — включим, когда подключится");return}
+      const id=await pushSubsId(j.endpoint);
+      await fb.setDoc(fb.doc(fb.db,"pushSubs",id),{uid:activityId(),endpoint:j.endpoint,keys:j.keys,ts:Date.now()});
+      LS.s("pushOn",true);drawBell();toast("Уведомления включены 🔔");
+    }catch(e){toast("Не удалось включить уведомления: "+(errText(e)||e.message||""))}
+  }
+  async function pushDisable(){
+    try{
+      const reg=await navigator.serviceWorker.getRegistration();
+      const sub=reg&&await reg.pushManager.getSubscription();
+      if(sub){const id=await pushSubsId(sub.endpoint);try{await sub.unsubscribe()}catch(e){}
+        if(fb){const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");try{await F.deleteDoc(F.doc(fb.db,"pushSubs",id))}catch(e){}}}
+    }catch(e){}
+    LS.s("pushOn",false);drawBell();toast("Уведомления выключены");
+  }
+  $("chtBell").onclick=()=>{try{LS.g("pushOn",false)?pushDisable():pushEnable()}catch(e){}};
+  drawBell();
+  async function notifyPush(row){
+    try{
+      if(!PUSH_W||!fb)return;
+      if(typeof Notification==="undefined"||Notification.permission!=="granted")return;
+      if(!LS.g("pushOn",false))return;
+      const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+      const snap=await F.getDocs(F.collection(fb.db,"pushSubs"));
+      const subs=snap.docs.map(d=>d.data()).filter(s=>s&&s.endpoint&&s.keys&&s.keys.p256dh&&s.keys.auth);
+      if(!subs.length)return;
+      const text=row.text?String(row.text).slice(0,140):(row.voice?"🎤 Голосовое сообщение":row.img?"📷 Фото":"Новое сообщение");
+      await fetch(PUSH_W,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subs:subs,title:"MYSPACE",body:text,url:location.href.split("#")[0]+"#chat"})});
+    }catch(e){}
+  }
   const EMO="😀😂🥹😍😎🤔😭🥳👍🙏❤️🔥✨🎉💜😅🤝😴🤯🙌💪👀🫶🌹☕🍕🎮📸🎄🌙⭐".match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu)||[];
   const emo=$("chtEmo");EMO.forEach(g=>{const b=document.createElement("button");b.type="button";b.textContent=g;b.onclick=()=>{inp.value+=g;grow();inp.focus()};emo.appendChild(b)});
   $("chtEmoBtn").onclick=()=>emo.classList.toggle("hide");
@@ -3219,6 +3272,7 @@ $("walletM").onclick=e=>{if(e.target===$("walletM"))$("walletM").classList.remov
 
 /* ---------- запуск ---------- */
 drawRules();drawDaily();drawDay();renderHead();renderProfile();modeText();mountTg();renderWelcome();unlock("first");try{$("walletBal").textContent=bal()}catch(e){}
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 {const h=location.hash.replace("#","").split("/");if(h[0])go(h[0],h[1])}
 </script>
 <script type="text/plain" id="workerSrc">
