@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      let p = /databases/$(database)/documents/config/admins;
+      return signedIn() && exists(p) && get(p).data.keys().hasAny(['uids']) && request.auth.uid in get(p).data.uids;
+    }
+
+    // Серверный список админов — меняется только в консоли Firebase
+    match /config/{doc=**} {
+      allow read, write: if false;
+    }
+
+    // Присутствие «онлайн»
+    match /online/{doc=**} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+
+    // Подписки на пуш-уведомления
+    match /pushSubs/{doc=**} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+
+    // Розыгрыши: вступить/завершить может вошедший (как раньше), удалять — только админ
+    match /giveaways/{id} {
+      allow read: if true;
+      allow create: if signedIn();
+      allow delete: if isAdmin();
+      allow update: if isAdmin() || (signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants', 'status', 'winner']));
+    }
+
+    // Чат: писать вошедшие; удалять — админ или автор (authUid)
+    match /chat/{id} {
+      allow read: if true;
+      allow create: if signedIn();
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && resource.data.get('authUid', '') == request.auth.uid);
+    }
+
+    // Истории: удаляет админ или автор
+    match /stories/{id} {
+      allow read: if true;
+      allow create: if signedIn();
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && resource.data.get('authUid', '') == request.auth.uid);
+    }
+
+    // Личные сообщения: удаляет админ или автор
+    match /dm/{id} {
+      allow read: if true;
+      allow create: if signedIn();
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && resource.data.get('authUid', '') == request.auth.uid);
+    }
+
+    // Остальное: читать всем, создать вошедшему, менять и удалять — только админу
+    match /{col}/{doc=**} {
+      allow read: if col != 'config';
+      allow create: if col != 'config' && signedIn();
+      allow update, delete: if col != 'config' && isAdmin();
+    }
+  }
+}
