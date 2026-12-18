@@ -1118,21 +1118,57 @@ var FALLBACKS=[
   "Такого я пока не знаю. Но я быстро учусь! Спроси про новичков, правила, XP или игры — это моя сильная сторона 💪",
   "Не поймал вопрос 😅 Попробуй другими словами. А ещё я умею подсказывать, с чего начать новичку и где что находится на сайте."
 ];
-function answer(q){
+/* ——— живой MYSPACE AI: переписка хранится ТОЛЬКО на этом устройстве (localStorage, в облако не уходит) ——— */
+var HIST=[];try{HIST=JSON.parse(localStorage.getItem("aiHist")||"[]")||[]}catch(e){HIST=[]}
+function saveHist(){try{localStorage.setItem("aiHist",JSON.stringify(HIST.slice(-40)))}catch(e){}}
+function drawHist(){
+  chat.innerHTML="";
+  if(!HIST.length){add("ai","Привет, "+who()+"! Я — MYSPACE AI 👋 Спроси что угодно: как тут всё устроено, с чего начать новичку, как заработать XP. Или просто поболтаем.");return}
+  HIST.forEach(function(m){add(m.r==="me"?"me":"ai",m.t)});
+}
+function localAnswer(q){
+  var k=find(q);
+  if(k)return k.a;
+  var t=norm(q);
+  return (/спасиб|благодар|спс/.test(t)?"Всегда пожалуйста 💜 ":"")+FALLBACKS[Math.floor(Math.random()*FALLBACKS.length)];
+}
+function workerUrl(){try{return (typeof CONFIG!=="undefined"&&CONFIG.push&&CONFIG.push.worker)||""}catch(e){return""}}
+async function aiReal(q){
+  var url=workerUrl();if(!url)throw new Error("no-url");
+  var msgs=HIST.slice(-14).map(function(m){return{role:m.r==="me"?"user":"assistant",content:String(m.t).slice(0,1500)}});
+  msgs.push({role:"user",content:String(q).slice(0,1500)});
+  var r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"ai",messages:msgs})});
+  var d={};try{d=await r.json()}catch(e){}
+  if(!r.ok||d.error)throw new Error(d.error||("http "+r.status));
+  if(!d.reply)throw new Error("empty");
+  return String(d.reply).slice(0,2000);
+}
+var aiHintShown=false;
+function aiHint(msg){if(aiHintShown)return;aiHintShown=true;try{toast(msg)}catch(e){}}
+async function answer(q){
   if(!q.trim())return;
-  add("me",q);typing(true);
-  setTimeout(function(){
-    typing(false);
-    var k=find(q);
-    var a;
-    if(k)a=k.a;
-    else{var t=norm(q);a=(/спасиб|благодар|спс/.test(t)?"Всегда пожалуйста 💜 ":"" )+FALLBACKS[Math.floor(Math.random()*FALLBACKS.length)]}
-    add("ai",a);
-  },520);
+  add("me",q);
+  HIST.push({r:"me",t:String(q).slice(0,500)});saveHist();
+  typing(true);
+  var a=null;
+  try{a=await aiReal(q)}
+  catch(e){
+    var msg=String(e&&e.message||e);
+    if(msg.indexOf("no-ai-binding")>=0)aiHint("🤖 MYSPACE AI не подключён: в Worker → Settings → Bindings → добавь Workers AI, имя переменной — AI");
+    else if(msg.indexOf("no-url")>=0)aiHint("ИИ не настроен: нет Worker в настройках");
+    a=localAnswer(q);
+  }
+  typing(false);
+  add("ai",a);
+  HIST.push({r:"ai",t:String(a).slice(0,1500)});saveHist();
 }
 form.addEventListener("submit",function(e){e.preventDefault();var v=inp.value.trim();if(!v)return;inp.value="";answer(v)});
 KB.forEach(function(k){var b=document.createElement("button");b.type="button";b.className="aiQ";b.textContent=k.q;b.onclick=function(){answer(k.q)};qs.appendChild(b)});
-add("ai","Привет, "+who()+"! Я ИИ-помощник MYSPACE 👋 Спроси что угодно: как тут всё устроено, с чего начать новичку, как заработать XP. Или просто поболтаем.");
+var clr=document.createElement("button");clr.type="button";clr.className="aiQ";clr.textContent="🧹 Начать заново";
+clr.onclick=function(){HIST=[];try{localStorage.removeItem("aiHist")}catch(e){}drawHist()};
+qs.appendChild(clr);
+drawHist();
+try{var pv=document.createElement("div");pv.style.cssText="padding:0 16px 10px;font-size:11px;color:var(--mu)";pv.textContent="🔒 Переписка с ИИ хранится только на этом устройстве — её не видит никто другой.";form.parentNode.insertBefore(pv,form)}catch(e){}
 })();
 </script>
 <script>
