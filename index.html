@@ -2272,7 +2272,7 @@ document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hid
 /* ---------- Чат и истории ---------- */
 try{(function(){
   const DAY=864e5;
-  const SAFE=u=>typeof u==="string"&&(/^https:\/\/(firebasestorage\.googleapis\.com|storage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u)||/^data:audio\/[a-z0-9.+-]+;base64,/.test(u));
+  const SAFE=u=>typeof u==="string"&&(/^https:\/\/(firebasestorage\.googleapis\.com|storage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u)||/^data:audio\/[a-z0-9.+-]+(?:;[^,]*)?;base64,/.test(u));
   const me=()=>activityId();
   const isMine=x=>!!user&&x.uid===me();
   const mayDel=x=>isMine(x)||canAdmin();
@@ -2403,7 +2403,7 @@ try{(function(){
     clearInterval(vTimer);voiceUI(false);
     const dur=Math.max(1,Math.round((Date.now()-vStart)/1000));
     try{if(vStream)vStream.getTracks().forEach(t=>t.stop())}catch(e){}
-    const type=(vRec&&vRec.mimeType)||"audio/webm";vRec=null;vStream=null;
+    const type=(((vRec&&vRec.mimeType)||"audio/webm").split(";")[0])||"audio/webm";vRec=null;vStream=null;
     const blob=new Blob(vChunks,{type});vChunks=[];
     if(!blob.size){$("chtMsg").textContent="Запись пустая — попробуй ещё";return}
     $("chtMsg").textContent="Отправляю голосовое…";
