@@ -1621,7 +1621,7 @@ const mergeLoc=(r,cloud)=>{try{const loc=LOC(r.col);if(!loc.length)return cloud;
 const locPending=()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("loc_")===0){const a=LS.g(k,[]);if(Array.isArray(a))n+=a.length}}}catch(e){}return n};
 function modeText(){$$(".mode").forEach(e=>{const p=locPending();e.textContent=live?(p?"Общие данные ✓ · отправляю "+p+"…":"Общие данные: видят все ✓"):(fb&&cloudErr?("Синхронизация не идёт: "+cloudErr):(fb?"Подключаемся к облаку…":"Локальный режим (только это устройство)"))})}
 function sub(r){try{const cs=[];if(r.o.by)cs.push(fb.orderBy(r.o.by,"desc"));cs.push(fb.limit(r.o.n||50));
-  fb.onSnapshot(fb.query(fb.collection(fb.db,r.col),...cs),sn=>{live=true;cloudErr="";r.cb(mergeLoc(r,sn.docs.map(d=>d.data())));modeText()},e=>{live=false;cloudErr=errText(e);r.cb(view(r));modeText()})}catch(e){live=false;cloudErr=errText(e);r.cb(view(r));modeText()}}
+  fb.onSnapshot(fb.query(fb.collection(fb.db,r.col),...cs),sn=>{live=true;cloudErr="";const rows=sn.docs.map(d=>d.data());r.cloud=rows;r.cb(mergeLoc(r,rows));modeText()},e=>{live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()})}catch(e){live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()}}
 function watch(col,o,cb){const r={col,o,cb};regs.push(r);cb(view(r));if(fb)sub(r)}
 async function add(col,data){
   if(fb){
@@ -1635,7 +1635,7 @@ async function add(col,data){
       const a=LOC(col);a.unshift(data);
       const lim=col==="memories"?8:200;
       if(!LS.s("loc_"+col,a.slice(0,lim))){toast(lastErr+" Не удалось сохранить даже локально.");return false}
-      regs.filter(r=>r.col===col).forEach(r=>r.cb(view(r)));
+      regs.filter(r=>r.col===col).forEach(r=>r.cb(mergeLoc(r,r.cloud||view(r))));
       toast("Не отправилось в облако: "+lastErr+" Сообщение сохранено — отправится всем автоматически, когда причина устранена.");
       modeText();
       return true;
@@ -2072,7 +2072,7 @@ $("mSave").onclick=async()=>{if(!pfile){$("mErr").textContent="Выбери фо
     const uploaded=await uploadPhoto(pfile);
     const record={url:uploaded.url,type:"image",text:$("mDesc").value.trim().slice(0,400),name:$("mAuthor").value.trim().slice(0,40),ts:Date.now()};
     let ok=false;
-    if(uploaded.localOnly){const a=LOC("memories");a.unshift(record);ok=LS.s("loc_memories",a.slice(0,8));if(ok)regs.filter(r=>r.col==="memories").forEach(r=>r.cb(view(r)));modeText()}
+    if(uploaded.localOnly){const a=LOC("memories");a.unshift(record);ok=LS.s("loc_memories",a.slice(0,8));if(ok)regs.filter(r=>r.col==="memories").forEach(r=>r.cb(mergeLoc(r,r.cloud||view(r))));modeText()}
     else ok=await add("memories",record);
     if(ok){pm.classList.remove("on");confetti(innerWidth/2,innerHeight/2,["📸","✨","💜"]);xp(20);unlock("photo");toast(uploaded.localOnly?"Фото сохранено только на этом устройстве 📸":"Воспоминание добавлено 📸")}
     else $("mErr").textContent=lastErr||"Не удалось сохранить"
@@ -2303,7 +2303,7 @@ try{(function(){
       for(const id of ids)await F.deleteDoc(F.doc(fb.db,col,id));
     }
     LS.s("loc_"+col,LOC(col).filter(y=>!(y.ts===x.ts&&y.uid===x.uid)));
-    regs.filter(r=>r.col===col).forEach(r=>r.cb(view(r)));
+    regs.filter(r=>r.col===col).forEach(r=>r.cb(mergeLoc(r,r.cloud||view(r))));
   }
   function who(extra){return Object.assign({uid:me(),name:String(user.name||user.username||"Участник").slice(0,40),username:String(user.username||"").slice(0,33),photo:photoOk(user.photo)?user.photo:"",verified:!!user.verified},extra)}
   function lightbox(url){const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:450;background:rgba(0,0,0,.92);display:grid;place-items:center;cursor:zoom-out";
