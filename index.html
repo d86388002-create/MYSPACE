@@ -29,11 +29,11 @@ a{color:inherit}
 .aurora i:nth-child(2){background:var(--ac2);bottom:-20vmax;right:-15vmax;animation-delay:-7s}
 .aurora i:nth-child(3){background:var(--ac3);top:30%;left:35%;width:35vmax;height:35vmax;opacity:.2;animation-delay:-12s}
 @keyframes fl{to{transform:translate(9vmax,7vmax) scale(1.2)}}
-header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--nav);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--ln)}
+header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--nav);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--ln)}
 #brand{font-weight:800;letter-spacing:.1em;font-size:17px;margin-right:auto;user-select:none;flex:none}
-.hbtn{flex:0 1 auto;min-width:0;max-width:62vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:4px 12px 4px 4px;font-weight:700;font-size:14px}
+.hbtn{flex:0 1 auto;min-width:0;max-width:62vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:7px 14px 7px 7px;font-weight:700;font-size:14px}
 .hbtn .ph{width:30px;height:30px}
-#theme{flex:none;min-width:40px;height:40px;border:1px solid var(--ln);border-radius:12px;padding:0}
+#theme{flex:none;min-width:44px;height:44px;border:1px solid var(--ln);border-radius:14px;padding:0;font-size:20px}
 .ph{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));overflow:hidden;flex:none}
 .ph img{width:100%;height:100%;object-fit:cover}
 main{max-width:1000px;margin:0 auto;padding:18px 16px calc(100px + env(safe-area-inset-bottom,0px))}
@@ -557,7 +557,7 @@ body.typing #fxc{opacity:0;transition:opacity .25s}
 .garland b{position:absolute;font:400 17px/1 system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif;transform-origin:50% 0;animation:holsw 3.2s ease-in-out infinite}
 @keyframes holtw{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.05)}}
 @keyframes holsw{0%,100%{transform:translateX(-50%) rotate(-7deg)}50%{transform:translateX(-50%) rotate(7deg)}}
-#holBtn{flex:none;min-width:40px;height:40px;border:1px solid var(--ln);border-radius:12px;padding:0;font-size:18px;transition:.2s}
+#holBtn{flex:none;min-width:44px;height:44px;border:1px solid var(--ln);border-radius:14px;padding:0;font-size:20px;transition:.2s}
 #holBtn.off{opacity:.45;filter:grayscale(1)}
 :root.hol #brand::after{content:var(--hemo)}
 .hol-card{margin:16px 0;border:1px solid color-mix(in srgb,var(--ac2) 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 16%,transparent),color-mix(in srgb,var(--ac3) 10%,transparent))}
@@ -597,6 +597,11 @@ body.typing #fxc{opacity:0;transition:opacity .25s}
 .coin-chip i{font-style:normal;font-size:22px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 .coin-chip b{font-size:14px}.coin-chip small{display:block;color:var(--mu);font-size:11px;font-weight:400}
 .coin-chip .rar{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--card2);color:var(--ac);white-space:nowrap}
+#mcBar{flex:1 1 100%;order:-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#mcBar::-webkit-scrollbar{display:none}
+.mcw{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:7px 12px;font-weight:800;font-size:13px;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap;transition:transform .15s}
+.mcw i{font-style:normal;font-size:16px}
+.mcw:active{transform:scale(.95)}
 .mc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
 .mc-grid div{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:13px 8px;text-align:center}
 .mc-grid i{font-style:normal;font-size:30px;line-height:1.2;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
@@ -645,7 +650,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
-<header><div id="brand"></div><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
+<header><div id="mcBar" aria-label="Баланс MC-монет"></div><div id="brand"></div><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
 
 <main>
 <!-- ГЛАВНАЯ -->
@@ -3139,8 +3144,10 @@ function mcBal(){
   try{localStorage.setItem("mcBal",JSON.stringify(b))}catch(e){}
   return b
 }
-function mcPay(id,n){const b=mcBal();if((b[id]||0)<n)return false;b[id]=(b[id]||0)-n;try{localStorage.setItem("mcBal",JSON.stringify(b))}catch(e){}return true}
+function mcPay(id,n){const b=mcBal();if((b[id]||0)<n)return false;b[id]=(b[id]||0)-n;try{localStorage.setItem("mcBal",JSON.stringify(b))}catch(e){}drawMcBar();return true}
 function mcGrid(){const b=mcBal();return MC_IDS.map(id=>{const m=MC_META[id];return '<div><i>'+m.icon+'</i><b>'+mcFmt(b[id]||0)+'</b><span>'+m.name+'</span></div>'}).join("")}
+function drawMcBar(){try{const el=document.getElementById("mcBar");if(!el)return;const b=mcBal();el.innerHTML=MC_IDS.map(id=>{const m=MC_META[id];return '<button class="mcw" type="button" title="Открыть кошелёк"><i>'+m.icon+'</i><b>'+mcFmt(b[id]||0)+'</b></button>'}).join("")}catch(e){}}
+drawMcBar();
 /* ---------- жалобы лично владельцу + магазин XP для аватара ---------- */
 async function toOwner(type,text){
   if(!C.authUrl||Date.now()-LS.g("repLast",0)<30000)return false;
@@ -3246,7 +3253,7 @@ function drawShop(){
    +'<div class="card center" style="margin-top:12px"><small>МОЙ ОБРАЗ</small><div style="margin:12px 0">'+avatar().replace("ph",'ph" style="width:84px;height:84px;font-size:34px;margin:0 auto')+"</div>"+(ttl?'<div class="pill" style="display:inline-block;margin-bottom:8px">'+esc(ttl)+"</div>":"")+'<h3>Доступно: '+bal()+' XP</h3><p class="muted">Уровень не падает: тратятся только накопленные очки.</p><button class="btn" id="shopPub" type="button">🌐 Показать мой образ всем</button><button class="btn alt" id="shopReset" type="button">Снять всё</button></div>'
    +'<div class="card" style="margin-top:12px"><small>СУНДУК-СЮРПРИЗ · '+CHEST+' XP</small><p class="muted" style="margin:6px 0">Случайная вещь из магазина: рамка, значок, фон, эффект, фото, титул, тема сайта, цвет ника или статус.</p><button class="btn" id="shopChest" type="button">🎁 Открыть сундук</button>'+(dealIt&&!inv.includes(dk)?'<p class="muted" style="margin-top:10px">🔥 Скидка дня −30%: <b>'+esc(dealIt.name)+"</b> ("+esc(CATS.find(c=>c[0]===dealIt.cat)[1])+")</p>":"")+"</div>"
    +'<div class="shopf"><button data-cat="all" class="'+(shopCat==="all"?"on":"")+'">Все</button>'+CATS.map(c=>'<button data-cat="'+c[0]+'" class="'+(shopCat===c[0]?"on":"")+'">'+c[1]+"</button>").join("")+"</div>"
-   +CATS.filter(c=>shopCat==="all"||shopCat===c[0]).map(c=>'<div class="card" style="margin-top:12px"><small>'+c[2]+'</small><div class="shopg">'+ITEMS.filter(i=>i.cat===c[0]).map(it).join("")+"</div>"+(c[0]==="photo"&&inv.includes("own")?'<button class="btn alt" id="shopPick" type="button" style="margin-top:10px">Выбрать другое своё фото</button><p class="muted">Своё фото видно только на твоём устройстве.</p>':"")+"</div>").join("")}
+   +CATS.filter(c=>shopCat==="all"||shopCat===c[0]).map(c=>'<div class="card" style="margin-top:12px"><small>'+c[2]+'</small><div class="shopg">'+ITEMS.filter(i=>c[0]==="mcc"?!!i.mc:(i.cat===c[0]&&!i.mc)).map(it).join("")+"</div>"+(c[0]==="photo"&&inv.includes("own")?'<button class="btn alt" id="shopPick" type="button" style="margin-top:10px">Выбрать другое своё фото</button><p class="muted">Своё фото видно только на твоём устройстве.</p>':"")+"</div>").join("")}
 $("shopRoot").onclick=e=>{
   const c=e.target.closest("[data-cat]");if(c){shopCat=c.dataset.cat;drawShop();return}
   const b=e.target.closest("[data-sh]");
@@ -3309,11 +3316,12 @@ const WAL={key:"myspace_wallet_hist",
   }};
 {const x=xp;xp=function(...a){x(...a);try{if(a[0])WAL.add(a[0],a[0]>0?"Начисление XP":"Покупка / списание");const b=$("walletBal");if(b){b.textContent=bal();const w=$("walletBtn");if(w){w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop")}}}catch(e){}}}
 $("walletBtn").onclick=()=>WAL.open();
+$("mcBar").addEventListener("click",e=>{if(e.target.closest(".mcw"))WAL.open()});
 $("walClose").onclick=()=>$("walletM").classList.remove("on");
 $("walletM").onclick=e=>{if(e.target===$("walletM"))$("walletM").classList.remove("on")};
 
 /* ---------- запуск ---------- */
-drawRules();drawDaily();drawDay();renderHead();renderProfile();modeText();mountTg();renderWelcome();unlock("first");try{$("walletBal").textContent=bal()}catch(e){}
+drawRules();drawDaily();drawDay();renderHead();renderProfile();modeText();mountTg();renderWelcome();unlock("first");try{$("walletBal").textContent=bal()}catch(e){};try{drawMcBar()}catch(e){}
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 {const h=location.hash.replace("#","").split("/");if(h[0])go(h[0],h[1])}
 </script>
