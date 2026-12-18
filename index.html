@@ -602,6 +602,14 @@ body.typing #fxc{opacity:0;transition:opacity .25s}
 .mcw{flex:0 0 auto;display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:7px 12px;font-weight:800;font-size:13px;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap;transition:transform .15s}
 .mcw i{font-style:normal;font-size:16px}
 .mcw:active{transform:scale(.95)}
+.mct{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.mct:last-child{border-bottom:0}
+.mct i{font-style:normal;font-size:24px;flex:none}
+.mct div{flex:1;min-width:0}
+.mct b{display:block;font-size:13px}
+.mct small{display:block;color:var(--mu);font-size:11px}
+.mct .btn{padding:8px 12px;font-size:12px;flex:none;margin:0}
+.mct .pill{flex:none}
 .mc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
 .mc-grid div{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:13px 8px;text-align:center}
 .mc-grid i{font-style:normal;font-size:30px;line-height:1.2;display:block;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
@@ -1894,6 +1902,7 @@ async function endGiveaway(g){
   if(!winnerUid){toast("В розыгрыше не было участников");return}
   try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");await F.updateDoc(F.doc(fb.db,"giveaways",g._id),{status:"ended",winner:winnerUid});}catch(e){}
   xp(GIVEAWAY_PRIZE,true);
+  if(winnerUid===activityId())try{if(typeof mcAdd==="function"){mcAdd("gold",500);toast("🥇 +500 MC Золота за победу!")}}catch(e){}
   toast("🎉 Победитель розыгрыша забирает +"+GIVEAWAY_PRIZE+" XP!");
   confetti(...mid(),["🎁","💎","✨"]);
   renderGiveaway();
@@ -2394,7 +2403,7 @@ try{(function(){
     const before=streakNow(false),row=who({text:text.slice(0,500),ts:Date.now()});row.streak=streakNow(true);if(img)row.img=img;if(replyTo)row.reply=replyTo;
     inp.value="";grow();setReply(null);typingOff();$("chtMsg").textContent="";
     const ok=await add("chat",row);
-    if(ok){notifyPush(row);xp(2);list.scrollTop=list.scrollHeight;
+    if(ok){notifyPush(row);xp(2);try{LS.s("mcF_chat",today())}catch(e){};list.scrollTop=list.scrollHeight;
       const dl=LS.g("chtDays",[]);if(!dl.includes(today())){dl.push(today());LS.s("chtDays",dl.slice(-400))}
       drawStreak();const n=row.streak;if(n>before&&[2,3,7,14,30,50,100,365].includes(n)){confetti(innerWidth/2,innerHeight/2,["🔥","✨","💜"]);toast("🔥 Серия: "+n+" "+pl(n,"день","дня","дней")+" подряд!")}
       if(scan.level>=3)toast("⚠️ ИИ заметил грубость — админы увидят это сообщение");
@@ -3148,6 +3157,44 @@ function mcPay(id,n){const b=mcBal();if((b[id]||0)<n)return false;b[id]=(b[id]||
 function mcGrid(){const b=mcBal();return MC_IDS.map(id=>{const m=MC_META[id];return '<div><i>'+m.icon+'</i><b>'+mcFmt(b[id]||0)+'</b><span>'+m.name+'</span></div>'}).join("")}
 function drawMcBar(){try{const el=document.getElementById("mcBar");if(!el)return;const b=mcBal();el.innerHTML=MC_IDS.map(id=>{const m=MC_META[id];return '<button class="mcw" type="button" title="Открыть кошелёк"><i>'+m.icon+'</i><b>'+mcFmt(b[id]||0)+'</b></button>'}).join("")}catch(e){}}
 drawMcBar();
+{const x=xp;xp=function(...a){x(...a);try{if(Number(a[0])>0)LS.s("mcF_xp",today())}catch(e){}}}
+function mcAdd(id,n){const b=mcBal();b[id]=Math.max(0,(b[id]||0)+n);try{localStorage.setItem("mcBal",JSON.stringify(b))}catch(e){}drawMcBar()}
+/* задания за монеты: вход дня, чат, XP — ежедневно; розыгрыш — авто */
+const MC_TASKS=[
+ {id:"daily",coin:"bronze",n:100,title:"Вход дня",desc:"Просто зайди на сайт сегодня"},
+ {id:"chat",coin:"bronze",n:50,title:"Сообщение в чат",desc:"Напиши что-нибудь в общий чат сегодня"},
+ {id:"xp",coin:"silver",n:150,title:"Заработай XP",desc:"Получи любые XP сегодня"}
+];
+const mcTKey=id=>"mcT_"+id;
+function mcTaskState(t){
+  const done=LS.g(mcTKey(t.id),"")===today();
+  let ready=false;
+  if(t.id==="daily")ready=!done;
+  if(t.id==="chat")ready=LS.g("mcF_chat","")===today();
+  if(t.id==="xp")ready=LS.g("mcF_xp","")===today();
+  return{done,ready:ready&&!done}
+}
+function drawMcTasks(){
+  const el=document.getElementById("mcTasks");if(!el)return;
+  let won=0;try{won=giveaways.filter(g=>g.status==="ended"&&user&&g.winner===activityId()).length}catch(e){won=0}
+  el.innerHTML=MC_TASKS.map(t=>{const st=mcTaskState(t),m=MC_META[t.coin];
+    return '<div class="mct"><i>'+m.icon+'</i><div><b>'+t.title+' · +'+t.n+' '+m.icon+'</b><small>'+t.desc+'</small></div><button class="btn'+(st.done?" alt":"")+'" data-mct="'+t.id+'">'+(st.done?"✓ Получено":st.ready?"Забрать":"Не готово")+'</button></div>'
+  }).join("")
+  +'<div class="mct"><i>🥇</i><div><b>Победа в розыгрыше · +500 🥇</b><small>Начисляется победителю автоматически</small></div><span class="pill" style="flex:none">'+(won?"✓ Есть":"Ждёт удачи")+'</span></div>';
+}
+function mcTaskClaim(id){
+  const t=MC_TASKS.find(x=>x.id===id);if(!t)return;
+  const st=mcTaskState(t),m=MC_META[t.coin];
+  if(st.done){toast("Уже получено сегодня ✓");return}
+  if(!st.ready){
+    toast(t.id==="chat"?"Сначала напиши сообщение в общий чат":t.id==="xp"?"Сначала заработай любые XP — и возвращайся":"Пока не готово");
+    return}
+  LS.s(mcTKey(t.id),today());
+  mcAdd(t.coin,t.n);
+  toast("+"+t.n+" "+m.icon+" "+m.name+" ✓");
+  confetti(innerWidth/2,innerHeight*.4,[m.icon,"✨"]);
+  drawMcTasks()
+}
 /* ---------- жалобы лично владельцу + магазин XP для аватара ---------- */
 async function toOwner(type,text){
   if(!C.authUrl||Date.now()-LS.g("repLast",0)<30000)return false;
@@ -3249,13 +3296,17 @@ function drawShop(){
     return '<button class="shopi'+(on?" eq":"")+(has?" own":"")+'" data-sh="'+i.cat+"|"+i.id+"|"+p+"|"+i.key+"|"+i.name+'">'+(p<i.price&&i.price>0?'<i class="deal">−30%</i>':"")+prev(i)+"<b>"+i.name+'</b><span class="pr">'+pr+"</span></button>"};
   const ttl=decoNow().title;
   root.innerHTML='<div class="card"><small>МОНЕТЫ MC · 2027</small><div class="mc-grid">'+mcGrid()+'</div><p class="muted" style="font-size:12px;margin:6px 0 0">Как получать: 🥉 ежедневные входы и задания · 🥈 викторины и серии дней · 🥇 розыгрыши и события · 💎 особые вклады в сообщество. Админы стартуют с 5 000 каждой. Трать монеты в разделе «MC-товары» — они списываются с баланса MC, XP не трогают.</p></div>'
+ +'<div class="card" style="margin-top:12px"><small>ЗАДАНИЯ ЗА МОНЕТЫ · ОБНОВЛЯЕТСЯ КАЖДЫЙ ДЕНЬ</small><div id="mcTasks"></div></div>'
  +'<div class="card"><small>ПРЕДСТАВЛЯЕМ</small>'+(C.motto&&C.motto.start?'<div class="motto">«'+esc(C.motto.start)+"»</div>":"")+'<p style="margin:8px 0">'+esc(C.shopText||"")+"</p>"+(C.motto&&C.motto.end?'<div class="motto">«'+esc(C.motto.end)+"»</div>":"")+(n.credit?'<div class="pill" style="display:inline-block">'+esc(n.credit)+"</div>":"")+"</div>"
    +'<div class="card center" style="margin-top:12px"><small>МОЙ ОБРАЗ</small><div style="margin:12px 0">'+avatar().replace("ph",'ph" style="width:84px;height:84px;font-size:34px;margin:0 auto')+"</div>"+(ttl?'<div class="pill" style="display:inline-block;margin-bottom:8px">'+esc(ttl)+"</div>":"")+'<h3>Доступно: '+bal()+' XP</h3><p class="muted">Уровень не падает: тратятся только накопленные очки.</p><button class="btn" id="shopPub" type="button">🌐 Показать мой образ всем</button><button class="btn alt" id="shopReset" type="button">Снять всё</button></div>'
    +'<div class="card" style="margin-top:12px"><small>СУНДУК-СЮРПРИЗ · '+CHEST+' XP</small><p class="muted" style="margin:6px 0">Случайная вещь из магазина: рамка, значок, фон, эффект, фото, титул, тема сайта, цвет ника или статус.</p><button class="btn" id="shopChest" type="button">🎁 Открыть сундук</button>'+(dealIt&&!inv.includes(dk)?'<p class="muted" style="margin-top:10px">🔥 Скидка дня −30%: <b>'+esc(dealIt.name)+"</b> ("+esc(CATS.find(c=>c[0]===dealIt.cat)[1])+")</p>":"")+"</div>"
    +'<div class="shopf"><button data-cat="all" class="'+(shopCat==="all"?"on":"")+'">Все</button>'+CATS.map(c=>'<button data-cat="'+c[0]+'" class="'+(shopCat===c[0]?"on":"")+'">'+c[1]+"</button>").join("")+"</div>"
-   +CATS.filter(c=>shopCat==="all"||shopCat===c[0]).map(c=>'<div class="card" style="margin-top:12px"><small>'+c[2]+'</small><div class="shopg">'+ITEMS.filter(i=>c[0]==="mcc"?!!i.mc:(i.cat===c[0]&&!i.mc)).map(it).join("")+"</div>"+(c[0]==="photo"&&inv.includes("own")?'<button class="btn alt" id="shopPick" type="button" style="margin-top:10px">Выбрать другое своё фото</button><p class="muted">Своё фото видно только на твоём устройстве.</p>':"")+"</div>").join("")}
+   +CATS.filter(c=>shopCat==="all"||shopCat===c[0]).map(c=>'<div class="card" style="margin-top:12px"><small>'+c[2]+'</small><div class="shopg">'+ITEMS.filter(i=>c[0]==="mcc"?!!i.mc:(i.cat===c[0]&&!i.mc)).map(it).join("")+"</div>"+(c[0]==="photo"&&inv.includes("own")?'<button class="btn alt" id="shopPick" type="button" style="margin-top:10px">Выбрать другое своё фото</button><p class="muted">Своё фото видно только на твоём устройстве.</p>':"")+"</div>").join("")
+  try{drawMcTasks()}catch(e){}
+}
 $("shopRoot").onclick=e=>{
   const c=e.target.closest("[data-cat]");if(c){shopCat=c.dataset.cat;drawShop();return}
+  const mt=e.target.closest("[data-mct]");if(mt){mcTaskClaim(mt.dataset.mct);return}
   const b=e.target.closest("[data-sh]");
   if(b){const[cat,id,price,key,name]=b.dataset.sh.split("|");
     const mi=ITEMS.find(x=>x.key===key);
