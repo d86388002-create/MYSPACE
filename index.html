@@ -1094,10 +1094,20 @@ async function aiReal(q){
   }
   return String(reply).trim().slice(0,2000)||"…";
 }
+/* второй рубеж: острые темы гасятся на сайте ещё до ИИ */
+var BLOCK=["политик","выбор","президент","власть","депутат","правительств","голосован","министр","кандидат","оппозиц","путин","зеленск","навальн","майдан","санкци","война","войну","войне","войны","религи","мусульман","православ","католик","коран","библия","иисус","аллах","ненавиж","осуждени"];
+var REFUSE=["Не буду обсуждать эту тему 😌 Предлагаю лучше поговорить о чём-нибудь радостном — например, про чаты, игры или XP!","Давай не про это 🙂 Я тут за дружелюбие. Спроси что-нибудь про MYSPACE или просто поболтаем на нейтральную тему."];
+function blocked(q){var t=String(q).toLowerCase();for(var i=0;i<BLOCK.length;i++)if(t.indexOf(BLOCK[i])>=0)return true;return false}
 async function answer(q){
   if(!q.trim())return;
   add("me",q);
   HIST.push({r:"me",t:String(q).slice(0,500)});saveHist();
+  if(blocked(q)){
+    var r=REFUSE[Math.floor(Math.random()*REFUSE.length)];
+    add("ai",r);
+    HIST.push({r:"ai",t:r});saveHist();
+    return;
+  }
   typing(true);
   var a=null,ok=true;
   try{a=await aiReal(q)}
