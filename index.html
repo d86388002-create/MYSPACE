@@ -734,7 +734,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
-<header><div id="brand"></div><input id="hSearch" type="search" placeholder="Поиск по сайту…" maxlength="40" autocomplete="off" aria-label="Поиск по сайту"><div id="mcBar" aria-label="Баланс MC-монет"></div><button class="hbtn hb-bell" id="bellBtn" type="button" aria-label="Уведомления" title="Уведомления">🔔</button><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
+<header><button id="menuBtn" type="button" aria-label="Меню">☰</button><div id="brand"></div><input id="hSearch" type="search" placeholder="Поиск по сайту…" maxlength="40" autocomplete="off" aria-label="Поиск по сайту"><div id="mcBar" aria-label="Баланс MC-монет"></div><button class="hbtn hb-bell" id="bellBtn" type="button" aria-label="Уведомления" title="Уведомления">🔔</button><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
 
 <main>
 <!-- ГЛАВНАЯ -->
@@ -1239,7 +1239,16 @@ body:has(#splash) #snowG{display:none}
 .dn-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);padding:9px 10px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
 .dn-item span{width:20px;text-align:center}
 .dn-item:hover{background:rgba(139,92,246,.1)}
-.dn-item.on{background:var(--ac);color:#fff;box-shadow:0 4px 14px rgba(139,92,246,.35)}
+.dn-item.on{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 6px 20px rgba(139,92,246,.45)}
+.dn-bdg{margin-left:auto;background:#ef4444;color:#fff;font-size:11px;font-weight:800;min-width:22px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 6px}
+#menuBtn{flex:none;display:none;min-width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--ln);border-radius:14px;background:var(--card);font-size:18px;color:var(--tx)}
+#mnBd{display:none}
+@keyframes mnIn{from{transform:translateX(-100%)}}
+@media(max-width:999px){
+  #menuBtn{display:flex}
+  body.mn #deskNav{display:flex;position:fixed;left:0;top:0;bottom:0;width:265px;padding-top:16px;z-index:60;box-shadow:24px 0 60px rgba(0,0,0,.55);animation:mnIn .22s ease}
+  body.mn #mnBd{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+}
 .dn-gift{margin-top:auto;background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(236,72,153,.12));border:1px solid rgba(139,92,246,.3);border-radius:14px;padding:12px;font-size:13px}
 .dn-gift b{display:block;margin-bottom:8px}
 .dn-giftbtn{border:0;background:var(--ac);color:#fff;font-weight:800;border-radius:9px;padding:7px 12px;cursor:pointer;font-size:13px}
@@ -1478,11 +1487,13 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
     <div class="maint-tip" id="maintTip"></div>
   </div>
 </div>
+<div id="mnBd"></div>
 <aside id="deskNav" aria-label="Меню сайта">
   <div class="dn-brand">👑 MYSPACE</div>
   <button class="dn-item" data-t="home"><span>🏠</span>Главная</button>
-  <button class="dn-item" data-t="chat"><span>💬</span>Чат</button>
+  <button class="dn-item" data-t="chat"><span>💬</span>Чат<span class="dn-bdg hide" id="dnChatBadge"></span></button>
   <button class="dn-item" data-t="people"><span>👥</span>Люди</button>
+  <button class="dn-item" data-act="profile"><span>👤</span>Профиль</button>
   <button class="dn-item" data-t="photos"><span>📸</span>Воспоминания</button>
   <button class="dn-item" data-t="feed"><span>📰</span>Лента</button>
   <button class="dn-item" data-t="ai"><span>✨</span>MYSPACE ИИ</button>
@@ -2598,8 +2609,15 @@ function railDraw(){
 }
 try{
   document.querySelectorAll("#deskNav .dn-item,#deskNav .dn-giftbtn,#deskRail [data-t]").forEach(b=>{
-    b.addEventListener("click",()=>{try{go(b.dataset.t,b.dataset.s||"")}catch(e){}});
+    b.addEventListener("click",()=>{
+      try{document.body.classList.remove("mn")}catch(e){}
+      try{if(b.dataset.act==="profile"){openSheet();return}go(b.dataset.t,b.dataset.s||"")}catch(e){}
+    });
   });
+  try{$("menuBtn").onclick=()=>document.body.classList.toggle("mn");
+      $("mnBd").onclick=()=>document.body.classList.remove("mn");
+      document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("mn")});
+  }catch(e){}
   railDraw();
   setInterval(railDraw,20000);
   /* синк активного пункта левого меню */
@@ -3051,7 +3069,7 @@ try{(function(){
   function badge(){const b=$("chatBadge");if(!b)return;const on=$("t-chat").classList.contains("on");
     const d=window.__dmUnread?window.__dmUnread():0,db=$("dmBadge");if(db){db.textContent=d>99?"99+":d;db.classList.toggle("hide",!d)}
     let n=0;if(on)LS.s("chatSeen",Date.now());else{const seen=LS.g("chatSeen",0);n=CH.filter(x=>x.ts>seen&&!isMine(x)).length}
-    n+=d;b.textContent=n>99?"99+":n;b.classList.toggle("hide",!n)}
+    n+=d;b.textContent=n>99?"99+":n;b.classList.toggle("hide",!n);const dn=$("dnChatBadge");if(dn){dn.textContent=b.textContent;dn.classList.toggle("hide",!n)}}
   const _go=go;go=function(t,s){_go(t,s);if(t==="chat")setTimeout(()=>{list.scrollTop=list.scrollHeight;badge()},60)};
   if($("t-chat").classList.contains("on"))setTimeout(()=>{list.scrollTop=list.scrollHeight},300);
 
