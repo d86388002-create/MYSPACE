@@ -1910,7 +1910,8 @@ async function syncLocalToCloud(){
       try{
         const AU=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
         const au=AU.getAuth(app);
-        authReady=AU.signInAnonymously(au).then(c=>{fbUid=(c&&c.user&&c.user.uid)||null;return fbUid}).catch(()=>{try{fbUid=au.currentUser&&au.currentUser.uid||null}catch(e){fbUid=null}return fbUid});
+        authReady=AU.signInAnonymously(au).then(c=>{fbUid=(c&&c.user&&c.user.uid)||null;window.__authErr=null;return fbUid}).catch(e=>{try{fbUid=au.currentUser&&au.currentUser.uid||null}catch(x){fbUid=null}window.__authErr=(e&&(e.code||e.message))||"unknown";return fbUid});
+        window.__reauth=async()=>{try{const c=await AU.signInAnonymously(au);fbUid=(c&&c.user&&c.user.uid)||null;window.__authErr=null}catch(e){window.__authErr=(e&&(e.code||e.message))||"unknown"}return fbUid};
         try{authReady.then(u=>{const el=document.getElementById("admUid");if(el)el.textContent=u||"—"})}catch(e){}
       }catch(e){authReady=Promise.resolve(null)}
       regs.forEach(sub);if(user&&user.verified)saveCloudProfile();try{if(typeof maintListen==="function")maintListen()}catch(e){}
@@ -2800,6 +2801,9 @@ try{(function(){
     try{perm=await Notification.requestPermission()}catch(e){}
     if(perm!=="granted"){toast("Уведомления запрещены — разреши их в настройках браузера");return}
     try{
+      try{await authReady}catch(e){}
+      if(!fbUid&&window.__reauth){try{await window.__reauth()}catch(e){}}
+      if(!fbUid){toast("Облачный вход не готов ("+(window.__authErr||"нет UID")+") — подожди секунду и попробуй ещё раз");return}
       const reg=await navigator.serviceWorker.register("sw.js");
       const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64urlToU8(PUSH_K)});
       const j=sub.toJSON();
@@ -2807,10 +2811,11 @@ try{(function(){
       const id=await pushSubsId(j.endpoint);
       await fb.setDoc(fb.doc(fb.db,"pushSubs",id),{uid:activityId(),endpoint:j.endpoint,keys:j.keys,ts:Date.now()});
       LS.s("pushOn",true);drawBell();toast("Уведомления включены 🔔");
-    }catch(e){toast("Не удалось включить уведомления: "+(errText(e)||e.message||""))}
+    }catch(e){toast("Не удалось включить уведомления: "+(errText(e)||e.message||"")+(e&&e.code?" ["+e.code+"]":""))}
   }
   async function pushDisable(){
     try{
+      try{await authReady}catch(e){}
       const reg=await navigator.serviceWorker.getRegistration();
       const sub=reg&&await reg.pushManager.getSubscription();
       if(sub){const id=await pushSubsId(sub.endpoint);try{await sub.unsubscribe()}catch(e){}
