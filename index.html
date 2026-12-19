@@ -2784,6 +2784,9 @@ try{(function(){
   }
   $("chtBell").onclick=()=>{try{LS.g("pushOn",false)?pushDisable():pushEnable()}catch(e){}};
   drawBell();
+  function syncPushBtn(){const b=document.querySelector("button[data-push]");if(!b)return;const on=!!LS.g("pushOn",false)&&typeof Notification!=="undefined"&&Notification.permission==="granted";b.classList.toggle("on",on);b.textContent=on?"🔔":"🔕";b.title=on?"Уведомления включены — нажми, чтобы выключить":"Включить уведомления о сообщениях"}
+  window.PUSH={enable:async()=>{await pushEnable();syncPushBtn()},disable:async()=>{await pushDisable();syncPushBtn()},sync:syncPushBtn};
+  syncPushBtn();
   async function notifyPush(row){
     try{
       /* отправляем пуш ВСЕМ подписчикам с любого устройства — отправителю не нужен свой 🔔 */
@@ -3820,27 +3823,13 @@ function helpFundsListRender(){
 })();
 
 /* ---------- push-уведомления ---------- */
-const pushAllowed=LS.g("pushAllowed");
 const pushBtn=$("button[data-push]");if(pushBtn){
-  // Устанавливаем текст кнопки при загрузке
-  pushBtn.textContent=pushAllowed?"🔔":"🔔";
-  pushBtn.classList.toggle("on",!!pushAllowed);
-  pushBtn.onclick=async()=>{
-    const currentlyAllowed=Notification.permission==="granted";
-    if(!currentlyAllowed&&!pushAllowed){
-      const perm=await Notification.requestPermission();
-      LS.s("pushAllowed",perm==="granted");
-      pushBtn.classList.toggle("on",perm==="granted");
-      pushBtn.textContent=perm==="granted"?"🔔":"🔔";
-    }else{
-      LS.s("pushAllowed",!pushAllowed);
-      pushBtn.classList.toggle("on",!pushAllowed);
-      pushBtn.textContent=!pushAllowed?"🔔":"🔔";
-    }
-  }
-  if(pushAllowed||Notification.permission==="granted"){
-    pushBtn.classList.add("on");
-  }
+  /* шапочная 🔔 включает НАСТОЯЩУЮ подписку — та же логика, что и колокольчик в чате */
+  pushBtn.onclick=async()=>{try{
+    if(!window.PUSH){toast("Уведомления ещё не настроены");return}
+    LS.g("pushOn",false)?await PUSH.disable():await PUSH.enable();
+  }catch(e){}};
+  if(window.PUSH)PUSH.sync();
 }
 
 // функция показа уведомления
