@@ -718,6 +718,7 @@ h1 em,.grad{background:linear-gradient(90deg,#a855f7,#c77dff,#e9d5ff)}
 .cmp-chips button:hover{border-color:#a855f7;color:#c4b5fd}
 .hp-stat{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.35)}
 </style>
+<script>try{var t=localStorage.getItem("theme");if(t){try{t=JSON.parse(t)}catch(e){}if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}}catch(e){}</script>
 <script>
 /* Праздники: какой праздник сейчас активен (данные + выбор). Всё остальное — в основном скрипте. */
 (function(){
@@ -1851,7 +1852,7 @@ const ONLINE_TTL=2*60*1000;
 function onlineGet(){return LS.g(ONLINE_KEY,[])}
 function onlineSet(arr){LS.s(ONLINE_KEY,arr);onlineList=arr;drawOnlineBadge();drawDirectory();drawTyping()}
 function presenceId(){return "p_"+activityId()}
-function presenceEntry(){return {uid:activityId(),name:String(user.name||user.username||"Участник").slice(0,48),username:String(user.username||"").slice(0,40),photo:user.photo||"",ts:Date.now(),typing:(myTypingAt&&Date.now()-myTypingAt<4000)?myTypingAt:0}}
+function presenceEntry(){return {uid:activityId(),name:String(user.name||user.username||"Участник").slice(0,48),username:String(user.username||"").slice(0,40),photo:(/^https:\/\//.test(user.photo||"")?user.photo:""),ts:Date.now(),typing:(myTypingAt&&Date.now()-myTypingAt<4000)?myTypingAt:0}}
 function presenceWrite(entry){if(!(fb&&fb.setDoc))return;try{fb.setDoc(fb.doc(fb.db,"online",presenceId()),entry).catch(()=>{})}catch(e){}}
 function setOnline(){
   if(!user)return;
@@ -1895,7 +1896,7 @@ setInterval(drawTyping,1000);
 async function saveCloudProfile(){
   if(!fb||!user||!user.verified||!user.telegramId||cloudProfileBusy)return false;
   cloudProfileBusy=true;
-  try{await fb.addDoc(fb.collection(fb.db,"userProfiles"),{telegramId:String(user.telegramId),name:String(user.name||"").slice(0,80),username:String(user.username||"").slice(0,40),photo:photoOk(user.photo)?user.photo:"",xp:Number(xpv)||0,badges:Array.isArray(have)?have.slice(0,40):[],updatedAt:Date.now()});return true}
+  try{await fb.addDoc(fb.collection(fb.db,"userProfiles"),{telegramId:String(user.telegramId),name:String(user.name||"").slice(0,80),username:String(user.username||"").slice(0,40),photo:(/^https:\/\//.test(user.photo||"")?user.photo:""),xp:Number(xpv)||0,badges:Array.isArray(have)?have.slice(0,40):[],updatedAt:Date.now()});return true}
   catch(e){lastErr=errText(e);return false}
   finally{cloudProfileBusy=false}
 }
@@ -1944,7 +1945,7 @@ window.onTgAuth=async u=>{
   setUser({telegramId:String(u.id||""),name:[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||"Друг",username:u.username||"",photo:u.photo_url||"",verified});
 };
 function mountTg(){if(!C.tgBot)return;const t=document.createElement("script");t.async=true;t.src="https://telegram.org/js/telegram-widget.js?22";t.dataset.telegramLogin=C.tgBot;t.dataset.size="large";t.dataset.radius="14";t.dataset.onauth="onTgAuth(user)";t.dataset.requestAccess="write";$("tgBox").appendChild(t)}
-let openSheet=()=>{renderProfile();if(user){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide");syncProfileFields();}else{$("loginPane").classList.remove("hide");$("profEdit").classList.add("hide");}$("sheetM").classList.add("on")};
+let openSheet=()=>{try{ensureCol("gifts")}catch(e){}renderProfile();if(user){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide");syncProfileFields();}else{$("loginPane").classList.remove("hide");$("profEdit").classList.add("hide");}$("sheetM").classList.add("on")};
 $("me").onclick=openSheet;$("heroLogin").onclick=openSheet;$("sheetClose").onclick=()=>$("sheetM").classList.remove("on");
 $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
   if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){$("nickErr").textContent="Ник: 5–32 символа, латиница, цифры и _";return}
@@ -1957,6 +1958,7 @@ function canAdmin(){try{return isCommunityAdmin()&&adminPanelOpen()}catch(e){ret
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
 function go(t,sub){if(!TABS.includes(t))t="home";$$ (".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   if(t==="goodnews")goodNewsRender();
+  try{(LAZY_T[t]||[]).forEach(ensureCol)}catch(e){}
   if(t==="help"){helpFundsRender();helpFundsListRender();}
   if(t==="community"&&sub==="notifications"){LS.s("noticeReadAt",Date.now());updateNoticeBadges();}
   if(sub&&sub!=="ach")seg(t,sub);try{history.replaceState(null,"","#"+t+(sub?"/"+sub:""))}catch(e){}
@@ -1975,16 +1977,22 @@ const errText=e=>{const c=(e&&e.code)||"",m=String((e&&e.message)||"");
     if(/api.?key|refer+er|blocked|denied.*key/i.test(m))return "Блокирует ключ API (ограничение по доменам): Project settings → API keys → сними ограничение.";
     return "Firebase отклонил запись: "+m.slice(0,170);
   }
+  if(c==="operation-not-allowed"||c==="admin-restricted-operation")return "Firebase Auth отклоняет анонимный вход: включи его в консоли — Authentication → Sign-in method → Anonymous → Save.";
+  if(c==="invalid-api-key")return "Firebase: неверный ключ API — проверь конфиг проекта.";
+  if(c==="too-many-requests")return "Firebase: слишком много попыток входа. Подожди минуту.";
   return c==="unavailable"?"Нет связи с Firebase. Проверь интернет.":c==="timeout"?"Долго нет ответа. Проверь Authorized domains и правила Firebase.":(c==="failed-precondition"||c==="unimplemented")?"База Firestore ещё не создана: открой Firebase → Firestore → Create database.":"Не удалось сохранить"+(c?" ("+c+")":"")+". Проверь Firebase."};
 const LOC=c=>LS.g("loc_"+c,[]);
 const view=r=>{const a=LOC(r.col).slice();if(r.o.by)a.sort((x,y)=>(y[r.o.by]||0)-(x[r.o.by]||0));return a.slice(0,r.o.n||50)};
 /* локальные (ещё не отправленные) сообщения всегда видны поверх облака — ничего не теряется */
 const mergeLoc=(r,cloud)=>{try{const loc=LOC(r.col);if(!loc.length)return cloud;const seen=new Set(cloud.map(x=>JSON.stringify(x)));const extra=loc.filter(x=>!seen.has(JSON.stringify(x)));if(!extra.length)return cloud;const m=cloud.concat(extra);if(r.o.by)m.sort((a,b)=>(b[r.o.by]||0)-(a[r.o.by]||0));return m}catch(e){return cloud}};
 const locPending=()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("loc_")===0){const a=LS.g(k,[]);if(Array.isArray(a))n+=a.length}}}catch(e){}return n};
-function modeText(){$$(".mode").forEach(e=>{const p=locPending();e.textContent=live?(p?"Общие данные ✓ · отправляю "+p+"…":"Общие данные: видят все ✓"):(fb&&cloudErr?("Синхронизация не идёт: "+cloudErr):(fb?"Подключаемся к облаку…":"Локальный режим (только это устройство)"))})}
-function sub(r){try{const cs=[];if(r.o.by)cs.push(fb.orderBy(r.o.by,"desc"));cs.push(fb.limit(r.o.n||50));
+function modeText(){$$(".mode").forEach(e=>{const p=locPending();e.textContent=live?(p?"Общие данные ✓ · отправляю "+p+"…":(window.__authErr?"Общие данные ✓ · анонимный вход не подтверждён":"Общие данные: видят все ✓")):(fb&&cloudErr?("Синхронизация не идёт: "+cloudErr):(fb?"Подключаемся к облаку…":"Локальный режим (только это устройство)"))})}
+const T1=["wall","online","profiles","notifications","chat","stories","giveaways","reports"];
+const LAZY_T={activity:["activity"],play:["votes","scores"],photos:["memories"]};
+function sub(r){if(r.subbed)return;r.subbed=true;try{const cs=[];if(r.o.by)cs.push(fb.orderBy(r.o.by,"desc"));cs.push(fb.limit(r.o.n||50));
   fb.onSnapshot(fb.query(fb.collection(fb.db,r.col),...cs),sn=>{live=true;cloudErr="";const rows=sn.docs.map(d=>Object.assign(d.data(),{_id:d.id}));r.cloud=rows;r.cb(mergeLoc(r,rows));modeText()},e=>{live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()})}catch(e){live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()}}
-function watch(col,o,cb){const r={col,o,cb};regs.push(r);cb(view(r));if(fb)sub(r)}
+function watch(col,o,cb){const r={col,o,cb};regs.push(r);cb(view(r));if(fb&&T1.includes(col))sub(r)}
+function ensureCol(col){if(!fb)return;regs.forEach(r=>{if(r.col===col&&!r.subbed)sub(r)})}
 var fbUid=null,authReady=Promise.resolve();
 async function add(col,data){
   try{await authReady}catch(e){}
@@ -2060,7 +2068,7 @@ async function syncLocalToCloud(){
   }catch(e){}
   cloudSyncing=false;modeText()
 }
-(async()=>{
+(function(){const startCloud=async()=>{
   for(let n=0;n<90&&!fb;n++){
     try{
       const A=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
@@ -2076,14 +2084,16 @@ async function syncLocalToCloud(){
         window.__reauth=async()=>{try{const c=await AU.signInAnonymously(au);fbUid=(c&&c.user&&c.user.uid)||null;window.__authErr=null}catch(e){window.__authErr=(e&&(e.code||e.message))||"unknown"}return fbUid};
         try{authReady.then(u=>{const el=document.getElementById("admUid");if(el)el.textContent=u||"—"})}catch(e){}
       }catch(e){authReady=Promise.resolve(null)}
-      regs.forEach(sub);if(user&&user.verified)saveCloudProfile();try{if(typeof maintListen==="function")maintListen()}catch(e){}
+      try{authReady.then(()=>T1.forEach((c,i)=>setTimeout(()=>ensureCol(c),i*220)))}catch(e){regs.forEach(sub)}
+      if(user&&user.verified)saveCloudProfile();try{if(typeof maintListen==="function")maintListen()}catch(e){}
       syncLocalToCloud();
       try{clearInterval(window.__cloudSyncT);window.__cloudSyncT=setInterval(syncLocalToCloud,45000)}catch(e){}
       break;
     }catch(e){fb=null;await new Promise(r=>setTimeout(r,n<4?4000:20000))}
   }
   modeText();
-})();
+};const _sc=()=>{try{("requestIdleCallback" in window)?requestIdleCallback(startCloud,{timeout:5000}):setTimeout(startCloud,1500)}catch(e){startCloud()}};
+if(document.readyState==="complete")_sc();else window.addEventListener("load",_sc,{once:true});})();
 watch("gifts",{by:"ts",n:200},list=>{try{drawGiftsInProfile()}catch(e){}});
 
 /* ---------- реакции и опросы (общие голоса) ---------- */
@@ -2499,7 +2509,7 @@ async function memDelete(it){
   regs.filter(r=>r.col==="memories").forEach(r=>r.cb(mergeLoc(r,r.cloud||view(r))));
   return"";
 }
-watch("memories",{by:"ts",n:60},list=>{
+watch("memories",{by:"ts",n:40},list=>{
   try{
     const seen={};
     list=list.filter(x=>{if(!x.url)return true;if(seen[x.url])return false;seen[x.url]=1;return true});
@@ -2749,12 +2759,12 @@ const profileMarkup=p=>{
   const ph=safePhoto(p.photo),dc=decoOf(p.deco);const avatarHtml='<span class="ph"'+dc.attr+'>'+(dc.photo||(ph?'<img src="'+esc(ph)+'" alt="">':esc(nm.trim()[0]||"?").toUpperCase()))+'</span>'+(onl?'<span class="online-dot" title="Онлайн"></span>':"");const ttl=dc.title?' <span class="pill">'+esc(dc.title)+'</span>':"";
   const a=document.createElement("div");a.className="person-row";a.innerHTML=avatarHtml+'<div style="min-width:0;flex:1"><b>'+esc(nm)+'</b>'+ttl+'<div class="muted">'+(un?'@'+esc(un):'Участник MYSPACE')+'</div><div class="muted">'+esc(p.about||"Пока ничего не рассказал о себе")+'</div></div>'+(un?'<a class="btn alt" style="margin:0;padding:8px 10px" href="https://t.me/'+encodeURIComponent(un)+'" target="_blank" rel="noopener">Telegram</a>':'')+(isF?'<span class="friend-tag" style="color:var(--ac);font-weight:700;font-size:11px;margin-left:8px">✓ Друг</span>':'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="friendsToggle(\''+esc(uid||"")+'\')">Друг</button>')+(user&&uid&&uid!==activityId()?'<button class="btn alt" style="font-size:11px;padding:4px 6px;margin-left:6px;margin-top:2px" onclick="giftOpen(\''+esc(uid||"")+'\',\''+esc(nm)+'\')">🎁 Подарить</button>':'');return a;
 };
-watch("profiles",{by:"ts",n:100},list=>{publicProfiles=list;drawDirectory();});
-watch("online",{by:"ts",n:100},list=>{onlineList=list;drawOnlineBadge();drawDirectory();drawTyping();});
+watch("profiles",{by:"ts",n:60},list=>{publicProfiles=list;drawDirectory();});
+watch("online",{by:"ts",n:60},list=>{onlineList=list;drawOnlineBadge();drawDirectory();drawTyping();});
 watch("notifications",{by:"ts",n:30},list=>{communityNotices=list;drawNotifications();updateNoticeBadges()});
 watch("reports",{by:"ts",n:40},list=>{communityReports=list;setTimeout(drawAdminDesk,0)});
 watch("wall",{by:"ts",n:30},list=>{communityWall=list;drawSearch()});
-watch("memories",{by:"ts",n:60},list=>{communityMemories=list;drawSearch()});
+watch("memories",{by:"ts",n:40},list=>{communityMemories=list;drawSearch()});
 function drawDirectory(){const box=$("directoryList");if(!box)return;box.innerHTML="";
   const known=[...C.admins.map(a=>({displayName:a[2],username:String(a[3]||"").replace(/^@/,""),about:a[4],photo:"",ts:0})),...publicProfiles];
   const seen=new Set(),uniq=[];known.forEach(p=>{const key=(p.username||p.displayName||p.name||"").toLowerCase();if(key&&!seen.has(key)){seen.add(key);uniq.push(p)}});
@@ -2889,14 +2899,14 @@ try{(function(){
     LS.s("loc_"+col,LOC(col).filter(y=>!(y.ts===x.ts&&y.uid===x.uid)));
     regs.filter(r=>r.col===col).forEach(r=>r.cb(mergeLoc(r,r.cloud||view(r))));
   }
-  function who(extra){return Object.assign({uid:me(),name:String(user.name||user.username||"Участник").slice(0,40),username:String(user.username||"").slice(0,33),photo:photoOk(user.photo)?user.photo:"",verified:!!user.verified},extra)}
+  function who(extra){return Object.assign({uid:me(),name:String(user.name||user.username||"Участник").slice(0,40),username:String(user.username||"").slice(0,33),photo:(/^https:\/\//.test(user.photo||"")?user.photo:""),verified:!!user.verified},extra)}
   function lightbox(url){const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:450;background:rgba(0,0,0,.92);display:grid;place-items:center;cursor:zoom-out";
     const i=document.createElement("img");i.src=url;i.style.cssText="max-width:96%;max-height:92%;object-fit:contain";d.appendChild(i);d.onclick=()=>d.remove();document.body.appendChild(d)}
 
   /* ===== ЧАТ ===== */
   const list=$("chtList");let CH=[],replyTo=null,lastSend=0,first=true,prevKeys=[],prevMe="",lastDay="";
   if(!LS.g("chatSeen",0))LS.s("chatSeen",Date.now());
-  watch("chat",{by:"ts",n:150},rows=>{CH=rows.slice().sort((a,b)=>a.ts-b.ts);drawChat();badge()});
+  watch("chat",{by:"ts",n:60},rows=>{CH=rows.slice().sort((a,b)=>a.ts-b.ts);drawChat();badge()});
   function pl(n,a,b,c){n=Math.abs(n)%100;const k=n%10;return n>10&&n<20?c:k>1&&k<5?b:k===1?a:c}
   function myDays(){const set=new Set(LS.g("chtDays",[]));CH.forEach(x=>{if(isMine(x))set.add(k8(new Date(x.ts)))});return set}
   function streakNow(withToday){
@@ -3107,7 +3117,7 @@ try{(function(){
   const BG=["linear-gradient(135deg,#7b5cff,#ff5c8a)","linear-gradient(135deg,#00c6a7,#1e4d92)","linear-gradient(135deg,#ff9a3c,#ff3d6b)","linear-gradient(135deg,#1f1c2c,#928dab)","linear-gradient(135deg,#43cea2,#185a9d)","linear-gradient(135deg,#f953c6,#b91d73)"];
   let ST=[];
   const sid=x=>x._id||(x.uid+"_"+x.ts);
-  watch("stories",{by:"ts",n:80},rows=>{ST=rows.filter(x=>x.ts>Date.now()-DAY&&(x.kind==="text"||SAFE(x.url)));drawStories()});
+  watch("stories",{by:"ts",n:50},rows=>{ST=rows.filter(x=>x.ts>Date.now()-DAY&&(x.kind==="text"||SAFE(x.url)));drawStories()});
   function groups(){const m=new Map(),seen=LS.g("stSeen",{});
     ST.slice().sort((a,b)=>a.ts-b.ts).forEach(x=>{if(!m.has(x.uid))m.set(x.uid,[]);m.get(x.uid).push(x)});
     return [...m.values()].map(g=>({g,u:g[g.length-1],unseen:g.some(s=>!seen[sid(s)])})).sort((a,b)=>(b.unseen-a.unseen)||(b.u.ts-a.u.ts))}
@@ -3198,7 +3208,7 @@ try{(function(){
     if(!fb)return;
     try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
       if(dmUnsub)return;
-      dmUnsub=F.onSnapshot(F.query(F.collection(fb.db,"dm"),F.where("pair","array-contains",me),F.limit(400)),sn=>{dmRows=sn.docs.map(d=>Object.assign(d.data(),{_id:d.id}));drawDM()},()=>{drawDM()})
+      dmUnsub=F.onSnapshot(F.query(F.collection(fb.db,"dm"),F.where("pair","array-contains",me),F.limit(200)),sn=>{dmRows=sn.docs.map(d=>Object.assign(d.data(),{_id:d.id}));drawDM()},()=>{drawDM()})
     }catch(e){}}
   setInterval(dmConnect,2500);dmConnect();
   function drawDM(){drawConvs();if(curO)drawThread();badge()}
