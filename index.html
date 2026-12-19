@@ -2218,32 +2218,9 @@ const packBase64=f=>new Promise((ok,no)=>{
   im.src=u
 });
 async function uploadPhoto(file){
-  // Shared photo storage: Firebase Storage. If it is unavailable, keep a compressed local-only copy.
-  if(fb&&fb.storage){
-    try{
-    const name="memories/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+".jpg";
-    const r=fb.ref(fb.storage,name);
-    const blob=await new Promise((ok,no)=>{
-      const u=URL.createObjectURL(file),im=new Image();
-      im.onload=()=>{
-        const k=Math.min(1,1200/Math.max(im.width,im.height)),cv=document.createElement("canvas");
-        cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
-        cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
-        URL.revokeObjectURL(u);
-        cv.toBlob(b=>b?ok(b):no(new Error("Не удалось сжать фото")),"image/jpeg",.78)
-      };
-      im.onerror=()=>{URL.revokeObjectURL(u);no(new Error("Не удалось прочитать фото"))};
-      im.src=u
-    });
-    await fb.uploadBytes(r,blob,{contentType:"image/jpeg"});
-    return {url:await fb.getDownloadURL(r),localOnly:false};
-    }catch(e){
-      lastErr=errText(e);
-      return {url:await packBase64(file),localOnly:true};
-    }
-  }
-  // Local-only mode: store a small compressed image in this browser.
-  return {url:await packBase64(file),localOnly:true};
+  // Общее фото хранится прямо в Firestore как data:image (без Firebase Storage):
+  // сжимаем до ~650КБ и отдаём ссылку — её видят все участники.
+  return {url:await packBase64(file),localOnly:false};
 }
 const pm=$("photoM");
 $("addMem").onclick=()=>{pfile=null;$("prev").classList.add("hide");$("mFile").value="";$("mDesc").value="";$("mErr").textContent="";$("mSave").disabled=false;renderHead();pm.classList.add("on")};
@@ -2253,10 +2230,8 @@ $("mSave").onclick=async()=>{if(!pfile){$("mErr").textContent="Выбери фо
   try{
     const uploaded=await uploadPhoto(pfile);
     const record={url:uploaded.url,type:"image",text:$("mDesc").value.trim().slice(0,400),name:$("mAuthor").value.trim().slice(0,40),ts:Date.now()};
-    let ok=false;
-    if(uploaded.localOnly){const a=LOC("memories");a.unshift(record);ok=LS.s("loc_memories",a.slice(0,8));if(ok)regs.filter(r=>r.col==="memories").forEach(r=>r.cb(mergeLoc(r,r.cloud||view(r))));modeText()}
-    else ok=await add("memories",record);
-    if(ok){pm.classList.remove("on");confetti(innerWidth/2,innerHeight/2,["📸","✨","💜"]);xp(20);unlock("photo");toast(uploaded.localOnly?"Фото сохранено только на этом устройстве 📸":"Воспоминание добавлено 📸")}
+    const ok=await add("memories",record);
+    if(ok){pm.classList.remove("on");confetti(innerWidth/2,innerHeight/2,["📸","✨","💜"]);xp(20);unlock("photo");toast("Воспоминание добавлено 📸")}
     else $("mErr").textContent=lastErr||"Не удалось сохранить"
   }catch(e){$("mErr").textContent="Не удалось обработать фото. Попробуй другое или меньшее."}
   $("mSave").disabled=false};
@@ -2577,7 +2552,7 @@ try{(function(){
     else $("chtMsg").textContent=lastErr||"Не удалось отправить"}
   $("chtFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||needLogin())return;
     $("chtMsg").textContent="Загружаю фото…";
-    try{const u=await uploadPhoto(f);if(u.localOnly){$("chtMsg").textContent="Фото не загрузилось на сервер (проверь Firebase Storage), другие его не увидят.";return}$("chtMsg").textContent="";await send(u.url)}
+    try{const u=await uploadPhoto(f);$("chtMsg").textContent="";await send(u.url)}
     catch(err){$("chtMsg").textContent="Не удалось отправить фото"}};
   /* ---------- голосовые сообщения ---------- */
   function mmss(s){s=Math.max(0,Math.round(Number(s)||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
@@ -2756,7 +2731,6 @@ try{(function(){
       if(kind==="photo"){
         if(!sFile){msg.textContent="Выбери фото.";$("stPub").disabled=false;return}
         const u=await uploadPhoto(sFile);
-        if(u.localOnly){msg.textContent="Фото не загрузилось на сервер (проверь Firebase Storage). Попробуй текстовую историю.";$("stPub").disabled=false;return}
         rec.kind="photo";rec.url=u.url;rec.text=$("stCap").value.trim().slice(0,200)}
       else{const t=$("stTxt").value.trim();if(!t){msg.textContent="Напиши пару слов.";$("stPub").disabled=false;return}rec.kind="text";rec.text=t.slice(0,180);rec.bg=bgI}
       const ok=await add("stories",rec);
