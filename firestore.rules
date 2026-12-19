@@ -56,6 +56,14 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.get('authUid', '') == request.auth.uid);
     }
 
+    // Воспоминания: удаляет админ или автор (authUid)
+    match /memories/{id} {
+      allow read: if true;
+      allow create: if signedIn();
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (signedIn() && resource.data.get('authUid', '') == request.auth.uid);
+    }
+
     // Остальное: читать всем, создать вошедшему, менять и удалять — только админу
     match /{col}/{doc=**} {
       allow read: if col != 'config';
