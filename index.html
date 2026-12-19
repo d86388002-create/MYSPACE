@@ -1705,7 +1705,7 @@ const lvl=()=>Math.floor(xpv/60)+1, rank=()=>RANKS[Math.min(lvl()-1,RANKS.length
 function xp(n,quiet){const o=lvl();xpv+=n;LS.s("xp",xpv);if(user){recordActivity("action",n);saveCloudProfile()}if(!quiet)toast("+"+n+" XP ✨");if(lvl()>o){confetti(...mid());setTimeout(()=>toast("Новый уровень: "+lvl()+" 🎉"),900)}renderHead();renderProfile()}
 function unlock(id){if(have.includes(id)||!BADGES[id])return;have.push(id);LS.s("badges",have);saveCloudProfile();toast(BADGES[id][0]+" Бейдж: "+BADGES[id][1]);xp(15,true)}
 const curName=()=>user?(user.username||user.name||""):"";
-const photoOk=u=>{try{const x=new URL(u);return x.protocol==="https:"&&/(^|\.)(t\.me|telegram\.org|telesco\.pe|cdn-telegram\.org|telegram-cdn\.org|cdn4\.telegram-cdn\.org)$/.test(x.hostname)||u.startsWith("data:image/")}catch(e){return false}};
+const photoOk=u=>{try{if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(u))return true;const x=new URL(u);return x.protocol==="https:"&&/(^|\.)(t\.me|telegram\.org|telesco\.pe|cdn-telegram\.org|telegram-cdn\.org|cdn4\.telegram-cdn\.org)$/.test(x.hostname)||u.startsWith("data:image/")}catch(e){return false}};
 function avatar(cls){let d={attr:"",photo:""};try{d=decoNow()}catch(e){}
   const p=d.photo||(user&&user.photo&&photoOk(user.photo)?'<img src="'+esc(user.photo)+'" alt="">':esc((user?user.name:"?").trim()[0]||"?").toUpperCase());
   return '<span class="ph'+(cls?" "+cls:"")+'"'+d.attr+'>'+p+'</span>'}
@@ -2325,6 +2325,18 @@ watch("memories",{by:"ts",n:60},list=>{
     c.append(im,bd);g.appendChild(c)})});
 $("lbM").onclick=e=>{if(e.target===$("lbM"))$("lbM").classList.remove("on")};
 let pfile=null;
+var SB={url:"https://rvqoklhoujvhwgafhzyi.supabase.co",key:"sb_publishable_E0uEQvZ2kfCEc1yIzP0msA_hHIxTpUz",bucket:"media"};
+async function sbUpload(blob,kind){
+  try{
+    const uid=(typeof fbUid==="string"&&fbUid)?String(fbUid).replace(/[^a-zA-Z0-9_-]/g,""):"anon";
+    const t=(blob&&blob.type)||"";
+    const ext=t.includes("png")?"png":t.includes("webp")?"webp":t.includes("gif")?"gif":(t.includes("mp4")||t.includes("m4a"))?"m4a":t.includes("webm")?"webm":"jpg";
+    const path=kind+"/"+uid+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+"."+ext;
+    const r=await fetch(SB.url+"/storage/v1/object/"+SB.bucket+"/"+path,{method:"POST",headers:{"apikey":SB.key,"Authorization":"Bearer "+SB.key,"Content-Type":t||"application/octet-stream"},body:blob});
+    if(!r.ok)throw new Error("sb "+r.status);
+    return SB.url+"/storage/v1/object/public/"+SB.bucket+"/"+path;
+  }catch(e){return ""}
+}
 const packBase64=f=>new Promise((ok,no)=>{
   const u=URL.createObjectURL(f),im=new Image();
   im.onload=()=>{
@@ -2341,8 +2353,10 @@ const packBase64=f=>new Promise((ok,no)=>{
   im.src=u
 });
 async function uploadPhoto(file){
-  // Общее фото хранится прямо в Firestore как data:image (без Firebase Storage):
-  // сжимаем до ~650КБ и отдаём ссылку — её видят все участники.
+  // Фото — файлом в Supabase Storage (media bucket). Если хранилище недоступно —
+  // старый путь: сжимаем до ~650КБ и кладём data:image прямо в Firestore.
+  const u=await sbUpload(file,"img");
+  if(u)return {url:u,localOnly:false};
   return {url:await packBase64(file),localOnly:false};
 }
 const pm=$("photoM");
@@ -2552,7 +2566,7 @@ document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hid
 /* ---------- Чат и истории ---------- */
 try{(function(){
   const DAY=864e5;
-  const SAFE=u=>typeof u==="string"&&(/^https:\/\/(firebasestorage\.googleapis\.com|storage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u)||/^data:audio\/[a-z0-9.+-]+(?:;[^,]*)?;base64,/.test(u));
+  const SAFE=u=>typeof u==="string"&&(/^https:\/\/(firebasestorage\.googleapis\.com|storage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u)||/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u)||/^data:audio\/[a-z0-9.+-]+(?:;[^,]*)?;base64,/.test(u));
   const me=()=>activityId();
   const isMine=x=>!!user&&x.uid===me();
   const mayDel=x=>isMine(x)||canAdmin();
@@ -2705,9 +2719,10 @@ try{(function(){
     if(!blob.size){$("chtMsg").textContent="Запись пустая — попробуй ещё";return}
     $("chtMsg").textContent="Отправляю голосовое…";
     try{
-      /* сначала пробуем Storage; если его нет или отказ — сохраняем голос прямо в сообщении */
+      /* Supabase Storage → Firebase Storage → голос прямо в сообщении */
       let url="";
-      if(fb&&fb.storage){
+      url=await sbUpload(blob,"voice");
+      if(!url&&fb&&fb.storage){
         try{
           const name="voice/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+(type.includes("mp4")?".m4a":".webm");
           const r=fb.ref(fb.storage,name);
