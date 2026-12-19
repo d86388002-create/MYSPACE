@@ -64,6 +64,12 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.get('authUid', '') == request.auth.uid);
     }
 
+    // Режим обновления: читают все, включает/выключает только админ
+    match /status/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Остальное: читать всем, создать вошедшему, менять и удалять — только админу
     match /{col}/{doc=**} {
       allow read: if col != 'config';
