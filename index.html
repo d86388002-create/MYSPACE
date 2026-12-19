@@ -28,12 +28,48 @@ a{color:inherit}
 .aurora i:nth-child(1){background:var(--ac);top:-20vmax;left:-15vmax}
 .aurora i:nth-child(2){background:var(--ac2);bottom:-20vmax;right:-15vmax;animation-delay:-7s}
 .aurora i:nth-child(3){background:var(--ac3);top:30%;left:35%;width:35vmax;height:35vmax;opacity:.2;animation-delay:-12s}
+.aurora::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,7,20,.52),rgba(9,7,20,.72)),url("assets/site-bg.jpg") center/cover no-repeat;opacity:0;transition:opacity .5s}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .aurora::before{opacity:1}}
+:root[data-theme=dark] .aurora::before{opacity:1}
 @keyframes fl{to{transform:translate(9vmax,7vmax) scale(1.2)}}
 header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--nav);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--ln)}
 #brand{font-weight:800;letter-spacing:.1em;font-size:17px;margin-right:auto;user-select:none;flex:none}
 .hbtn{flex:0 1 auto;min-width:0;max-width:62vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:7px 14px 7px 7px;font-weight:700;font-size:14px}
 .hbtn .ph{width:30px;height:30px}
 #theme{flex:none;min-width:44px;height:44px;border:1px solid var(--ln);border-radius:14px;padding:0;font-size:20px}
+#hSearch{flex:1 1 190px;max-width:360px;margin-right:auto;min-width:0;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:9px 16px;color:var(--tx);font:inherit;font-size:14px;outline:none}
+#hSearch:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(155,123,250,.25)}
+#hSearch::placeholder{color:var(--mu)}
+.hb-bell{padding:7px 13px;font-size:16px}
+.htag{display:block;font-style:italic;font-weight:500;font-size:11px;letter-spacing:.02em;color:var(--mu);text-transform:none;line-height:1.3}
+@media(max-width:860px){#hSearch{display:none}}
+@media(max-width:700px){.htag{display:none}}
+.hp-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hp-av{width:56px;height:56px;flex:none}
+.hp-av .ph{width:56px;height:56px;font-size:22px;box-shadow:0 0 0 3px var(--ac),0 0 24px rgba(155,123,250,.55)}
+.hp-id{min-width:150px;flex:1}
+.hp-id b{font-size:17px}
+.hp-on{color:#4ade80;font-size:12px;font-weight:700}
+.hp-motto{color:var(--mu);font-size:13px}
+.hp-stats{display:flex;gap:10px}
+.hp-stat{background:var(--card2);border:1px solid var(--ln);border-radius:14px;padding:8px 13px;text-align:center;min-width:72px}
+.hp-stat b{display:block;font-size:17px}
+.hp-stat span{font-size:11px;color:var(--mu)}
+.cmp-row{display:flex;align-items:center;gap:10px}
+.cmp-av{width:38px;height:38px;flex:none}
+.cmp-av .ph{width:38px;height:38px;font-size:15px}
+.cmp-in{flex:1;text-align:left;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:12px 18px;color:var(--mu);font:inherit;font-size:14.5px;cursor:pointer;min-width:0}
+.cmp-in:hover{border-color:var(--ac)}
+.cmp-chips{display:flex;gap:8px;margin-top:11px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.cmp-chips::-webkit-scrollbar{display:none}
+.cmp-chips button{flex:0 0 auto;background:var(--card);border:1px solid var(--ln);border-radius:99px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--tx)}
+.cmp-chips button:hover{border-color:var(--ac);color:var(--ac)}
+.wall-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.wall-head small{color:var(--ac);letter-spacing:.12em;font-size:11px;font-weight:700}
+.wall-head .lnk{color:var(--ac);font-weight:700;font-size:13px;cursor:pointer;background:none;border:0;padding:0}
+.wall-q{background:var(--card2);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;margin-top:8px}
+.wall-q p{margin:0;font-size:14px}
+.wall-q small{color:var(--mu);font-size:12px}
 .ph{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));overflow:hidden;flex:none}
 .ph img{width:100%;height:100%;object-fit:cover}
 main{max-width:1000px;margin:0 auto;padding:18px 16px calc(100px + env(safe-area-inset-bottom,0px))}
@@ -256,7 +292,8 @@ h1 em,.grad{background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac3));ba
 .mm{aspect-ratio:1;border-radius:14px;border:1px solid var(--ln);background:var(--card2);font-size:30px;display:grid;place-items:center;transition:background .2s,border-color .2s}
 .mm span{opacity:0;transition:opacity .2s}.mm.up,.mm.ok{background:var(--card)}.mm.up span,.mm.ok span{opacity:1}.mm.ok{border-color:#3ddc97}
 .sticky .rx{justify-content:flex-start;margin-top:10px}
-#splash{overflow:hidden;background:radial-gradient(ellipse at 50% 108%,#3b1585 0%,transparent 55%),radial-gradient(ellipse at 50% -12%,#2a0f5e 0%,transparent 48%),linear-gradient(#0c0620,#080512);color:#f2eeff}
+#splash{overflow:hidden;background:url("assets/splash-bg.jpg") center/cover no-repeat,radial-gradient(ellipse at 50% 108%,#3b1585 0%,transparent 55%),radial-gradient(ellipse at 50% -12%,#2a0f5e 0%,transparent 48%),linear-gradient(#0c0620,#080512);color:#f2eeff}
+#splash::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,4,20,.12),rgba(8,4,20,.42) 44%,rgba(8,4,20,.8));z-index:1;pointer-events:none}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%}
 .sp-aurora{position:absolute;inset:0;pointer-events:none;overflow:hidden;filter:blur(46px);opacity:.55}
 .sp-aurora i{position:absolute;border-radius:50%;animation:spAur 14s ease-in-out infinite alternate}
@@ -300,6 +337,16 @@ h1 em,.grad{background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac3));ba
 .sp-tile:hover{border-color:#a855f7;box-shadow:0 0 16px #8b5cf655;transform:translateY(-3px)}
 .sp-foot{font-size:11.5px;letter-spacing:.24em;color:#ad8ad2;text-align:center;line-height:1.9}
 .sp-skip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:13px;color:#8d897f;padding:8px 14px;z-index:4}
+.sp-online{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:5;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;border:1px solid #4ade8066;background:rgba(9,6,24,.72);backdrop-filter:blur(8px);font-size:13px;font-weight:700;color:#d9ffe8;box-shadow:0 0 18px #22c55e33}
+.sp-online::before{content:"";width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;animation:spPulse 2s infinite}
+.sp-nickrow{display:flex;gap:8px;margin:8px 0 0}
+.sp-nickrow input{flex:1;min-width:0;background:rgba(10,6,26,.85);border:1px solid #8d40ff77;border-radius:14px;color:#fff;padding:13px 14px;font:inherit;font-size:15px;outline:none}
+.sp-nickrow input:focus{border-color:#c084fc;box-shadow:0 0 0 3px #a855f733}
+.sp-nickrow button{border:0;border-radius:14px;background:linear-gradient(110deg,#7c3aed,#a855f7);color:#fff;font-weight:800;padding:0 18px;cursor:pointer;font-size:15px}
+.sp-anon{background:transparent;border:1px dashed #8d40ff99;color:#d8c6f5;font-size:15.5px}
+.sp-anon:hover{border-color:#c084fc;color:#fff;box-shadow:0 8px 26px #8b5cf633}
+.sp-card.nudge{animation:nudge .5s ease}
+@keyframes nudge{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .sp-bloom{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 56%,rgba(240,232,255,.95),rgba(168,85,247,.5) 16%,transparent 42%)}
 #splash.go{opacity:0;transform:scale(1.35);transition:opacity .9s ease-in .25s,transform 1.15s ease-in;pointer-events:none}
 #splash.go .sp-bloom{animation:bloom 1.1s ease-out forwards}
@@ -687,11 +734,12 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
-<header><div id="mcBar" aria-label="Баланс MC-монет"></div><div id="brand"></div><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
+<header><div id="brand"></div><input id="hSearch" type="search" placeholder="Поиск по сайту…" maxlength="40" autocomplete="off" aria-label="Поиск по сайту"><div id="mcBar" aria-label="Баланс MC-монет"></div><button class="hbtn hb-bell" id="bellBtn" type="button" aria-label="Уведомления" title="Уведомления">🔔</button><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
 
 <main>
 <!-- ГЛАВНАЯ -->
 <section class="tab on" id="t-home">
+  <div class="card" id="homeProf" style="margin-top:2px;padding:16px 18px"></div>
   <div class="hero reveal">
     <div class="tag" id="heroTag"></div>
     <div class="hi hide" id="hi"></div>
@@ -706,8 +754,15 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <button class="btn" id="heroLogin">✈️ Войти через Telegram</button>
     <button class="btn alt" data-go="rules">Читать правила</button>
     <a class="btn alt hide" id="chatBtn" target="_blank" rel="noopener">Открыть наш чат</a>
-    <div class="tiles reveal" id="tiles"></div>
     <div class="stats reveal" id="stats"></div>
+  </div>
+  <div class="card" id="homeCompose" style="margin-top:14px;padding:14px 16px">
+    <div class="cmp-row"><span class="cmp-av" id="cmpAv"></span><button class="cmp-in" id="cmpIn" type="button">Что у тебя нового?</button><button class="btn" id="cmpSend" type="button" style="margin:0;padding:10px 18px;white-space:nowrap">Опубликовать</button></div>
+    <div class="cmp-chips"><button data-go="photos" type="button">📷 Фото</button><button data-go="feed" type="button">💌 Стена</button><button data-go="play" type="button">🎮 Игра</button><button data-go="goodnews" type="button">📅 Событие</button><button data-go="play/shop" type="button">🎁 Подарок</button></div>
+  </div>
+  <div class="card" id="homeWall" style="margin-top:14px;padding:14px 16px">
+    <div class="wall-head"><small>СВЕЖАЯ СТЕНА</small><button class="lnk" data-go="feed" type="button">Все записи →</button></div>
+    <div id="wallPrev"><p class="muted" style="margin:0">Загружаем…</p></div>
   </div>
   <div class="card" id="homeGiveaway" style="margin-top:16px;display:none"></div>
   <div class="grid">
@@ -1176,8 +1231,9 @@ body:has(#splash) #snowG{display:none}
   #deskNav{display:flex;flex-direction:column;gap:3px;position:fixed;left:0;top:0;bottom:0;width:215px;padding:14px 10px 18px;background:var(--nav);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid var(--ln);overflow:auto;z-index:36}
   #deskRail{display:flex;flex-direction:column;gap:14px;position:fixed;right:0;top:78px;bottom:16px;width:250px;padding:14px;overflow:auto;z-index:34}
   header{margin-left:215px;margin-right:250px}
-  main{max-width:none;margin:0 250px 0 215px;padding-left:26px;padding-right:26px;padding-bottom:40px}
-  #tabbar{display:none!important}
+  main{max-width:none;margin:0 250px 0 215px;padding-left:26px;padding-right:26px;padding-bottom:110px}
+  #tabbar{display:flex!important;justify-content:center;left:50%;right:auto;transform:translateX(-50%);bottom:16px;width:min(720px,calc(100% - 500px));border:1px solid var(--ln);border-radius:99px;background:var(--nav);box-shadow:0 22px 60px -24px rgba(0,0,0,.85);padding:9px 14px;gap:6px}
+  #tabbar button{flex:1;min-width:0}
 }
 .dn-brand{font-weight:900;font-size:15px;padding:4px 8px 12px;letter-spacing:.06em}
 .dn-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);padding:9px 10px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
@@ -1454,6 +1510,10 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
     <button class="dr-quick" data-t="play" data-s="shop">🛒 Магазин</button>
     <button class="dr-quick" data-t="goodnews">⭐ События</button>
     <button class="dr-quick" data-t="photos">📸 Воспоминания</button>
+  </div>
+  <div class="dr-card">
+    <div class="dr-title">📅 Предстоящие события</div>
+    <div id="railEvents" class="dr-mut">…</div>
   </div>
   <div class="dr-card dr-hello"><b>MYSPACE × Дети+</b><p>Добро. Вместе. Навсегда. 💜</p></div>
 </aside>
@@ -1817,6 +1877,7 @@ function renderHead(){
   $("hi").classList.toggle("hide",!user);
   if(user)$("hi").textContent="👋 Привет, "+(user.name||"друг")+"!";
   $("heroLogin").classList.toggle("hide",!!user);
+  try{drawHomeProf()}catch(e){}
   if($("wName")&&!$("wName").value)$("wName").value=curName().replace("@","");
   if($("mAuthor")&&!$("mAuthor").value)$("mAuthor").value=curName().replace("@","");
 try{applyFx()}catch(e){}
@@ -2040,10 +2101,10 @@ $("detM").onclick=e=>{if(e.target===$("detM"))$("detM").classList.remove("on")};
   $("whereTbl").innerHTML='<tr><th>Раздел</th><th>Что там</th><th></th></tr>'+WH.map(w=>'<tr><td>'+w[0]+' <b>'+w[1]+'</b></td><td class="dim">'+esc(w[2])+'</td><td><span class="lnk" style="cursor:pointer" data-go="'+w[3]+'">Открыть →</span></td></tr>').join("")}
 
 /* ---------- шапка, главная ---------- */
-document.title=C.brand+" — наш чат";$("brand").textContent="✦ "+C.brand;$("heroTag").textContent=C.tagline;$("heroTitle").innerHTML=C.title;$("heroText").textContent=C.text;$("upd").textContent=C.updated;
+document.title=C.brand+" — наш чат";$("brand").innerHTML="✦ "+esc(C.brand)+' <i class="htag">'+esc(C.tagline)+"</i>";$("heroTag").textContent=C.tagline;$("heroTitle").innerHTML=C.title;$("heroText").textContent=C.text;$("upd").textContent=C.updated;
 if(C.telegram){$("chatBtn").href=C.telegram;$("chatBtn").classList.remove("hide")}
 const TILES=[["📜","Правила","rules"],["👑","Команда","people/team"],["🏆","Достижения","home/ach"],["📸","Воспоминания","photos"],["🔎","Участники","people/members"],["💌","Стена","feed/wall"],["🗳️","Опросы","play/polls"],["🥨","Игра","play/game"],["🛍","Магазин","play/shop"],["✉️","Письмо","community/letter"],["🔔","Уведомления","community/notifications"],["🏅","Активность","activity"],["✦","Наша история","about"]];
-$("tiles").innerHTML=TILES.map(t=>'<button data-go="'+t[2]+'"><b>'+t[0]+'</b>'+t[1]+(t[2]==="community/notifications"?'<span class="notice-badge hide" data-notice-badge></span>':"")+'</button>').join("");
+if($("tiles"))$("tiles").innerHTML=TILES.map(t=>'<button data-go="'+t[2]+'"><b>'+t[0]+'</b>'+t[1]+(t[2]==="community/notifications"?'<span class="notice-badge hide" data-notice-badge></span>':"")+'</button>').join("");
 const ST=[[C.rules.length,"правил"],[C.admins.length,"админов"],[C.friends.length,"друзей"],[C.achievements.length,"достижений"]];
 $("stats").innerHTML=ST.map(s=>'<div><b data-n="'+s[0]+'">0</b><span>'+s[1]+'</span></div>').join("");
 $$("#stats b").forEach(b=>{const n=+b.dataset.n;let i=0;const t=setInterval(()=>{i++;b.textContent=i;if(i>=n)clearInterval(t)},120)});
@@ -2087,7 +2148,7 @@ $("rulesGrid").onclick=e=>{const b=e.target.closest(".rule");if(!b)return;const 
   LS.s("rok",rok);drawRules();if(rok.length===C.rules.length){confetti(...mid());xp(20);unlock("rules")}};
 
 /* ---------- стена ---------- */
-watch("wall",{by:"ts",n:30},list=>{const g=$("wGrid");
+watch("wall",{by:"ts",n:30},list=>{try{renderWallPrev(list)}catch(e){}const g=$("wGrid");
   if(!list.length){g.innerHTML='<div class="empty">Пока пусто. Оставь первое пожелание 💜</div>';return}
   g.innerHTML="";list.forEach((x,i)=>{const d=document.createElement("div");d.className="sticky";d.style.setProperty("--r",(((i*37)%7)-3)+"deg");
     const p=document.createElement("p");p.textContent=x.text;const s=document.createElement("small");s.textContent=(x.name||"Аноним")+" · "+new Date(x.ts).toLocaleDateString("ru-RU");d.append(p,s);g.appendChild(d)})});
@@ -2528,6 +2589,12 @@ function railDraw(){
       box.innerHTML=top.length?top.map((a,i)=>'<div class="dr-rank"><b>'+(i===0?"🥇":i===1?"🥈":"🥉")+'</b><span>'+esc(String(a.name).slice(0,14))+'</span><b class="dr-xp">'+a.xp+' XP</b></div>').join(""):'<p class="dr-mut">Топ появится, когда все начнут активничать ✨</p>';
     }
   }catch(e){}
+  try{
+    const rb=$("railEvents");
+    if(rb&&typeof EVENTS!=="undefined"){
+      rb.innerHTML=EVENTS.slice(0,3).map(ev=>'<div class="dr-rank"><span>📅</span><span>'+esc(ev.t)+'</span></div>').join("")||'<p class="dr-mut">Скоро расскажем ✨</p>';
+    }
+  }catch(e){}
 }
 try{
   document.querySelectorAll("#deskNav .dn-item,#deskNav .dn-giftbtn,#deskRail [data-t]").forEach(b=>{
@@ -2543,6 +2610,33 @@ try{
    document.querySelectorAll("#deskNav .dn-item").forEach(b=>b.classList.toggle("on",b.dataset.t===_cur));
   }
 }catch(e){}
+
+/* ГЛАВНАЯ: карточка профиля + композер + поиск/колокол */
+function drawHomeProf(){
+  const box=$("homeProf");if(!box)return;
+  if(user){
+    box.innerHTML='<div class="hp-row"><span class="hp-av">'+avatar()+'</span><div class="hp-id"><b>'+esc(user.name||"Друг")+(user.verified?" 👑":"")+'</b><div class="hp-on">● Online</div><div class="hp-motto">Мечтай. Общайся. Играй. ♡</div></div><div class="hp-stats"><div class="hp-stat"><b>'+bal()+'</b><span>⚡ XP</span></div><div class="hp-stat"><b>'+lvl()+'</b><span>⭐ уровень</span></div></div><button class="btn" id="hpBtn" type="button" style="margin:0;white-space:nowrap">Профиль →</button></div>';
+  }else{
+    box.innerHTML='<div class="hp-row"><span class="hp-av"><span class="ph">👤</span></span><div class="hp-id"><b>Гость</b><div class="hp-motto">Войди через Telegram или по нику — и заведи профиль</div></div><button class="btn" id="hpBtn" type="button" style="margin:0;white-space:nowrap">Войти</button></div>';
+  }
+  try{$("hpBtn").onclick=openSheet}catch(e){}
+  try{const a=$("cmpAv");if(a)a.innerHTML=user?avatar():'<span class="ph">✍️</span>'}catch(e){}
+}
+function renderWallPrev(list){
+  const p=$("wallPrev");if(!p)return;
+  p.innerHTML=(list&&list.length)?list.slice(0,2).map(x=>'<div class="wall-q"><p>'+esc(String(x.text||"").slice(0,110))+(String(x.text||"").length>110?"…":"")+'</p><small>'+(x.name?esc(x.name):"Аноним")+'</small></div>').join(""):'<p class="muted" style="margin:0">Пока пусто — оставь первое пожелание 💜</p>';
+}
+try{
+  const _openFeed=()=>{go("feed");setTimeout(()=>{try{$("wText").focus()}catch(e){}},350)};
+  $("cmpIn").onclick=_openFeed;$("cmpSend").onclick=_openFeed;
+  $("bellBtn").onclick=()=>go("feed","news");
+  $("hSearch").addEventListener("keydown",e=>{
+    if(e.key!=="Enter")return;
+    const v=e.target.value.trim();if(!v)return;
+    go("people","members");
+    setTimeout(()=>{try{const c=$("communitySearch");c.value=v;c.dispatchEvent(new Event("input"))}catch(e2){}},250);
+  });
+}catch(e){}
 {let n=0;$("brand").onclick=e=>{n++;if(n===5){n=0;confetti(e.clientX,e.clientY);toast("🎉 Секрет найден!");xp(25);unlock("secret")}}}
 $("theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="light"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:light)").matches);r.dataset.theme=d?"dark":"light";LS.s("theme",r.dataset.theme)};
 {const t=LS.g("theme",null);if(t)document.documentElement.dataset.theme=t}
@@ -2550,8 +2644,11 @@ let showSplash=true;try{showSplash=!sessionStorage.getItem("splash")}catch(e){}
 if(showSplash){
   const rm=matchMedia("(prefers-reduced-motion: reduce)").matches,s=document.createElement("div");
   s.id="splash";s.setAttribute("role","dialog");s.setAttribute("aria-label","Вход в MYSPACE");
-  s.innerHTML='<canvas id="spC" aria-hidden="true"></canvas><div class="sp-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="sp-box"><div class="sp-crown" aria-hidden="true">♛</div><div class="sp-logo">'+esc(C.brand)+'</div><div class="sp-tag">Больше, чем просто чат ♡</div><div class="sp-log" id="spLog" aria-live="polite"></div><div class="sp-card"><button class="sp-btn sp-tg" id="spTg" type="button"><span>✈</span> Вход через Telegram</button><div class="sp-or">или</div><button class="sp-btn sp-go" id="spEnter" type="button">👤 Войти на сайт <b>›</b></button><p class="sp-join">Присоединяйся к нашей большой семье MYSPACE! <span>♥</span></p></div><div class="sp-chips"><span>🔥 серия</span><span>🪙 монеты</span><span>+2 XP за сообщение</span></div><div class="sp-tiles"><button class="sp-tile" data-st="chat" type="button"><b>💬</b>Чаты</button><button class="sp-tile" data-st="play" type="button"><b>🎮</b>Игры</button><button class="sp-tile" data-st="people" type="button"><b>👥</b>Друзья</button><button class="sp-tile" data-st="play" data-sub="shop" type="button"><b>🎁</b>Подарки</button><button class="sp-tile" data-st="home" type="button"><b>⭐</b>События</button></div><div class="sp-foot">♛ MYSPACE 2027<br>Создавай. Общайся. Играй. 💜</div></div><div class="sp-snow" aria-hidden="true"></div><button class="sp-skip" id="spSkip" type="button">Пропустить</button>';
+  s.innerHTML='<canvas id="spC" aria-hidden="true"></canvas><div class="sp-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="sp-online">Онлайн: <b id="spOn">—</b></div><div class="sp-box"><div class="sp-crown" aria-hidden="true">♛</div><div class="sp-logo">'+esc(C.brand)+'</div><div class="sp-tag">Больше, чем просто чат ♡</div><div class="sp-log" id="spLog" aria-live="polite"></div><div class="sp-card" id="spCard"><button class="sp-btn sp-tg" id="spTg" type="button"><span>✈</span> Вход через Telegram <b>›</b></button><div class="sp-or">или</div><button class="sp-btn sp-go" id="spNick" type="button">👤 Войти по нику <b>›</b></button><div class="sp-nickrow hide" id="spNickRow"><input id="spNickIn" maxlength="33" placeholder="@username" autocapitalize="none" autocomplete="off"><button id="spNickGo" type="button">Войти</button></div><div class="msg err" id="spNickErr"></div><div class="sp-or">или</div><button class="sp-btn sp-anon" id="spAnon" type="button">👻 Войти анонимно</button><p class="sp-join">Присоединяйся к нашей большой семье MYSPACE! <span>♥</span></p></div><div class="sp-tiles"><button class="sp-tile" data-st="chat" type="button"><b>💬</b>Чаты</button><button class="sp-tile" data-st="play" type="button"><b>🎮</b>Игры</button><button class="sp-tile" data-st="people" type="button"><b>👥</b>Друзья</button><button class="sp-tile" data-st="play" data-sub="shop" type="button"><b>🎁</b>Подарки</button></div><div class="sp-foot">♛ MYSPACE 2027<br>Создавай. Общайся. Играй. 💜</div></div><div class="sp-snow" aria-hidden="true"></div>';
   document.body.appendChild(s);document.documentElement.style.overflow="hidden";
+  try{$("sheetM").style.zIndex="120"}catch(e){}
+  try{$("tabbar").style.display="none"}catch(e){}
+  try{setInterval(()=>{const el=$("spOn");if(el){const c=onlineCount();el.textContent=c||"—"}},4000)}catch(e){}
   {const sn=s.querySelector(".sp-snow");for(let i=0;i<30;i++){const f=document.createElement("span");f.textContent=["❄","✦","·"][i%3];f.style.left=(Math.random()*100)+"%";f.style.animationDuration=(7+Math.random()*11)+"s";f.style.animationDelay=(-Math.random()*18)+"s";f.style.fontSize=(8+Math.random()*12)+"px";sn.appendChild(f)}}
   let done=false,gone=false,speed=.35,last=performance.now();
   const cv=$("spC"),cx=cv.getContext("2d"),stars=[],dpr=Math.min(devicePixelRatio||1,2);
@@ -2561,7 +2658,7 @@ if(showSplash){
   function enter(){if(done)return;done=true;try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
     try{window.__stopIntroMusic&&window.__stopIntroMusic()}catch(e){}
     try{sessionStorage.setItem("splash","1")}catch(e){}
-    s.classList.add("go");document.body.classList.add("arrive");document.documentElement.style.overflow="";setTimeout(()=>{gone=true;removeEventListener("resize",size);s.remove()},1250);setTimeout(()=>document.body.classList.remove("arrive"),2300);
+    s.classList.add("go");document.body.classList.add("arrive");document.documentElement.style.overflow="";setTimeout(()=>{gone=true;removeEventListener("resize",size);s.remove();try{$("tabbar").style.display=""}catch(e){}try{$("sheetM").style.zIndex=""}catch(e){}},1250);setTimeout(()=>document.body.classList.remove("arrive"),2300);
     const pd=window.__pendTab;window.__pendTab=null;if(pd)setTimeout(()=>{try{go(pd[0],pd[1])}catch(e){}},1450)}
   function frame(now){if(gone)return;const dt=Math.min(50,now-last);last=now;
     speed+=((done?9:.35)-speed)*.06;
@@ -2572,10 +2669,18 @@ if(showSplash){
     requestAnimationFrame(frame)}
   const log=$("spLog");
   if(!rm)requestAnimationFrame(frame);else cv.style.display="none";
-  $("spSkip").onclick=enter;
-  $("spEnter").onclick=enter;
-  $("spTg").onclick=()=>{if(user){toast("Ты уже внутри ✦");enter()}else{enter();setTimeout(()=>{try{openSheet()}catch(e){}},1450)}};
-  s.querySelectorAll(".sp-tile").forEach(b=>b.onclick=()=>{window.__pendTab=[b.dataset.st,b.dataset.sub||undefined];enter()});
+  $("spTg").onclick=()=>{if(user){toast("Ты уже внутри ✦");enter()}else{try{openSheet()}catch(e){}}};
+  $("spNick").onclick=()=>{const r=$("spNickRow");r.classList.remove("hide");try{$("spNickIn").focus()}catch(e){}};
+  $("spNickGo").onclick=()=>{
+    const v=$("spNickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
+    if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){$("spNickErr").textContent="Ник: 5–32 символа, латиница, цифры и _";return}
+    $("spNickErr").textContent="";setUser({name:v,username:v,photo:"",verified:false,manual:true});
+  };
+  $("spAnon").onclick=()=>enter();
+  s.querySelectorAll(".sp-tile").forEach(b=>b.onclick=()=>{
+    if(!user){toast("Сначала пройди вход ✦");try{const c=$("spCard");c.classList.add("nudge");setTimeout(()=>c.classList.remove("nudge"),650)}catch(e){}return}
+    window.__pendTab=[b.dataset.st,b.dataset.sub||undefined];enter()});
+  {const _su=setUser;setUser=function(u){_su(u);try{$("sheetM").classList.remove("on")}catch(e){}enter()}}
   const first=user?String(user.name||"").split(" ")[0]:"";
   const lines=["> устанавливаем связь…","> люди на месте: "+(C.admins.length+C.friends.length),(window.__hol?"> загружаем праздник: "+window.__hol.h.n+" "+window.__hol.h.e+"… 100%":"> загружаем уют… 100%"),first?"> узнали тебя, "+first:"> новый гость — добро пожаловать"];
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
