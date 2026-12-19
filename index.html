@@ -734,12 +734,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </head>
 <body>
 <div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
-<header><button id="menuBtn" type="button" aria-label="Меню">☰</button><div id="brand"></div><input id="hSearch" type="search" placeholder="Поиск по сайту…" maxlength="40" autocomplete="off" aria-label="Поиск по сайту"><div id="mcBar" aria-label="Баланс MC-монет"></div><button class="hbtn hb-bell" id="bellBtn" type="button" aria-label="Уведомления" title="Уведомления">🔔</button><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
-<nav id="topTabs" aria-label="Второстепенные разделы">
-  <div class="tt-row"><button class="tt-chip" data-t="rules"><b>📜</b>Правила</button><button class="tt-chip" data-t="play"><b>🎮</b>Играть</button><button class="tt-chip" data-t="photos"><b>📸</b>Воспоминания</button></div>
-  <div class="tt-row"><button class="tt-chip" data-t="activity"><b>🏅</b>Активность</button><button class="tt-chip" data-t="goodnews"><b>🌍</b>Новости</button><button class="tt-chip" data-t="ai"><b>🤖</b>ИИ</button></div>
-  <div class="tt-row"><button class="tt-chip" data-t="help"><b>💚</b>Помочь</button><button class="tt-chip" data-t="ads"><b>📢</b>Реклама</button><button class="tt-chip" data-t="admin" id="admTab"><b>🔐</b>Админка</button></div>
-</nav>
+<header><button id="menuBtn" type="button" aria-label="Меню">☰</button><div id="brand"></div><input id="hSearch" type="search" placeholder="Поиск по сайту…" maxlength="40" autocomplete="off" aria-label="Поиск по сайту"><button class="hbtn hb-bell" id="bellBtn" type="button" aria-label="Уведомления" title="Уведомления">🔔</button><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
 
 <main>
 <!-- ГЛАВНАЯ -->
@@ -763,7 +758,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   </div>
   <div class="card" id="homeCompose" style="margin-top:14px;padding:14px 16px">
     <div class="cmp-row"><span class="cmp-av" id="cmpAv"></span><button class="cmp-in" id="cmpIn" type="button">Что у тебя нового?</button><button class="btn" id="cmpSend" type="button" style="margin:0;padding:10px 18px;white-space:nowrap">Опубликовать</button></div>
-    <div class="cmp-chips"><button data-go="photos" type="button">📷 Фото</button><button data-go="feed" type="button">💌 Стена</button><button data-go="play" type="button">🎮 Игра</button><button data-go="goodnews" type="button">📅 Событие</button><button data-go="play/shop" type="button">🎁 Подарок</button></div>
+    <div class="cmp-chips"><button data-go="photos" type="button">📷 Фото</button><button data-go="feed" type="button">💌 Стена</button><button data-go="play" type="button">🎮 Игра</button><button data-go="goodnews" type="button">📅 Событие</button><button id="cmpGift" type="button">🎁 Подарок</button></div>
   </div>
   <div class="card" id="homeWall" style="margin-top:14px;padding:14px 16px">
     <div class="wall-head"><small>СВЕЖАЯ СТЕНА</small><button class="lnk" data-go="feed" type="button">Все записи →</button></div>
@@ -968,7 +963,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 <!-- ИГРАТЬ -->
 <section class="tab" id="t-play">
   <div class="tag">Play together</div><h2>Играть 🎮</h2>
-  <div class="seg" data-g="play"><button data-p="game" class="on">🥨 Игра</button><button data-p="polls">🗳️ Опросы</button><button data-p="quiz">🧠 Викторина</button><button data-p="wheel">🎡 Колесо</button><button data-p="memo">🧩 Мемори</button><button data-p="shop">🛍 Магазин</button></div>
+  <div class="seg" data-g="play"><button data-p="game" class="on">🥨 Игра</button><button data-p="polls">🗳️ Опросы</button><button data-p="quiz">🧠 Викторина</button><button data-p="wheel">🎡 Колесо</button><button data-p="memo">🧩 Мемори</button></div>
   <div class="pane on" data-g="play" data-p="game">
     <div class="gwrap">
       <div class="card"><div class="ghud"><span>Счёт: <b id="gScore">0</b></span><span>Время: <b id="gTime">20</b></span></div>
@@ -986,7 +981,6 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   <div class="pane" data-g="play" data-p="quiz"><div class="card" id="qBox" style="margin-top:14px"></div></div>
   <div class="pane" data-g="play" data-p="wheel"><div class="card center" style="margin-top:14px"><small>КОЛЕСО СУДЬБЫ</small><div class="wheel" id="wRes">🎡 Крутни и узнай!</div><button class="btn" id="wBtn">Крутить</button><div class="msg" id="wCd"></div></div></div>
   <div class="pane" data-g="play" data-p="memo"><div class="card" style="margin-top:14px"><div class="ghud"><span>Ходы: <b id="mmMoves">0</b></span><span>Рекорд: <b id="mmBest">–</b></span></div><div class="mmgrid" id="mmGrid"></div><button class="btn" id="mmNew">Новая игра</button><div class="msg" id="mmMsg"></div></div></div>
-  <div class="pane" data-g="play" data-p="shop"><div id="shopRoot" style="margin-top:14px"></div><input type="file" id="ownFile" accept="image/*" hidden></div>
 </section>
 
 <!-- СООБЩЕСТВО: профили, поиск, уведомления и модерация -->
@@ -1248,12 +1242,6 @@ body:has(#splash) #snowG{display:none}
 .dn-bdg{margin-left:auto;background:#ef4444;color:#fff;font-size:11px;font-weight:800;min-width:22px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 6px}
 #menuBtn{flex:none;display:none;min-width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--ln);border-radius:14px;background:var(--card);font-size:18px;color:var(--tx)}
 #mnBd{display:none}
-#topTabs{display:none;flex-direction:column;gap:6px;padding:7px 10px 8px;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
-@media(max-width:999px){#topTabs{display:flex}}
-.tt-row{display:flex;gap:7px}
-.tt-chip{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border-radius:99px;background:var(--card);border:1px solid var(--ln);font-size:11.5px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;transition:.2s}
-.tt-chip b{font-size:14px;flex:none}
-.tt-chip.on{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(139,92,246,.4)}
 @keyframes mnIn{from{transform:translateX(-100%)}}
 @media(max-width:999px){
   #menuBtn{display:flex}
@@ -1513,7 +1501,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
   <button class="dn-item" data-t="goodnews"><span>⭐</span>Новости</button>
   <button class="dn-item" data-t="rules"><span>📜</span>Правила</button>
   <button class="dn-item" data-t="help"><span>🤝</span>Помочь</button>
-  <button class="dn-item" data-t="admin"><span>🛡️</span>Админка</button>
+  <button class="dn-item" data-t="admin" id="admTab"><span>🛡️</span>Админка</button>
   <div class="dn-gift"><b>🎁 Новогодний розыгрыш</b><button class="dn-giftbtn" data-t="home">Участвовать →</button></div>
 </aside>
 <aside id="deskRail" aria-label="Сейчас на сайте">
@@ -1529,7 +1517,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
   <div class="dr-card">
     <div class="dr-title">Быстрые действия</div>
     <button class="dr-quick" data-t="play">🎮 Игры</button>
-    <button class="dr-quick" data-t="play" data-s="shop">🛒 Магазин</button>
+    <button class="dr-quick" data-act="wallet">🪙 Кошелёк</button>
     <button class="dr-quick" data-t="goodnews">⭐ События</button>
     <button class="dr-quick" data-t="photos">📸 Воспоминания</button>
   </div>
@@ -1561,7 +1549,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
 </div></div>
 
 
-<div class="modal" id="walletM"><div class="sheet"><div class="tag">MYSPACE Wallet</div><h2 style="margin:6px 0 2px">🪙 Мой кошелёк</h2><p class="muted" style="font-size:13px;margin:0">Внутренняя валюта сообщества. MC не настоящие деньги и не выводятся.</p><div id="mcGrid" class="mc-grid"></div><div class="wallet-grid"><div><b id="walBal">0</b><span>баланс XP</span></div><div><b id="walWins">0</b><span>розыгрышей</span></div><div><b id="walRew">0</b><span>наград</span></div></div><div class="tag" style="margin-top:6px">История операций</div><div class="wallet-hist" id="walHist"></div><div class="tag" style="margin-top:12px">Монеты MC · 2027</div><div id="walCoins"></div><button class="btn alt" id="walClose" type="button" style="width:100%;margin-top:12px">Закрыть</button></div></div>
+<div class="modal" id="walletM"><div class="sheet"><div class="tag">MYSPACE Wallet</div><h2 style="margin:6px 0 2px">🪙 Мой кошелёк</h2><p class="muted" style="font-size:13px;margin:0">Внутренняя валюта сообщества. MC не настоящие деньги и не выводятся.</p><div id="mcGrid" class="mc-grid"></div><div class="wallet-grid"><div><b id="walBal">0</b><span>баланс XP</span></div><div><b id="walWins">0</b><span>розыгрышей</span></div><div><b id="walRew">0</b><span>наград</span></div></div><div class="tag" style="margin-top:6px">История операций</div><div class="wallet-hist" id="walHist"></div><div class="tag" style="margin-top:12px">Монеты MC · 2027</div><div id="walCoins"></div><div class="tag" style="margin-top:12px">Магазин</div><div id="shopRoot" style="margin-top:8px"></div><input type="file" id="ownFile" accept="image/*" hidden><button class="btn alt" id="walClose" type="button" style="width:100%;margin-top:12px">Закрыть</button></div></div>
 <div class="modal" id="sheetM"><div class="sheet">
   <div id="loginPane">
     <h3>Вход через Telegram ✈️</h3>
@@ -2619,10 +2607,14 @@ function railDraw(){
   }catch(e){}
 }
 try{
-  document.querySelectorAll("#deskNav .dn-item,#deskNav .dn-giftbtn,#deskRail [data-t]").forEach(b=>{
+  document.querySelectorAll("#deskNav .dn-item,#deskNav .dn-giftbtn,#deskRail [data-t],#deskRail [data-act]").forEach(b=>{
     b.addEventListener("click",()=>{
       try{document.body.classList.remove("mn")}catch(e){}
-      try{if(b.dataset.act==="profile"){openSheet();return}go(b.dataset.t,b.dataset.s||"")}catch(e){}
+      try{
+        if(b.dataset.act==="profile"){openSheet();return}
+        if(b.dataset.act==="wallet"){try{WAL.open()}catch(e){}return}
+        go(b.dataset.t,b.dataset.s||"");
+      }catch(e){}
     });
   });
   try{$("menuBtn").onclick=()=>document.body.classList.toggle("mn");
@@ -2634,12 +2626,9 @@ try{
   /* синк активного пункта левого меню */
   {const _goDesk=go;
    go=function(t,s){_goDesk(t,s);
-     try{document.querySelectorAll("#deskNav .dn-item").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}catch(e){}
-     try{document.querySelectorAll("#topTabs .tt-chip").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}catch(e){}};
+     try{document.querySelectorAll("#deskNav .dn-item").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}catch(e){}};
    const _cur=((document.querySelector(".tab.on")||{}).id||"home").replace(/^t-/,"");
    document.querySelectorAll("#deskNav .dn-item").forEach(b=>b.classList.toggle("on",b.dataset.t===_cur));
-   document.querySelectorAll("#topTabs .tt-chip").forEach(b=>b.classList.toggle("on",b.dataset.t===_cur));
-   document.querySelectorAll("#topTabs .tt-chip").forEach(b=>{b.onclick=()=>{try{go(b.dataset.t)}catch(e){}}});
   }
 }catch(e){}
 
@@ -2661,6 +2650,7 @@ function renderWallPrev(list){
 try{
   const _openFeed=()=>{go("feed");setTimeout(()=>{try{$("wText").focus()}catch(e){}},350)};
   $("cmpIn").onclick=_openFeed;$("cmpSend").onclick=_openFeed;
+  $("cmpGift").onclick=()=>{try{WAL.open()}catch(e){}};
   $("bellBtn").onclick=()=>go("feed","news");
   $("hSearch").addEventListener("keydown",e=>{
     if(e.key!=="Enter")return;
@@ -3930,7 +3920,7 @@ const WAL={key:"myspace_wallet_hist",
   log(){return LS.g(this.key,[])},
   add(n,why){const l=this.log();l.unshift({t:Date.now(),n:n,why:why||""});if(l.length>60)l.length=60;LS.s(this.key,l)},
   wins(){try{return giveaways.filter(g=>g.status==="ended"&&user&&g.winner===activityId()).length}catch(e){return 0}},
-  open(){this.draw();$("walletM").classList.add("on")},
+  open(){this.draw();$("walletM").classList.add("on");try{drawShop()}catch(e){}},
   draw(){
     try{$("mcGrid").innerHTML=mcGrid()}catch(e){}
     $("walBal").textContent=bal();
@@ -3942,7 +3932,7 @@ const WAL={key:"myspace_wallet_hist",
   }};
 {const x=xp;xp=function(...a){x(...a);try{if(a[0])WAL.add(a[0],a[0]>0?"Начисление XP":"Покупка / списание");const b=$("walletBal");if(b){b.textContent=bal();const w=$("walletBtn");if(w){w.classList.remove("pop");void w.offsetWidth;w.classList.add("pop")}}}catch(e){}}}
 $("walletBtn").onclick=()=>WAL.open();
-$("mcBar").addEventListener("click",e=>{if(e.target.closest(".mcw"))WAL.open()});
+if($("mcBar"))$("mcBar").addEventListener("click",e=>{if(e.target.closest(".mcw"))WAL.open()});
 $("walClose").onclick=()=>$("walletM").classList.remove("on");
 $("walletM").onclick=e=>{if(e.target===$("walletM"))$("walletM").classList.remove("on")};
 
