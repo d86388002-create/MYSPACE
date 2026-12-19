@@ -694,6 +694,29 @@ body.typing #fxc{opacity:0;transition:opacity .25s}
 @media(min-width:600px){.mc-grid{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){.tab.on,.tab.on .card,#walletBtn.pop{animation:none!important}}
 /* ===== /MYSPACE 2027 ===== */
+/* ═══ MYSPACE · стиль с фотки: неон-фиолет, стекло, свечение ═══ */
+.btn{background:linear-gradient(90deg,#8b5cf6,#c77dff);border-radius:999px;box-shadow:0 0 18px rgba(139,92,246,.5),0 10px 26px -12px #8b5cf6;color:#fff}
+.btn.alt{background:rgba(139,92,246,.16);border:1px solid rgba(167,139,250,.5);box-shadow:none;color:var(--tx)}
+#tabbar{background:linear-gradient(180deg,rgba(30,14,74,.88),rgba(18,6,48,.94));border-top:1px solid rgba(167,139,250,.4);box-shadow:0 -6px 30px rgba(139,92,246,.3)}
+#tabbar button.on{background:linear-gradient(180deg,#8b5cf6,#7c3aed);color:#fff;box-shadow:0 0 22px rgba(139,92,246,.6)}
+#tabbar button.on b{filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
+header{border-bottom:1px solid rgba(167,139,250,.35);box-shadow:0 6px 28px rgba(139,92,246,.2)}
+#brand{text-shadow:0 0 18px rgba(168,85,247,.65)}
+#hSearch{border-color:rgba(167,139,250,.45);box-shadow:inset 0 0 14px rgba(139,92,246,.22)}
+#hSearch:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.35),inset 0 0 14px rgba(139,92,246,.25)}
+.card{border-color:rgba(167,139,250,.3);box-shadow:0 12px 36px -18px rgba(139,92,246,.7)}
+.card:hover{border-color:#a855f7;box-shadow:0 0 34px rgba(139,92,246,.42)}
+.hp-av .ph{box-shadow:0 0 0 3px #a855f7,0 0 26px rgba(168,85,247,.75)}
+.ph{background:linear-gradient(135deg,#8b5cf6,#c77dff)}
+h1 em,.grad{background:linear-gradient(90deg,#a855f7,#c77dff,#e9d5ff)}
+.aurora i:nth-child(1){background:#8b5cf6}
+.aurora i:nth-child(2){background:#c77dff}
+.aurora i:nth-child(3){background:#6d28d9}
+#deskNav .dn-item.on{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 0 20px rgba(139,92,246,.55)}
+#deskRail .dr-card{border-color:rgba(167,139,250,.32)}
+.tag{color:#c4b5fd}
+.cmp-chips button:hover{border-color:#a855f7;color:#c4b5fd}
+.hp-stat{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.35)}
 </style>
 <script>
 /* Праздники: какой праздник сейчас активен (данные + выбор). Всё остальное — в основном скрипте. */
@@ -1268,29 +1291,7 @@ body:has(#splash) #snowG{display:none}
 .maint-tip{margin-top:26px;display:inline-block;padding:10px 18px;border-radius:99px;background:var(--card);border:1px solid var(--ln);font-size:13px;color:var(--tx);animation:in .5s both}
 </style>
 
-/* ═══ MYSPACE · стиль с фотки: неон-фиолет, стекло, свечение ═══ */
-.btn{background:linear-gradient(90deg,#8b5cf6,#c77dff);border-radius:999px;box-shadow:0 0 18px rgba(139,92,246,.5),0 10px 26px -12px #8b5cf6;color:#fff}
-.btn.alt{background:rgba(139,92,246,.16);border:1px solid rgba(167,139,250,.5);box-shadow:none;color:var(--tx)}
-#tabbar{background:linear-gradient(180deg,rgba(30,14,74,.88),rgba(18,6,48,.94));border-top:1px solid rgba(167,139,250,.4);box-shadow:0 -6px 30px rgba(139,92,246,.3)}
-#tabbar button.on{background:linear-gradient(180deg,#8b5cf6,#7c3aed);color:#fff;box-shadow:0 0 22px rgba(139,92,246,.6)}
-#tabbar button.on b{filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
-header{border-bottom:1px solid rgba(167,139,250,.35);box-shadow:0 6px 28px rgba(139,92,246,.2)}
-#brand{text-shadow:0 0 18px rgba(168,85,247,.65)}
-#hSearch{border-color:rgba(167,139,250,.45);box-shadow:inset 0 0 14px rgba(139,92,246,.22)}
-#hSearch:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,.35),inset 0 0 14px rgba(139,92,246,.25)}
-.card{border-color:rgba(167,139,250,.3);box-shadow:0 12px 36px -18px rgba(139,92,246,.7)}
-.card:hover{border-color:#a855f7;box-shadow:0 0 34px rgba(139,92,246,.42)}
-.hp-av .ph{box-shadow:0 0 0 3px #a855f7,0 0 26px rgba(168,85,247,.75)}
-.ph{background:linear-gradient(135deg,#8b5cf6,#c77dff)}
-h1 em,.grad{background:linear-gradient(90deg,#a855f7,#c77dff,#e9d5ff)}
-.aurora i:nth-child(1){background:#8b5cf6}
-.aurora i:nth-child(2){background:#c77dff}
-.aurora i:nth-child(3){background:#6d28d9}
-#deskNav .dn-item.on{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 0 20px rgba(139,92,246,.55)}
-.dr-card{border-color:rgba(167,139,250,.32)}
-.tag{color:#c4b5fd}
-.cmp-chips button:hover{border-color:#a855f7;color:#c4b5fd}
-.hp-stat{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.35)}
+
 
 </style>
 <script>
