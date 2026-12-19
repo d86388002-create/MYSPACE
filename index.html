@@ -1116,6 +1116,10 @@ body::before{
 .card{box-shadow:0 14px 38px -26px rgba(255,110,70,.5)}
 .card:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}}
+.mem{position:relative}
+.mem-del{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:none;background:rgba(24,14,12,.72);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:5;box-shadow:0 2px10px rgba(0,0,0,.4);transition:.2s}
+.mem-del:active{transform:scale(.9)}
+.mem-del[disabled]{opacity:.5}
 </style>
 </style>
 <script>
@@ -1753,7 +1757,7 @@ const mergeLoc=(r,cloud)=>{try{const loc=LOC(r.col);if(!loc.length)return cloud;
 const locPending=()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf("loc_")===0){const a=LS.g(k,[]);if(Array.isArray(a))n+=a.length}}}catch(e){}return n};
 function modeText(){$$(".mode").forEach(e=>{const p=locPending();e.textContent=live?(p?"Общие данные ✓ · отправляю "+p+"…":"Общие данные: видят все ✓"):(fb&&cloudErr?("Синхронизация не идёт: "+cloudErr):(fb?"Подключаемся к облаку…":"Локальный режим (только это устройство)"))})}
 function sub(r){try{const cs=[];if(r.o.by)cs.push(fb.orderBy(r.o.by,"desc"));cs.push(fb.limit(r.o.n||50));
-  fb.onSnapshot(fb.query(fb.collection(fb.db,r.col),...cs),sn=>{live=true;cloudErr="";const rows=sn.docs.map(d=>d.data());r.cloud=rows;r.cb(mergeLoc(r,rows));modeText()},e=>{live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()})}catch(e){live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()}}
+  fb.onSnapshot(fb.query(fb.collection(fb.db,r.col),...cs),sn=>{live=true;cloudErr="";const rows=sn.docs.map(d=>Object.assign(d.data(),{_id:d.id}));r.cloud=rows;r.cb(mergeLoc(r,rows));modeText()},e=>{live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()})}catch(e){live=false;cloudErr=errText(e);r.cb(mergeLoc(r,r.cloud||view(r)));modeText()}}
 function watch(col,o,cb){const r={col,o,cb};regs.push(r);cb(view(r));if(fb)sub(r)}
 var fbUid=null,authReady=Promise.resolve();
 async function add(col,data){
@@ -2193,13 +2197,38 @@ function aiReport(text,where,author){
 }
 
 /* ---------- воспоминания ---------- */
+async function memDelete(it){
+  if(fb){
+    try{
+      const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+      let id=it._id||null;
+      if(!id&&it.ts!=null){
+        const snap=await F.getDocs(F.query(F.collection(fb.db,"memories"),F.where("ts","==",Number(it.ts))));
+        if(snap.docs.length)id=snap.docs[0].id;
+      }
+      if(id)await F.deleteDoc(F.doc(fb.db,"memories",id));
+    }catch(e){return errText(e)}
+  }
+  LS.s("loc_memories",LOC("memories").filter(y=>Number(y.ts)!==Number(it.ts)));
+  regs.filter(r=>r.col==="memories").forEach(r=>r.cb(mergeLoc(r,r.cloud||view(r))));
+  return"";
+}
 watch("memories",{by:"ts",n:60},list=>{const g=$("memGrid");$("memCnt").textContent=list.length?"Фото в архиве: "+list.length+(live?" · общие":" · только на этом устройстве"):"";
   if(!list.length){g.innerHTML='<div class="empty">Пока пусто. Добавь первое воспоминание ✨</div>';return}
   g.innerHTML="";list.forEach(it=>{const c=document.createElement("div");c.className="card mem";const im=document.createElement("img");im.alt=it.text||"Фото";im.loading="lazy";
     const src=it.url||"";
     if(src.startsWith("data:image")||src.startsWith("https://"))im.src=src;
     im.onclick=()=>{const l=$("lbBox");l.innerHTML="";const i2=document.createElement("img");i2.src=im.src;const p=document.createElement("p");p.style.cssText="text-align:center;margin-top:10px";p.textContent=it.text||"";l.append(i2,p);$("lbM").classList.add("on")};
-    const bd=document.createElement("div");bd.className="bd";const p=document.createElement("p");p.textContent=it.text||"";const s=document.createElement("small");s.textContent=(it.name?it.name+" · ":"")+new Date(it.ts).toLocaleDateString("ru-RU");bd.append(p,s);c.append(im,bd);g.appendChild(c)})});
+    const bd=document.createElement("div");bd.className="bd";const p=document.createElement("p");p.textContent=it.text||"";const s=document.createElement("small");s.textContent=(it.name?it.name+" · ":"")+new Date(it.ts).toLocaleDateString("ru-RU");bd.append(p,s);
+    const own=it.authUid!=null?it.authUid===fbUid:(it.uid!=null?it.uid===activityId():false);
+    if(canAdmin()||own){
+      const del=document.createElement("button");del.type="button";del.className="mem-del";del.textContent="🗑";del.title="Удалить фото";del.setAttribute("aria-label","Удалить фото");
+      del.onclick=async e=>{e.stopPropagation();if(!confirm("Удалить это фото?"))return;del.disabled=true;
+        const err=await memDelete(it);
+        if(err){del.disabled=false;toast("Не удалось удалить: "+err)}else toast("Фото удалено 🗑")};
+      c.appendChild(del);
+    }
+    c.append(im,bd);g.appendChild(c)})});
 $("lbM").onclick=e=>{if(e.target===$("lbM"))$("lbM").classList.remove("on")};
 let pfile=null;
 const packBase64=f=>new Promise((ok,no)=>{
