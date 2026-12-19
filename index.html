@@ -735,6 +735,11 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 <body>
 <div class="aurora"><i></i><i></i><i></i></div><div id="pbar"></div>
 <header><button id="menuBtn" type="button" aria-label="Меню">☰</button><div id="brand"></div><input id="hSearch" type="search" placeholder="Поиск по сайту…" maxlength="40" autocomplete="off" aria-label="Поиск по сайту"><div id="mcBar" aria-label="Баланс MC-монет"></div><button class="hbtn hb-bell" id="bellBtn" type="button" aria-label="Уведомления" title="Уведомления">🔔</button><button class="hbtn" id="me"></button><button class="hbtn" id="onlineBadge" style="display:none" title="Онлайн" aria-label="Онлайн"><span class="online-dot" style="margin-right:4px"></span><span>0</span></button><button class="hbtn" id="walletBtn" type="button" aria-label="Кошелёк MYSPACE">🪙 <b id="walletBal">0</b> XP</button><button id="theme" aria-label="Тема">◐</button></header>
+<nav id="topTabs" aria-label="Второстепенные разделы">
+  <div class="tt-row"><button class="tt-chip" data-t="rules"><b>📜</b>Правила</button><button class="tt-chip" data-t="play"><b>🎮</b>Играть</button><button class="tt-chip" data-t="photos"><b>📸</b>Воспоминания</button></div>
+  <div class="tt-row"><button class="tt-chip" data-t="activity"><b>🏅</b>Активность</button><button class="tt-chip" data-t="goodnews"><b>🌍</b>Новости</button><button class="tt-chip" data-t="ai"><b>🤖</b>ИИ</button></div>
+  <div class="tt-row"><button class="tt-chip" data-t="help"><b>💚</b>Помочь</button><button class="tt-chip" data-t="ads"><b>📢</b>Реклама</button><button class="tt-chip" data-t="admin" id="admTab"><b>🔐</b>Админка</button></div>
+</nav>
 
 <main>
 <!-- ГЛАВНАЯ -->
@@ -1243,10 +1248,16 @@ body:has(#splash) #snowG{display:none}
 .dn-bdg{margin-left:auto;background:#ef4444;color:#fff;font-size:11px;font-weight:800;min-width:22px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 6px}
 #menuBtn{flex:none;display:none;min-width:44px;height:44px;align-items:center;justify-content:center;border:1px solid var(--ln);border-radius:14px;background:var(--card);font-size:18px;color:var(--tx)}
 #mnBd{display:none}
+#topTabs{display:none;flex-direction:column;gap:6px;padding:7px 10px 8px;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+@media(max-width:999px){#topTabs{display:flex}}
+.tt-row{display:flex;gap:7px}
+.tt-chip{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border-radius:99px;background:var(--card);border:1px solid var(--ln);font-size:11.5px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;transition:.2s}
+.tt-chip b{font-size:14px;flex:none}
+.tt-chip.on{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(139,92,246,.4)}
 @keyframes mnIn{from{transform:translateX(-100%)}}
 @media(max-width:999px){
   #menuBtn{display:flex}
-  body.mn #deskNav{display:flex;position:fixed;left:0;top:0;bottom:0;width:265px;padding-top:16px;z-index:60;box-shadow:24px 0 60px rgba(0,0,0,.55);animation:mnIn .22s ease}
+  body.mn #deskNav{display:flex;flex-direction:column;gap:3px;position:fixed;left:0;top:0;bottom:0;width:265px;padding:16px 11px 16px;background:rgba(11,8,26,.97);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-right:1px solid rgba(167,139,250,.35);overflow:auto;z-index:60;box-shadow:24px 0 60px rgba(0,0,0,.55);animation:mnIn .22s ease}
   body.mn #mnBd{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
 }
 .dn-gift{margin-top:auto;background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(236,72,153,.12));border:1px solid rgba(139,92,246,.3);border-radius:14px;padding:12px;font-size:13px}
@@ -1529,7 +1540,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
   <div class="dr-card dr-hello"><b>MYSPACE × Дети+</b><p>Добро. Вместе. Навсегда. 💜</p></div>
 </aside>
 <nav id="tabbar">
-  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат<span class="notice-badge hide" id="chatBadge"></span></button><button data-t="ai"><b>🤖</b>ИИ</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-t="ads"><b>📢</b>Реклама</button><button data-push class="on" style="color:var(--ac);">🔔</button>
+  <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="people"><b>👥</b>Люди</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат<span class="notice-badge hide" id="chatBadge"></span></button><button data-push class="on" style="color:var(--ac);">🔔</button>
 </nav>
 <div id="musicDock" style="display:none"></div>
 
@@ -2623,9 +2634,12 @@ try{
   /* синк активного пункта левого меню */
   {const _goDesk=go;
    go=function(t,s){_goDesk(t,s);
-     try{document.querySelectorAll("#deskNav .dn-item").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}catch(e){}};
+     try{document.querySelectorAll("#deskNav .dn-item").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}catch(e){}
+     try{document.querySelectorAll("#topTabs .tt-chip").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}catch(e){}};
    const _cur=((document.querySelector(".tab.on")||{}).id||"home").replace(/^t-/,"");
    document.querySelectorAll("#deskNav .dn-item").forEach(b=>b.classList.toggle("on",b.dataset.t===_cur));
+   document.querySelectorAll("#topTabs .tt-chip").forEach(b=>b.classList.toggle("on",b.dataset.t===_cur));
+   document.querySelectorAll("#topTabs .tt-chip").forEach(b=>{b.onclick=()=>{try{go(b.dataset.t)}catch(e){}}});
   }
 }catch(e){}
 
