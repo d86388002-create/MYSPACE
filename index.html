@@ -680,6 +680,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <div class="tiles reveal" id="tiles"></div>
     <div class="stats reveal" id="stats"></div>
   </div>
+  <div class="card" id="homeGiveaway" style="margin-top:16px;display:none"></div>
   <div class="grid">
     <div class="card" style="padding:12px 14px"><small>КТО ЕСТЬ КТО</small><table class="tbl who"></table></div>
     <div class="card" style="padding:12px 14px"><small>ГДЕ ЧТО НАХОДИТСЯ</small><table class="tbl" id="whereTbl"></table></div>
@@ -932,7 +933,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <div class="adm-section-head"><div><small>TRUST & SAFETY</small><h3>Центр модерации</h3></div><span class="adm-count" id="admPendingCount">0 ожидают</span></div>
       <div class="card"><small>🤖 ИИ-МОДЕРАЦИЯ</small><p class="muted">ИИ сам находит мат, оскорбления и спам в чате и на стене. Проверь и удали, если нужно.</p><div id="admAiFlags" class="adm-list"></div></div>
       <div class="card"><small>🔤 КАТЕГОРИИ СЛОВ</small><p class="muted">Выбери категории, по которым админ может удалять сообщения из чата.</p><div class="word-cats" id="adminWordCats"></div><button class="btn" id="adminDelByCats" type="button">🗑 Удалить сообщения по выбранным категориям</button><div class="msg" id="adminDelMsg"></div></div>
-      <div class="card"><small>🎁 РОЗЫГРЫШИ</small><p class="muted">Начни розыгрыш +1000 XP. Лимит 10 человек — первый нажимает забирает приз.</p><button class="btn" id="adminStartGiveaway" type="button">🚀 Начать розыгрыш (+1000 XP)</button><div class="msg" id="adminGiveawayMsg"></div></div>
+      <div class="card"><small>🎁 РОЗЫГРЫШИ</small><p class="muted">Начни розыгрыш +1000 XP. Лимит 10 человек — первый нажимает забирает приз. ⏰ Победитель выберется автоматически ровно через7 дней, если лимит не набран раньше.</p><button class="btn" id="adminStartGiveaway" type="button">🚀 Начать розыгрыш (+1000 XP)</button><div class="msg" id="adminGiveawayMsg"></div></div>
       <div class="card"><small>🚩 ЖАЛОБЫ УЧАСТНИКОВ</small><p class="muted">Просматривай обращения и отмечай решённые. Удаление необратимо.</p><div id="admReports" class="adm-list"></div></div>
       <div class="card"><small>💜 ПОЖЕЛАНИЯ УЧАСТНИКОВ</small><p class="muted">Все пожелания, отправленные на общей стене, появляются здесь автоматически.</p><div id="admWishes" class="adm-list"></div></div>
       <div class="card"><small>✉️ ЛИЧНЫЕ ПИСЬМА И ПОЖЕЛАНИЯ</small><p class="muted">Жалобы, благодарности, идеи и желания из формы «Письмо».</p><div id="admLetters" class="adm-list"></div></div>
@@ -1989,25 +1990,45 @@ function renderWelcome(){
 /* ---------- розыгрыши ---------- */
 const GIVEAWAY_PRIZE=1000;const GIVEAWAY_LIMIT=10;
 
-function renderGiveaway(){
-  const box=$("chatGiveaway");if(!box)return;
-  const active=giveaways.find(g=>g.status==="active");
-  if(!active){box.style.display="none";return}
-  const participants=active.participants||[];
-  const joined=participants.length;
-  const meJoined=participants.includes(activityId());
-  const canJoin=joined<GIVEAWAY_LIMIT&&!meJoined&&user;
-  box.style.display="block";
-  box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div><b>🎁 Розыгрыш: +'+GIVEAWAY_PRIZE+' XP</b><div class="muted" style="font-size:12px">Участников: '+joined+'/'+GIVEAWAY_LIMIT+' · Первый нажимает — забирает приз</div></div></div>'+(meJoined?'<div class="msg" style="background:var(--ac2);color:#fff">Ты участвуешь в розыгрыше. Жди результата! 🍀</div>':canJoin?'<button class="btn" id="giveawayJoin" type="button">✅ Участвовать в розыгрыше</button>':joined>=GIVEAWAY_LIMIT?'<div class="msg">Лимит участников исчерпан. Розыгрыш скоро завершится.</div>':'<div class="msg">Войди, чтобы участвовать.</div>');
-  if(canJoin)$("giveawayJoin").onclick=joinGiveaway;
+function givLeft(g){
+  if(!g||!g.endsAt)return"";
+  const ms=g.endsAt-Date.now();
+  if(ms<=0)return"⏰ Время вышло — выбираем победителя…";
+  const t=Math.floor(ms/1000),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),ss=t%60;
+  const z=n=>String(n).padStart(2,"0");
+  return"⏳ Осталось: "+d+"д "+z(h)+":"+z(m)+":"+z(ss);
 }
+function renderGiveaway(){
+  const active=giveaways.find(g=>g.status==="active");
+  ["chatGiveaway","homeGiveaway"].forEach(function(id){
+    const box=$(id);if(!box)return;
+    if(!active){box.style.display="none";return}
+    const participants=active.participants||[];
+    const joined=participants.length;
+    const meJoined=participants.includes(activityId());
+    const canJoin=joined<GIVEAWAY_LIMIT&&!meJoined&&user;
+    box.style.display="block";
+    box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div><b>🎁 Розыгрыш: +'+GIVEAWAY_PRIZE+' XP</b><div class="muted" style="font-size:12px">Участников: '+joined+'/'+GIVEAWAY_LIMIT+' · Приз заберёт победитель</div><div class="muted givCd" style="font-size:12px;font-weight:700"></div></div></div>'+(meJoined?'<div class="msg" style="background:var(--ac2);color:#fff">Ты участвуешь в розыгрыше. Жди результата! 🍀</div>':canJoin?'<button class="btn givJoin" type="button">✅ Участвовать в розыгрыше</button>':joined>=GIVEAWAY_LIMIT?'<div class="msg">Лимит участников исчерпан. Розыгрыш скоро завершится.</div>':'<div class="msg">Войди, чтобы участвовать.</div>');
+    box.querySelectorAll(".givJoin").forEach(function(b){b.onclick=joinGiveaway});
+    const cd=box.querySelector(".givCd");if(cd)cd.textContent=givLeft(active);
+  });
+}
+function giveawayTick(){
+  try{
+    const now=Date.now();
+    giveaways.forEach(function(g){if(g.status==="active"&&g.endsAt&&now>=g.endsAt)endGiveaway(g,"timeout")});
+    const active=giveaways.find(g=>g.status==="active");
+    if(active)document.querySelectorAll(".givCd").forEach(function(el){el.textContent=givLeft(active)});
+  }catch(e){}
+}
+setInterval(giveawayTick,1000);
 
 async function startGiveaway(){
   if(!adminPanelOpen()){toast("Только админ может начать розыгрыш");return}
   if(!fb){toast("Нет связи с Firebase");return}
-  const row={prize:GIVEAWAY_PRIZE,limit:GIVEAWAY_LIMIT,participants:[],winner:null,status:"active",ts:Date.now(),createdBy:activityId()};
+  const row={prize:GIVEAWAY_PRIZE,limit:GIVEAWAY_LIMIT,participants:[],winner:null,status:"active",ts:Date.now(),endsAt:Date.now()+7*24*60*60*1000,createdBy:activityId()};
   const ok=await add("giveaways",row);
-  if(ok){toast("Розыгрыш начался! +"+GIVEAWAY_PRIZE+" XP, лимит "+GIVEAWAY_LIMIT+" человек");admLog("Розыгрыш started","+1000 XP, лимит 10")}
+  if(ok){toast("Розыгрыш начался! +"+GIVEAWAY_PRIZE+" XP, лимит "+GIVEAWAY_LIMIT+" человек. ⏰ Через7 дней победитель выберется сам");admLog("Розыгрыш started","+1000 XP, лимит 10, дедлайн7 дней")}
 }
 
 async function joinGiveaway(){
@@ -2022,16 +2043,25 @@ async function joinGiveaway(){
   catch(e){toast("Не удалось присоединиться")}
 }
 
-async function endGiveaway(g){
+async function endGiveaway(g,mode){
+  if(!g||g.status!=="active")return;
   const participants=g.participants||[];
-  const winnerUid=participants[0];
-  if(!winnerUid){toast("В розыгрыше не было участников");return}
-  try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");await F.updateDoc(F.doc(fb.db,"giveaways",g._id),{status:"ended",winner:winnerUid});}catch(e){}
-  xp(GIVEAWAY_PRIZE,true);
-  if(winnerUid===activityId())try{if(typeof mcAdd==="function"){mcAdd("gold",500);toast("🥇 +500 MC Золота за победу!")}}catch(e){}
-  toast("🎉 Победитель розыгрыша забирает +"+GIVEAWAY_PRIZE+" XP!");
-  confetti(...mid(),["🎁","💎","✨"]);
+  g.status="ended";
+  const winnerUid=participants.length?(mode==="timeout"?participants[Math.floor(Math.random()*participants.length)]:participants[0]):null;
+  g.winner=winnerUid;
   renderGiveaway();
+  if(!winnerUid){
+    toast("Розыгрыш завершён — никто не участвовал 😔");
+  }else if(winnerUid===activityId()){
+    try{xp(GIVEAWAY_PRIZE,true)}catch(e){}
+    try{if(typeof mcAdd==="function"){mcAdd("gold",500);toast("🥇 +500 MC Золота за победу!")}}catch(e){}
+    toast("🎉 Ты победитель розыгрыша! +"+GIVEAWAY_PRIZE+" XP 🎁");
+    confetti(...mid(),["🎁","💎","✨"]);
+  }else{
+    toast("🎉 Розыгрыш завершён! Победитель забирает +"+GIVEAWAY_PRIZE+" XP");
+    confetti(...mid(),["🎁","💎","✨"]);
+  }
+  try{const F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");await F.updateDoc(F.doc(fb.db,"giveaways",g._id),{status:"ended",winner:winnerUid});}catch(e){}
 }
 
 /* ---------- очистка чата ---------- */
