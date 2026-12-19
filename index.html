@@ -1170,6 +1170,36 @@ body:has(#splash) #snowG{display:none}
 .modal .sheet{border-color:rgba(167,139,250,.45);box-shadow:0 0 44px rgba(139,92,246,.3)}
 .btn{box-shadow:0 8px 24px -10px var(--ac),0 0 18px rgba(139,92,246,.28)}
 .card{border-color:rgba(167,139,250,.3)}
+/* DESKTOP RAILS */
+#deskNav,#deskRail{display:none}
+@media(min-width:1000px){
+  #deskNav{display:flex;flex-direction:column;gap:3px;position:fixed;left:0;top:0;bottom:0;width:215px;padding:14px 10px 18px;background:var(--nav);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-right:1px solid var(--ln);overflow:auto;z-index:36}
+  #deskRail{display:flex;flex-direction:column;gap:14px;position:fixed;right:0;top:78px;bottom:16px;width:250px;padding:14px;overflow:auto;z-index:34}
+  header{margin-left:215px;margin-right:250px}
+  main{max-width:none;margin:0 250px 0 215px;padding-left:26px;padding-right:26px;padding-bottom:40px}
+  #tabbar{display:none!important}
+}
+.dn-brand{font-weight:900;font-size:15px;padding:4px 8px 12px;letter-spacing:.06em}
+.dn-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);padding:9px 10px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.dn-item span{width:20px;text-align:center}
+.dn-item:hover{background:rgba(139,92,246,.1)}
+.dn-item.on{background:var(--ac);color:#fff;box-shadow:0 4px 14px rgba(139,92,246,.35)}
+.dn-gift{margin-top:auto;background:linear-gradient(135deg,rgba(139,92,246,.14),rgba(236,72,153,.12));border:1px solid rgba(139,92,246,.3);border-radius:14px;padding:12px;font-size:13px}
+.dn-gift b{display:block;margin-bottom:8px}
+.dn-giftbtn{border:0;background:var(--ac);color:#fff;font-weight:800;border-radius:9px;padding:7px 12px;cursor:pointer;font-size:13px}
+.dr-card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:13px 14px}
+.dr-title{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.green-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.8)}
+.dr-big{font-size:26px;font-weight:900}
+.dr-link{border:0;background:none;color:var(--ac);font-weight:800;cursor:pointer;font-size:13px;padding:4px 0 0}
+.dr-rank{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--ln)}
+.dr-rank:last-child{border-bottom:0}
+.dr-xp{margin-left:auto;color:var(--ac);font-size:12px}
+.dr-mut{font-size:12px;color:var(--mut)}
+.dr-quick{display:block;width:100%;text-align:left;border:1px solid var(--ln);background:transparent;color:var(--ink);border-radius:10px;padding:8px 10px;margin-bottom:7px;font-size:13px;font-weight:700;cursor:pointer}
+.dr-quick:hover{border-color:var(--ac);color:var(--ac)}
+.dr-hello{text-align:center;background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(236,72,153,.08))}
+.dr-hello p{margin:4px 0 0;font-size:12px;color:var(--mut)}
 .maint-lbl{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mu);margin-top:4px}
 .maint-tip{margin-top:26px;display:inline-block;padding:10px 18px;border-radius:99px;background:var(--card);border:1px solid var(--ln);font-size:13px;color:var(--tx);animation:in .5s both}
 </style>
@@ -1392,6 +1422,41 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
     <div class="maint-tip" id="maintTip"></div>
   </div>
 </div>
+<aside id="deskNav" aria-label="Меню сайта">
+  <div class="dn-brand">👑 MYSPACE</div>
+  <button class="dn-item" data-t="home"><span>🏠</span>Главная</button>
+  <button class="dn-item" data-t="chat"><span>💬</span>Чат</button>
+  <button class="dn-item" data-t="people"><span>👥</span>Люди</button>
+  <button class="dn-item" data-t="photos"><span>📸</span>Воспоминания</button>
+  <button class="dn-item" data-t="feed"><span>📰</span>Лента</button>
+  <button class="dn-item" data-t="ai"><span>✨</span>MYSPACE ИИ</button>
+  <button class="dn-item" data-t="play"><span>🎮</span>Играть</button>
+  <button class="dn-item" data-t="activity"><span>⚡</span>Активность</button>
+  <button class="dn-item" data-t="goodnews"><span>⭐</span>Новости</button>
+  <button class="dn-item" data-t="rules"><span>📜</span>Правила</button>
+  <button class="dn-item" data-t="help"><span>🤝</span>Помочь</button>
+  <button class="dn-item" data-t="admin"><span>🛡️</span>Админка</button>
+  <div class="dn-gift"><b>🎁 Новогодний розыгрыш</b><button class="dn-giftbtn" data-t="home">Участвовать →</button></div>
+</aside>
+<aside id="deskRail" aria-label="Сейчас на сайте">
+  <div class="dr-card">
+    <div class="dr-title"><span class="green-dot"></span> Онлайн сейчас</div>
+    <div id="railOnline" class="dr-big">…</div>
+    <button class="dr-link" data-t="people">Кто онлайн →</button>
+  </div>
+  <div class="dr-card">
+    <div class="dr-title">👑 Топ пользователей</div>
+    <div id="railTop" class="dr-mut">…</div>
+  </div>
+  <div class="dr-card">
+    <div class="dr-title">Быстрые действия</div>
+    <button class="dr-quick" data-t="play">🎮 Игры</button>
+    <button class="dr-quick" data-t="play" data-s="shop">🛒 Магазин</button>
+    <button class="dr-quick" data-t="goodnews">⭐ События</button>
+    <button class="dr-quick" data-t="photos">📸 Воспоминания</button>
+  </div>
+  <div class="dr-card dr-hello"><b>MYSPACE × Дети+</b><p>Добро. Вместе. Навсегда. 💜</p></div>
+</aside>
 <nav id="tabbar">
   <button data-t="home" class="on"><b>🏠</b>Главная</button><button data-t="rules"><b>📜</b>Правила</button><button data-t="people"><b>👥</b>Люди</button><button data-t="photos"><b>📸</b>Воспоминания</button><button data-t="feed"><b>💬</b>Лента<span class="notice-badge hide" data-notice-badge></span></button><button data-t="chat"><b>🗨️</b>Чат<span class="notice-badge hide" id="chatBadge"></span></button><button data-t="ai"><b>🤖</b>ИИ</button><button data-t="play"><b>🎮</b>Играть</button><button data-t="activity"><b>🏅</b>Активность</button><button data-t="admin" id="admTab"><b>🔐</b>Админка</button><button data-t="goodnews"><b>🌍</b>Новости</button><button data-t="help"><b>💚</b>Помочь</button><button data-t="ads"><b>📢</b>Реклама</button><button data-push class="on" style="color:var(--ac);">🔔</button>
 </nav>
@@ -2443,6 +2508,41 @@ $("wBtn").onclick=()=>{const last=LS.g("wheelAt",0),wait=3*3600e3-(Date.now()-la
 
 addEventListener("scroll",()=>{const h=document.documentElement;$("pbar").style.transform="scaleX("+(h.scrollTop/((h.scrollHeight-h.clientHeight)||1))+")"},{passive:true});
 {const mo=new Date().getMonth();if(mo===11||mo===0){const sn=document.createElement("div");sn.id="snowG";sn.setAttribute("aria-hidden","true");for(let i=0;i<26;i++){const f=document.createElement("span");f.textContent=["❄","✦","·"][i%3];f.style.left=(Math.random()*100)+"%";f.style.animationDuration=(8+Math.random()*11)+"s";f.style.animationDelay=(-Math.random()*16)+"s";f.style.fontSize=(8+Math.random()*10)+"px";sn.appendChild(f)}document.body.appendChild(sn)}}
+
+/* DESKTOP RAILS: живые данные + навигация */
+function railDraw(){
+  try{const el=$("railOnline");if(el){const c=onlineCount();el.textContent=c?c+" чел.":"—"}}
+  catch(e){}
+  try{
+    const box=$("railTop");
+    if(box&&typeof activityRows!=="undefined"){
+      const totals=new Map();
+      (activityRows||[]).forEach(r=>{
+        if(!r||!r.uid)return;
+        let a=totals.get(r.uid);
+        if(!a){a={name:r.name||"Участник",xp:0,vis:0};totals.set(r.uid,a)}
+        if(r.kind==="visit")a.vis++;
+        if(r.kind==="action")a.xp+=Number(r.points)||0;
+      });
+      const top=[...totals.values()].sort((a,b)=>b.xp-a.xp||b.vis-a.vis).slice(0,3);
+      box.innerHTML=top.length?top.map((a,i)=>'<div class="dr-rank"><b>'+(i===0?"🥇":i===1?"🥈":"🥉")+'</b><span>'+esc(String(a.name).slice(0,14))+'</span><b class="dr-xp">'+a.xp+' XP</b></div>').join(""):'<p class="dr-mut">Топ появится, когда все начнут активничать ✨</p>';
+    }
+  }catch(e){}
+}
+try{
+  document.querySelectorAll("#deskNav .dn-item,#deskNav .dn-giftbtn,#deskRail [data-t]").forEach(b=>{
+    b.addEventListener("click",()=>{try{go(b.dataset.t,b.dataset.s||"")}catch(e){}});
+  });
+  railDraw();
+  setInterval(railDraw,20000);
+  /* синк активного пункта левого меню */
+  {const _goDesk=go;
+   go=function(t,s){_goDesk(t,s);
+     try{document.querySelectorAll("#deskNav .dn-item").forEach(b=>b.classList.toggle("on",b.dataset.t===t))}catch(e){}};
+   const _cur=((document.querySelector(".tab.on")||{}).id||"home").replace(/^t-/,"");
+   document.querySelectorAll("#deskNav .dn-item").forEach(b=>b.classList.toggle("on",b.dataset.t===_cur));
+  }
+}catch(e){}
 {let n=0;$("brand").onclick=e=>{n++;if(n===5){n=0;confetti(e.clientX,e.clientY);toast("🎉 Секрет найден!");xp(25);unlock("secret")}}}
 $("theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="light"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:light)").matches);r.dataset.theme=d?"dark":"light";LS.s("theme",r.dataset.theme)};
 {const t=LS.g("theme",null);if(t)document.documentElement.dataset.theme=t}
