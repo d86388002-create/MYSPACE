@@ -256,22 +256,51 @@ h1 em,.grad{background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac3));ba
 .mm{aspect-ratio:1;border-radius:14px;border:1px solid var(--ln);background:var(--card2);font-size:30px;display:grid;place-items:center;transition:background .2s,border-color .2s}
 .mm span{opacity:0;transition:opacity .2s}.mm.up,.mm.ok{background:var(--card)}.mm.up span,.mm.ok span{opacity:1}.mm.ok{border-color:#3ddc97}
 .sticky .rx{justify-content:flex-start;margin-top:10px}
-#splash{overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#1a1923 0%,#09090c 68%);color:#f0eee9}
+#splash{overflow:hidden;background:radial-gradient(ellipse at 50% 108%,#3b1585 0%,transparent 55%),radial-gradient(ellipse at 50% -12%,#2a0f5e 0%,transparent 48%),linear-gradient(#0c0620,#080512);color:#f2eeff}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%}
-.sp-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px;width:min(420px,100%)}
-.sp-logo{font-weight:800;letter-spacing:.32em;margin-right:-.32em;font-size:clamp(22px,7vw,34px);color:#c4b5fd;text-shadow:0 0 28px rgba(196,181,253,.45)}
-.sp-log{align-self:stretch;min-height:104px;text-align:left;font:13px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;color:#a9a3c9}
+.sp-aurora{position:absolute;inset:0;pointer-events:none;overflow:hidden;filter:blur(46px);opacity:.55}
+.sp-aurora i{position:absolute;border-radius:50%;animation:spAur 14s ease-in-out infinite alternate}
+.sp-aurora i:nth-child(1){width:70vmax;height:44vmax;left:-18vmax;top:-14vmax;background:radial-gradient(circle,#7c3aedcc,transparent 65%)}
+.sp-aurora i:nth-child(2){width:66vmax;height:42vmax;right:-20vmax;top:8vmax;background:radial-gradient(circle,#c026d3aa,transparent 65%);animation-delay:-5s}
+.sp-aurora i:nth-child(3){width:52vmax;height:36vmax;left:14vmax;bottom:-16vmax;background:radial-gradient(circle,#22d3ee66,transparent 65%);animation-delay:-9s}
+@keyframes spAur{to{transform:translate(6vmax,4vmax) scale(1.14)}}
+.sp-snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.sp-snow span{position:absolute;top:-16px;color:#d9c6ff;opacity:.7;animation:spFall linear infinite;text-shadow:0 0 8px #9a4cff}
+@keyframes spFall{to{transform:translateY(112vh) rotate(260deg)}}
+.sp-box{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 18px 96px;width:min(100%,560px);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch}
+.sp-crown{position:relative;font-size:clamp(58px,13vw,92px);line-height:1;color:#e9d5ff;filter:drop-shadow(0 0 22px #a855f7);animation:spFloat 3.4s ease-in-out infinite}
+.sp-crown:after{content:"";position:absolute;left:50%;top:56%;width:156%;height:32%;transform:translate(-50%,-50%) rotate(-14deg);border:2px solid #c084fccc;border-radius:50%;box-shadow:0 0 16px #a855f7,inset 0 0 12px #a855f788;animation:spOrb 9s linear infinite}
+@keyframes spFloat{50%{transform:translateY(-9px)}}
+@keyframes spOrb{to{transform:translate(-50%,-50%) rotate(346deg)}}
+.sp-logo{font-weight:950;font-style:italic;letter-spacing:-.04em;font-size:clamp(44px,11vw,76px);background:linear-gradient(120deg,#fff 12%,#d8bfff 44%,#a66cff 66%,#fff);background-size:240%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:spGlint 5s linear infinite}
+@keyframes spGlint{to{background-position:240%}}
+.sp-tag{font-family:Georgia,serif;font-style:italic;font-size:clamp(16px,4vw,23px);color:#d8a8ff;margin-top:-6px}
+.sp-log{align-self:stretch;min-height:74px;text-align:left;font:12px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:#a9a3c9;max-width:340px;margin:0 auto}
 .sp-log .cur::after{content:"▍";animation:blink 1s infinite}
-.sp-ring{position:relative;width:128px;height:128px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#c4b5fd;opacity:0;pointer-events:none;transition:opacity .7s;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.sp-ring.on{opacity:1;pointer-events:auto;animation:spb 2.4s ease-in-out infinite}
-@keyframes spb{50%{transform:scale(1.06)}}
-.sp-ring:active{animation:none;transform:scale(.95)}
-.sp-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.sp-ring circle{fill:none;stroke-width:3}.sp-ring .bg{stroke:rgba(232,224,210,.18)}
-.sp-ring .fg{stroke:#c4b5fd;stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:327}
-.sp-hint{font-size:13px;color:#a9a3c9;min-height:20px;opacity:0;transition:opacity .6s}.sp-hint.on{opacity:1}
-.sp-skip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));font-size:13px;color:#8d897f;padding:8px 14px}
-.sp-bloom{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 56%,rgba(255,246,226,.95),rgba(196,181,253,.5) 16%,transparent 42%)}
+.sp-card{width:min(100%,460px);padding:20px;border:1px solid #a855f7aa;border-radius:26px;background:rgba(16,9,35,.82);box-shadow:0 0 46px #7c2bdd4d,inset 0 0 26px #9b42ff1f;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);animation:spRise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spRise{from{opacity:0;transform:translateY(18px)}}
+.sp-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px 16px;margin:8px 0;border-radius:16px;border:1px solid #8d40ff99;background:linear-gradient(110deg,#1d1040,#160b30);font-weight:750;font-size:16.5px;transition:.2s;color:#fff}
+.sp-btn span{font-size:22px}
+.sp-btn b{margin-left:auto;font-size:22px;line-height:1}
+.sp-btn:active{transform:scale(.98)}
+.sp-tg{border-color:#39bfff88}.sp-tg span{color:#39bfff}
+.sp-tg:hover{box-shadow:0 8px 26px #39bfff33;border-color:#7dd6ff}
+.sp-go{background:linear-gradient(110deg,#7c3aed,#a855f7);border-color:#d8bfff;box-shadow:0 8px 30px #8b5cf666;font-size:17.5px}
+.sp-go:hover{box-shadow:0 10px 34px #a855f7aa;transform:translateY(-2px)}
+#splash.ready .sp-go{animation:spPulse 2.2s ease-in-out infinite}
+@keyframes spPulse{50%{box-shadow:0 8px 38px #c084fcbb}}
+.sp-or{display:flex;gap:12px;align-items:center;color:#a99ac5;font-size:13px;margin:6px 0}
+.sp-or:before,.sp-or:after{content:"";height:1px;flex:1;background:#5c367e}
+.sp-join{font-size:14px;line-height:1.55;color:#c4b5df;margin:14px 0 0}.sp-join span{color:#bd4cff}
+.sp-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sp-chips span{font-size:12px;padding:7px 12px;border-radius:99px;border:1px solid #6d35aa88;background:#160d2cbb;color:#d8c6f5}
+.sp-tiles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sp-tile{width:86px;padding:12px 6px;border-radius:18px;border:1px solid #54228a88;background:#100a25bb;color:#d8baff;transition:.2s}
+.sp-tile b{display:block;font-size:23px;margin-bottom:5px}
+.sp-tile:hover{border-color:#a855f7;box-shadow:0 0 16px #8b5cf655;transform:translateY(-3px)}
+.sp-foot{font-size:11.5px;letter-spacing:.24em;color:#ad8ad2;text-align:center;line-height:1.9}
+.sp-skip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));font-size:13px;color:#8d897f;padding:8px 14px;z-index:4}
+.sp-bloom{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 56%,rgba(240,232,255,.95),rgba(168,85,247,.5) 16%,transparent 42%)}
 #splash.go{opacity:0;transform:scale(1.35);transition:opacity .9s ease-in .25s,transform 1.15s ease-in;pointer-events:none}
 #splash.go .sp-bloom{animation:bloom 1.1s ease-out forwards}
 @keyframes bloom{0%{opacity:0;transform:scale(.2)}30%{opacity:1}100%{opacity:0;transform:scale(3.2)}}
@@ -1133,6 +1162,14 @@ body::before{
 #maintM h2{margin:10px 0 6px;font-size:26px;background:linear-gradient(90deg,#fff,var(--tx));-webkit-background-clip:text;background-clip:text;color:transparent}
 .maint-sub{color:var(--mu);font-size:14px;margin:0 auto;max-width:300px}
 .maint-cd{margin-top:22px;font-size:56px;font-weight:900;letter-spacing:4px;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#a78bfa,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(139,92,246,.55))}
+/* NEON GLAM — неон-свечение интерфейса */
+#snowG{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden}
+#snowG span{position:absolute;top:-16px;color:#d9c6ff;opacity:.55;animation:spFall linear infinite;text-shadow:0 0 8px #9a4cff}
+body:has(#splash) #snowG{display:none}
+#tabbar{border-top-color:rgba(167,139,250,.35);box-shadow:0 -6px 26px rgba(139,92,246,.22)}
+.modal .sheet{border-color:rgba(167,139,250,.45);box-shadow:0 0 44px rgba(139,92,246,.3)}
+.btn{box-shadow:0 8px 24px -10px var(--ac),0 0 18px rgba(139,92,246,.28)}
+.card{border-color:rgba(167,139,250,.3)}
 .maint-lbl{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mu);margin-top:4px}
 .maint-tip{margin-top:26px;display:inline-block;padding:10px 18px;border-radius:99px;background:var(--card);border:1px solid var(--ln);font-size:13px;color:var(--tx);animation:in .5s both}
 </style>
@@ -2404,6 +2441,7 @@ $("wBtn").onclick=()=>{const last=LS.g("wheelAt",0),wait=3*3600e3-(Date.now()-la
 /* ---------- украшения + жизнь ---------- */
 
 addEventListener("scroll",()=>{const h=document.documentElement;$("pbar").style.transform="scaleX("+(h.scrollTop/((h.scrollHeight-h.clientHeight)||1))+")"},{passive:true});
+{const mo=new Date().getMonth();if(mo===11||mo===0){const sn=document.createElement("div");sn.id="snowG";sn.setAttribute("aria-hidden","true");for(let i=0;i<26;i++){const f=document.createElement("span");f.textContent=["❄","✦","·"][i%3];f.style.left=(Math.random()*100)+"%";f.style.animationDuration=(8+Math.random()*11)+"s";f.style.animationDelay=(-Math.random()*16)+"s";f.style.fontSize=(8+Math.random()*10)+"px";sn.appendChild(f)}document.body.appendChild(sn)}}
 {let n=0;$("brand").onclick=e=>{n++;if(n===5){n=0;confetti(e.clientX,e.clientY);toast("🎉 Секрет найден!");xp(25);unlock("secret")}}}
 $("theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="light"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:light)").matches);r.dataset.theme=d?"dark":"light";LS.s("theme",r.dataset.theme)};
 {const t=LS.g("theme",null);if(t)document.documentElement.dataset.theme=t}
@@ -2411,9 +2449,10 @@ let showSplash=true;try{showSplash=!sessionStorage.getItem("splash")}catch(e){}
 if(showSplash){
   const rm=matchMedia("(prefers-reduced-motion: reduce)").matches,s=document.createElement("div");
   s.id="splash";s.setAttribute("role","dialog");s.setAttribute("aria-label","Вход в MYSPACE");
-  s.innerHTML='<canvas id="spC" aria-hidden="true"></canvas><div class="sp-box"><div class="sp-logo">✦ '+esc(C.brand)+'</div><div class="sp-log" id="spLog" aria-live="polite"></div><button class="sp-ring" id="spRing" type="button" aria-label="Удерживай, чтобы войти"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="spFg" cx="60" cy="60" r="52"/></svg><span aria-hidden="true">✦</span></button><div class="sp-hint" id="spHint"></div></div><div class="sp-bloom"></div><button class="sp-skip" id="spSkip" type="button">Пропустить</button>';
+  s.innerHTML='<canvas id="spC" aria-hidden="true"></canvas><div class="sp-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="sp-box"><div class="sp-crown" aria-hidden="true">♛</div><div class="sp-logo">'+esc(C.brand)+'</div><div class="sp-tag">Больше, чем просто чат ♡</div><div class="sp-log" id="spLog" aria-live="polite"></div><div class="sp-card"><button class="sp-btn sp-tg" id="spTg" type="button"><span>✈</span> Вход через Telegram</button><div class="sp-or">или</div><button class="sp-btn sp-go" id="spEnter" type="button">👤 Войти на сайт <b>›</b></button><p class="sp-join">Присоединяйся к нашей большой семье MYSPACE! <span>♥</span></p></div><div class="sp-chips"><span>🔥 серия</span><span>🪙 монеты</span><span>+2 XP за сообщение</span></div><div class="sp-tiles"><button class="sp-tile" data-st="chat" type="button"><b>💬</b>Чаты</button><button class="sp-tile" data-st="play" type="button"><b>🎮</b>Игры</button><button class="sp-tile" data-st="people" type="button"><b>👥</b>Друзья</button><button class="sp-tile" data-st="play" data-sub="shop" type="button"><b>🎁</b>Подарки</button><button class="sp-tile" data-st="home" type="button"><b>⭐</b>События</button></div><div class="sp-foot">♛ MYSPACE 2027<br>Создавай. Общайся. Играй. 💜</div></div><div class="sp-snow" aria-hidden="true"></div><button class="sp-skip" id="spSkip" type="button">Пропустить</button>';
   document.body.appendChild(s);document.documentElement.style.overflow="hidden";
-  let hold=false,full=false,done=false,gone=false,prog=0,speed=.35,last=performance.now();
+  {const sn=s.querySelector(".sp-snow");for(let i=0;i<30;i++){const f=document.createElement("span");f.textContent=["❄","✦","·"][i%3];f.style.left=(Math.random()*100)+"%";f.style.animationDuration=(7+Math.random()*11)+"s";f.style.animationDelay=(-Math.random()*18)+"s";f.style.fontSize=(8+Math.random()*12)+"px";sn.appendChild(f)}}
+  let done=false,gone=false,speed=.35,last=performance.now();
   const cv=$("spC"),cx=cv.getContext("2d"),stars=[],dpr=Math.min(devicePixelRatio||1,2);
   const mk=z=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:z==null?Math.random():z});
   for(let i=0;i<150;i++)stars.push(mk());
@@ -2421,30 +2460,27 @@ if(showSplash){
   function enter(){if(done)return;done=true;try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
     try{window.__stopIntroMusic&&window.__stopIntroMusic()}catch(e){}
     try{sessionStorage.setItem("splash","1")}catch(e){}
-    s.classList.add("go");document.body.classList.add("arrive");document.documentElement.style.overflow="";setTimeout(()=>{gone=true;removeEventListener("resize",size);s.remove()},1250);setTimeout(()=>document.body.classList.remove("arrive"),2300)}
+    s.classList.add("go");document.body.classList.add("arrive");document.documentElement.style.overflow="";setTimeout(()=>{gone=true;removeEventListener("resize",size);s.remove()},1250);setTimeout(()=>document.body.classList.remove("arrive"),2300);
+    const pd=window.__pendTab;window.__pendTab=null;if(pd)setTimeout(()=>{try{go(pd[0],pd[1])}catch(e){}},1450)}
   function frame(now){if(gone)return;const dt=Math.min(50,now-last);last=now;
-    speed+=((done?9:hold?5.5:.35)-speed)*.06;prog=hold?Math.min(1,prog+dt/1300):Math.max(0,prog-dt/700);
-    $("spFg").style.strokeDashoffset=327*(1-prog);
+    speed+=((done?9:.35)-speed)*.06;
     const W=cv.width,H=cv.height,k=W*.22,dz=speed*.004;cx.clearRect(0,0,W,H);
     for(const st of stars){st.z-=dz;if(st.z<=.03){Object.assign(st,mk(1));continue}
       const x=W/2+st.x/st.z*k,y=H/2+st.y/st.z*k,px=W/2+st.x/(st.z+dz*2.5)*k,py=H/2+st.y/(st.z+dz*2.5)*k;
-      cx.strokeStyle="rgba(232,224,210,"+Math.min(1,(1-st.z)*1.2)+")";cx.lineWidth=(1-st.z)*2.2*dpr;cx.beginPath();cx.moveTo(px,py);cx.lineTo(x,y);cx.stroke()}
-    if(prog>=1&&!done){if(!hold)enter();else if(!full){full=true;hint.textContent="Отпусти — и ты внутри ✦"}}requestAnimationFrame(frame)}
-  const ring=$("spRing"),hint=$("spHint"),log=$("spLog");
-  const on=()=>{if(!done)hold=true},off=()=>{hold=false;if(full&&!done)enter()};
-  if(!rm){requestAnimationFrame(frame);
-    ring.addEventListener("pointerdown",e=>{e.preventDefault();on()});["pointerup","pointerleave","pointercancel"].forEach(t=>ring.addEventListener(t,off));
-    ring.addEventListener("contextmenu",e=>e.preventDefault());
-    ring.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();on()}});ring.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")off()})}
-  else{cv.style.display="none";ring.addEventListener("click",enter)}
+      cx.strokeStyle="rgba(226,221,255,"+Math.min(1,(1-st.z)*1.2)+")";cx.lineWidth=(1-st.z)*2.2*dpr;cx.beginPath();cx.moveTo(px,py);cx.lineTo(x,y);cx.stroke()}
+    requestAnimationFrame(frame)}
+  const log=$("spLog");
+  if(!rm)requestAnimationFrame(frame);else cv.style.display="none";
   $("spSkip").onclick=enter;
+  $("spEnter").onclick=enter;
+  $("spTg").onclick=()=>{if(user){toast("Ты уже внутри ✦");enter()}else{enter();setTimeout(()=>{try{openSheet()}catch(e){}},1450)}};
+  s.querySelectorAll(".sp-tile").forEach(b=>b.onclick=()=>{window.__pendTab=[b.dataset.st,b.dataset.sub||undefined];enter()});
   const first=user?String(user.name||"").split(" ")[0]:"";
   const lines=["> устанавливаем связь…","> люди на месте: "+(C.admins.length+C.friends.length),(window.__hol?"> загружаем праздник: "+window.__hol.h.n+" "+window.__hol.h.e+"… 100%":"> загружаем уют… 100%"),first?"> узнали тебя, "+first:"> новый гость — добро пожаловать"];
   const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   (async()=>{for(const t of lines){if(done)return;const d=document.createElement("div");d.className="cur";log.appendChild(d);
       if(rm){d.textContent=t}else{for(const ch of t){if(done)return;d.textContent+=ch;await sleep(24)}await sleep(260)}d.classList.remove("cur")}
-    if(done)return;ring.classList.add("on");hint.classList.add("on");hint.textContent=rm?"Нажми, чтобы войти":"Удерживай, чтобы войти";ring.setAttribute("aria-label",hint.textContent);
-    if(!rm)setTimeout(()=>{if(!done&&prog===0)hint.textContent="Держи палец на кольце"},6000)})()
+    if(done)return;s.classList.add("ready")})()
 }
 
 
