@@ -28,7 +28,7 @@ a{color:inherit}
 .aurora i:nth-child(1){background:var(--ac);top:-20vmax;left:-15vmax}
 .aurora i:nth-child(2){background:var(--ac2);bottom:-20vmax;right:-15vmax;animation-delay:-7s}
 .aurora i:nth-child(3){background:var(--ac3);top:30%;left:35%;width:35vmax;height:35vmax;opacity:.2;animation-delay:-12s}
-.aurora::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,7,20,.52),rgba(9,7,20,.72)),url("assets/site-bg.jpg") center/cover no-repeat;opacity:0;transition:opacity .5s}
+.aurora::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,7,20,.52),rgba(9,7,20,.72)),url("assets/site-bg.webp") center/cover no-repeat;opacity:0;transition:opacity .5s}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .aurora::before{opacity:1}}
 :root[data-theme=dark] .aurora::before{opacity:1}
 @keyframes fl{to{transform:translate(9vmax,7vmax) scale(1.2)}}
@@ -292,7 +292,7 @@ h1 em,.grad{background:linear-gradient(90deg,var(--ac),var(--ac2),var(--ac3));ba
 .mm{aspect-ratio:1;border-radius:14px;border:1px solid var(--ln);background:var(--card2);font-size:30px;display:grid;place-items:center;transition:background .2s,border-color .2s}
 .mm span{opacity:0;transition:opacity .2s}.mm.up,.mm.ok{background:var(--card)}.mm.up span,.mm.ok span{opacity:1}.mm.ok{border-color:#3ddc97}
 .sticky .rx{justify-content:flex-start;margin-top:10px}
-#splash{overflow:hidden;background:url("assets/splash-bg.jpg") center/cover no-repeat,radial-gradient(ellipse at 50% 108%,#3b1585 0%,transparent 55%),radial-gradient(ellipse at 50% -12%,#2a0f5e 0%,transparent 48%),linear-gradient(#0c0620,#080512);color:#f2eeff}
+#splash{overflow:hidden;background:url("assets/splash-bg.webp") center/cover no-repeat,radial-gradient(ellipse at 50% 108%,#3b1585 0%,transparent 55%),radial-gradient(ellipse at 50% -12%,#2a0f5e 0%,transparent 48%),linear-gradient(#0c0620,#080512);color:#f2eeff}
 #splash::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,4,20,.12),rgba(8,4,20,.42) 44%,rgba(8,4,20,.8));z-index:1;pointer-events:none}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%}
 .sp-aurora{position:absolute;inset:0;pointer-events:none;overflow:hidden;filter:blur(46px);opacity:.55}
