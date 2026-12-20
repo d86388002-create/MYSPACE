@@ -787,7 +787,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </section>
 
 <!-- ПРАВИЛА -->
-<section class="tab" id="t-rules">
+<section class="tab" id="t-rules"></section><template id="tpl-t-rules">
   <div class="tag">Community guidelines</div><h2>Правила чата 📜</h2>
   <div class="seg" data-g="rules"><button data-p="r" class="on">Правила</button><button data-p="new">Новичкам</button><button data-p="safe">Безопасность</button><button data-p="steps">Нарушения</button><button data-p="adm">Админам</button><button data-p="story">✦ История</button></div>
   <div class="pane on" data-g="rules" data-p="r"><p class="sub" style="margin-top:12px">Нажимай на правило, когда прочитал и понял. Все 7 дадут бейдж «Знаток правил».</p><div class="bar"><i id="rBar"></i></div><div class="msg" id="rCnt"></div><div class="grid" id="rulesGrid"></div><div class="note">🌱 <b>Создаём атмосферу вместе.</b> Правила нужны, чтобы всем было безопасно и приятно. За каждым сообщением — человек. Обновлено: <span id="upd"></span>.</div></div>
@@ -818,10 +818,10 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <p class="about-last">Спасибо каждому, кто стал частью этой истории. 💜</p>
   </div>
   </div>
-</section>
+</template>
 
 <!-- ЛЮДИ -->
-<section class="tab" id="t-people">
+<section class="tab" id="t-people"></section><template id="tpl-t-people">
   <div class="tag">Our people</div><h2>Люди сообщества 👥</h2>
   <div class="seg" data-g="people"><button data-p="team" class="on">👑 Команда</button><button data-p="members">🔎 Участники</button><button data-p="me">👤 Профиль</button><button data-p="faq">❓ Вопросы</button><button data-p="letter">✉️ Письмо</button><button data-p="report">🚩 Жалоба</button></div>
   <div class="pane on" data-g="people" data-p="team">
@@ -888,10 +888,10 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <div class="note">Важно: скрытие кнопок в интерфейсе — не защита. Реальные права модерации должны быть закреплены правилами Firebase и серверной проверкой.</div>
   </div>
 
-</section>
+</template>
 
 <!-- ВОСПОМИНАНИЯ -->
-<section class="tab" id="t-photos">
+<section class="tab" id="t-photos"></section><template id="tpl-t-photos">
   <div class="tag">Memories</div><h2>Воспоминания 📸</h2>
   <p class="sub">Общий альбом чата. Добавляй фото — их увидят все. Можно писать, что за момент.</p>
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0">
@@ -900,7 +900,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   </div>
   <div class="msg" id="memCnt"></div>
   <div class="grid pgrid" id="memGrid"></div>
-</section>
+</template>
 
 <!-- ЛЕНТА -->
 <section class="tab" id="t-feed">
@@ -958,7 +958,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 </section>
 
 <!-- ИГРАТЬ -->
-<section class="tab" id="t-play">
+<section class="tab" id="t-play"></section><template id="tpl-t-play">
   <div class="tag">Play together</div><h2>Играть 🎮</h2>
   <div class="seg" data-g="play"><button data-p="game" class="on">🥨 Игра</button><button data-p="polls">🗳️ Опросы</button><button data-p="quiz">🧠 Викторина</button><button data-p="wheel">🎡 Колесо</button><button data-p="memo">🧩 Мемори</button></div>
   <div class="pane on" data-g="play" data-p="game">
@@ -978,14 +978,14 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   <div class="pane" data-g="play" data-p="quiz"><div class="card" id="qBox" style="margin-top:14px"></div></div>
   <div class="pane" data-g="play" data-p="wheel"><div class="card center" style="margin-top:14px"><small>КОЛЕСО СУДЬБЫ</small><div class="wheel" id="wRes">🎡 Крутни и узнай!</div><button class="btn" id="wBtn">Крутить</button><div class="msg" id="wCd"></div></div></div>
   <div class="pane" data-g="play" data-p="memo"><div class="card" style="margin-top:14px"><div class="ghud"><span>Ходы: <b id="mmMoves">0</b></span><span>Рекорд: <b id="mmBest">–</b></span></div><div class="mmgrid" id="mmGrid"></div><button class="btn" id="mmNew">Новая игра</button><div class="msg" id="mmMsg"></div></div></div>
-</section>
+</template>
 
 <!-- СООБЩЕСТВО: профили, поиск, уведомления и модерация -->
 
 
 
 <!-- АДМИН-ПАНЕЛЬ (отдельная вкладка, вход по секретному коду) -->
-<section class="tab" id="t-admin">
+<section class="tab" id="t-admin"></section><template id="tpl-t-admin">
   <div class="adm-hero"><div class="adm-kicker">MYSPACE · PRIVATE ACCESS</div><h2>Control Center</h2><p>Закрытое пространство управления сообществом. Доступ открывается персональным ником.</p><span class="adm-role">✦ ADMINISTRATOR SPACE</span></div>
   <div class="adm-gate" id="admGate">
     <div class="adm-emblem">🛡</div><div class="adm-kicker">SECURE IDENTITY GATE</div><h2>Добро пожаловать</h2>
@@ -1049,7 +1049,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <div class="note">Важно: назначение прав через HTML/JavaScript не является защищённой серверной системой. Для настоящего управления ролями нужна серверная авторизация и правила Firebase.</div>
     </div>
   </div>
-</section>
+</template>
 
 
 
@@ -1064,7 +1064,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   <small style="display:block;margin-top:16px">ВОПРОС АДМИНАМ · ВЫБЕРИ, КОМУ НАПИСАТЬ</small>
   <div class="fchips" id="footAdm"></div>
 </footer>
-<section class="tab" id="t-ai">
+<section class="tab" id="t-ai"></section><template id="tpl-t-ai">
   <div class="center" style="margin:20px 0 18px"><div class="tag">ИИ-ПОМОЩНИК</div><h2>🤖 ИИ-помощник</h2><p class="sub">Друг для новичков, советчик для своих и глаза администрации. Спроси что угодно — он поймёт.</p></div>
   <div class="card" style="display:flex;flex-direction:column;padding:0;overflow:hidden">
     <div id="aiChat" style="display:flex;flex-direction:column;gap:8px;min-height:220px;max-height:52vh;overflow-y:auto;padding:16px;scroll-behavior:smooth"></div>
@@ -1081,10 +1081,10 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     <div>🛡 <b>Помогать админам</b> — сам находит мат, оскорбления и спам в чате и на стене.</div>
     <div>🤖 <b>Отвечать за тебя</b> — если ты занят, ответит в чате вместо тебя (кнопка в чате).</div>
   </div></div>
-</section>
+</template>
 
 <!-- ===== ДОБРЫЕ НОВОСТИ ===== -->
-<section class="tab" id="t-goodnews">
+<section class="tab" id="t-goodnews"></section><template id="tpl-t-goodnews">
   <div class="center" style="margin:20px 0 18px"><div class="tag">ДОБРЫЕ НОВОСТИ</div><h2>🌍 Добрые новости мира</h2><p class="sub">Хорошие новости со всего света, переведённые на русский. Добавляй свои — они сохранятся у тебя на устройстве.</p></div>
 
   <div class="card"><small>НОВОСТИ СЕГОДНЯ</small><div id="goodNewsGrid" style="display:grid;gap:12px;margin-top:12px"></div></div>
@@ -1100,10 +1100,10 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <div id="gnMsg" style="font-size:13px;color:var(--ac);margin-top:6px"></div>
     </form>
   </div>
-</section>
+</template>
 
 <!-- ===== ПОМОЧЬ ПЛАНЕТЕ ===== -->
-<section class="tab" id="t-help">
+<section class="tab" id="t-help"></section><template id="tpl-t-help">
   <div class="center" style="margin:20px 0 18px"><div class="tag">ПОМОЩЬ ПЛАНЕТЕ</div><h2>💚 Помочь планете и людям</h2><p class="sub">Фонды, способы помочь и сбор средств внутри сообщества. Каждое действие важно.</p></div>
 
   <div class="card"><small>ПРОВЕРЕННЫЕ ФОНДЫ</small><p class="muted" style="margin:6px 0 12px">Переходи по ссылкам — помощь идёт напрямую в фонд.</p><div id="fundGrid" style="display:grid;gap:12px"></div></div>
@@ -1127,7 +1127,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
     </form>
     <div id="helpFundsList" style="margin-top:12px"></div>
   </div>
-</section>
+</template>
 
 <style>.aiB{max-width:88%;padding:10px 14px;border-radius:16px;border:1px solid var(--ln);background:var(--card);word-wrap:break-word}.aiB.me{align-self:flex-end;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}.aiQ{padding:8px 14px;border-radius:99px;border:1px solid var(--ln);background:var(--card);font-size:14px;font-weight:600;cursor:pointer;color:inherit}
 .cb{display:flex;gap:8px;align-items:flex-end;max-width:85%;animation:in .35s both}
@@ -1259,6 +1259,7 @@ body:has(#splash) #snowG{display:none}
 </style>
 <script>
 (function(){
+function aiInit(){if(!document.getElementById("aiChat"))return;
 var chat=document.getElementById("aiChat"),qs=document.getElementById("aiQs"),form=document.getElementById("aiForm"),inp=document.getElementById("aiIn");
 function who(){try{return String((typeof user!=="undefined"&&user&&(user.name||user.username))||"гость").split(" ")[0]}catch(e){return"гость"}}
 function add(c,t){var d=document.createElement("div");d.className="aiB "+c;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
@@ -1403,6 +1404,8 @@ try{
   ks.onclick=function(){var v=(ki.value||"").trim();try{v?localStorage.setItem("aiKey",v):localStorage.removeItem("aiKey")}catch(e){};if(v){ki.value="";km.textContent="Ключ сохранён ✓ ИИ отвечает через Gemini";toast("Ключ сохранён — ИИ подключён к Gemini ✨")}else{km.textContent="ИИ работает без ключа — несколько бесплатных каналов. Ключ Gemini (если доступен) необязателен; хранится только на этом устройстве.";toast("Ключ удалён")}}
 }catch(e){}
 window.aiLive=function(q,noHist){q=String(q||"");if(blocked(q))return Promise.resolve(REFUSE[Math.floor(Math.random()*REFUSE.length)]);return aiReal(q,noHist===undefined?1:noHist)};
+}
+window.__aiInit=aiInit;aiInit();
 })();
 </script>
 <script>
@@ -1412,11 +1415,16 @@ function hash(t){var h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;r
 function day(){return new Date().toLocaleDateString("sv")}
 function who(){try{return String((typeof user!=="undefined"&&user&&(user.username||user.name))||"гость")}catch(e){return"гость"}}
 function boom(){try{if(typeof confetti==="function")confetti(innerWidth/2,innerHeight*.4,["🥠","✨","⭐"])}catch(e){}}
-var out=document.getElementById("fcOut"),btn=document.getElementById("fcBtn");
-function show(t){out.textContent=t}
-var key="fortune_"+day()+"_"+who(),saved="";try{saved=localStorage.getItem(key)||""}catch(e){}
-if(saved){show(saved);btn.textContent="Печенье уже открыто ✓";btn.disabled=true}
-btn.onclick=function(){var t=P[hash(day()+who())%P.length];show(t);btn.textContent="Печенье уже открыто ✓";btn.disabled=true;boom();try{localStorage.setItem(key,t)}catch(e){}};
+var out=null,btn=null,key="",saved="";
+function show(t){if(out)out.textContent=t}
+function fcInit(){
+  out=document.getElementById("fcOut");btn=document.getElementById("fcBtn");
+  if(!out||!btn||btn.dataset.i)return;btn.dataset.i="1";
+  key="fortune_"+day()+"_"+who();saved="";try{saved=localStorage.getItem(key)||""}catch(e){}
+  if(saved){show(saved);btn.textContent="Печенье уже открыто ✓";btn.disabled=true}
+  btn.onclick=function(){var t=P[hash(day()+who())%P.length];show(t);btn.textContent="Печенье уже открыто ✓";btn.disabled=true;boom();try{localStorage.setItem(key,t)}catch(e){}};
+}
+window.__fcInit=fcInit;fcInit();
 })();
 </script>
 <div id="pwaBar" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:26;display:none;align-items:center;gap:8px;padding:6px 8px 6px 14px;border:1px solid var(--ln);border-radius:99px;background:var(--nav);backdrop-filter:blur(16px);font-size:14px;font-weight:700;max-width:92vw"><span id="pwaTxt">📲 Установи MYSPACE как приложение</span><button type="button" id="pwaGo" class="btn sm" style="margin:0">Установить</button><button type="button" id="pwaX" style="min-width:30px;height:30px;border-radius:10px;background:var(--card);border:1px solid var(--ln)">✕</button></div>
@@ -1435,14 +1443,14 @@ go.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.finally(function()
 document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{localStorage.setItem("pwa_dismissed","1")}catch(e){}};
 })();
 </script>
-<section class="tab" id="t-activity">
+<section class="tab" id="t-activity"></section><template id="tpl-t-activity">
   <div class="center" style="margin:20px 0 18px"><div class="tag">MYSPACE ACTIVE</div><h2>🏅 Самые активные</h2><p class="sub">Кто чаще заходит и участвует в жизни сайта. Баллы считаются за ежедневные визиты и полезные действия.</p></div>
   <div class="grid" id="activityStats"></div>
   <div class="card" style="margin-top:14px"><small>🏆 РЕЙТИНГ УЧАСТНИКОВ</small><div id="activityBoard" style="margin-top:10px"><p class="muted">Загружаем активность…</p></div><p class="muted" style="font-size:12px;margin-bottom:0">В рейтинг попадают участники, которые вошли через Telegram или по нику. Данные обновляются по мере активности.</p></div>
-</section>
+</template>
 
 <!-- РЕКЛАМНЫЕ БЛОКИ -->
-<section class="tab" id="t-ads">
+<section class="tab" id="t-ads"></section><template id="tpl-t-ads">
   <div class="center" style="margin:20px 0 18px"><div class="tag">РЕКЛАМА</div><h2>📢 Наши проекты</h2><p class="sub">Подписывайся и добавляй в мини-приложения Telegram.</p></div>
   <div class="grid" style="gap:12px">
     <a href="https://t.me/myspase2" target="_blank" rel="noopener" class="card ad-card" style="text-decoration:none;color:inherit;display:flex;flex-direction:column;align-items:center;padding:20px 14px;border:1px solid var(--ac);border-radius:18px;background:linear-gradient(135deg,rgba(155,123,255,.15),rgba(255,111,181,.1))">
@@ -1459,7 +1467,7 @@ document.getElementById("pwaX").onclick=function(){bar.style.display="none";try{
     </a>
   </div>
   <p class="center sub" style="margin-top:14px;font-size:12px">Реклама своих проектов. Без навязчивости, только для своих.</p>
-</section>
+</template>
 
 </main>
 
@@ -1693,6 +1701,7 @@ const WHEEL=["+10 XP ⭐","+20 XP ⭐","+30 XP 🌟","+5 XP","💌 Скажи к
 /* ====================================================== */
 
 const C=CONFIG,$=id=>document.getElementById(id),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const MB=[];function mb(fn){MB.push(fn);try{fn()}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const LS={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const tgl=h=>"https://t.me/"+String(h).replace(/^@/,"");
@@ -1907,7 +1916,7 @@ window.onTgAuth=async u=>{
   setUser({telegramId:String(u.id||""),name:[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||"Друг",username:u.username||"",photo:u.photo_url||"",verified});
 };
 function mountTg(){if(!C.tgBot||$("tgBox").dataset.tgM)return;try{$("tgBox").dataset.tgM="1"}catch(e){}const t=document.createElement("script");t.async=true;t.src="https://telegram.org/js/telegram-widget.js?22";t.dataset.telegramLogin=C.tgBot;t.dataset.size="large";t.dataset.radius="14";t.dataset.onauth="onTgAuth(user)";t.dataset.requestAccess="write";$("tgBox").appendChild(t)}
-let openSheet=()=>{try{ensureCol("gifts")}catch(e){}renderProfile();try{drawGiftsInProfile()}catch(e){};if(user){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide");syncProfileFields();}else{$("loginPane").classList.remove("hide");$("profEdit").classList.add("hide");}$("sheetM").classList.add("on")};
+let openSheet=()=>{try{ensureCol("gifts")}catch(e){}renderProfile();try{drawGiftsInProfile()}catch(e){};if(user){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide");syncProfileFields();}else{$("loginPane").classList.remove("hide");$("profEdit").classList.add("hide");};$("sheetM").classList.add("on")};
 $("me").onclick=openSheet;$("heroLogin").onclick=openSheet;$("sheetClose").onclick=()=>$("sheetM").classList.remove("on");
 $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
   if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){$("nickErr").textContent="Ник: 5–32 символа, латиница, цифры и _";return}
@@ -1918,7 +1927,8 @@ const TABS=["home","rules","people","photos","feed","chat","play","activity","ad
 $("admTab").addEventListener("click",()=>go("admin"));
 function canAdmin(){try{return isCommunityAdmin()&&adminPanelOpen()}catch(e){return false}}
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
-function go(t,sub){if(!TABS.includes(t))t="home";$$ (".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+function go(t,sub){if(!TABS.includes(t))t="home";
+  try{const tp=$("tpl-t-"+t);if(tp){const ph=$("t-"+t);if(ph){ph.dataset.m="1";ph.append(tp.content.cloneNode(true));}tp.remove();fillContent();fillWho();try{MB.forEach(f=>f())}catch(e){}try{const u=$("upd");if(u)u.textContent=C.updated}catch(e){}if(t==="people"){try{drawDirectory()}catch(e){}if(window.__letterInit)window.__letterInit()}if(t==="rules"&&window.__fcInit)window.__fcInit();if(t==="play"){if(window.__mmInit)window.__mmInit();if(window.__quizInit)window.__quizInit()}if(t==="admin")try{drawAdminDesk()}catch(e){}if(t==="ai"&&window.__aiInit)window.__aiInit()}}catch(e){}$$ (".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
   if(t==="goodnews")goodNewsRender();
   try{(LAZY_T[t]||[]).forEach(ensureCol)}catch(e){}
   try{(COL_REFIRE[t]||[]).forEach(c=>regs.filter(r=>r.col===c).forEach(r=>{try{r.cb(mergeLoc(r,r.cloud||view(r)))}catch(e){}}))}catch(e){}
@@ -2086,19 +2096,22 @@ function drawPolls(){
 const MOODS=[["😍","Любовь"],["🔥","Огонь"],["😎","Кайф"],["😴","Сон"],["😢","Грусть"]];
 function drawMood(){const cn=VC.mood||[],v=votedP("mood"),total=MOODS.reduce((a,_,i)=>a+(cn[i]||0),0);
   $("moodBox").innerHTML=MOODS.map((m,i)=>'<button data-i="'+i+'" class="'+(v===i?"mine":"")+'">'+m[0]+'<small>'+(v!==null&&total?Math.round((cn[i]||0)/total*100)+"%":m[1])+'</small></button>').join("")}
-$("moodBox").onclick=e=>{const b=e.target.closest("button");if(!b||votedP("mood")!==null)return;const i=+b.dataset.i;LS.s("vote_mood",i);(VC.mood=VC.mood||[])[i]=((VC.mood||[])[i]||0)+1;drawMood();confetti(e.clientX,e.clientY,[MOODS[i][0]]);xp(5);unlock("vote");vote("mood",i)};
+mb(()=>{const _b=$("moodBox");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=e=>{const b=e.target.closest("button");if(!b||votedP("mood")!==null)return;const i=+b.dataset.i;LS.s("vote_mood",i);(VC.mood=VC.mood||[])[i]=((VC.mood||[])[i]||0)+1;drawMood();confetti(e.clientX,e.clientY,[MOODS[i][0]]);xp(5);unlock("vote");vote("mood",i)};});
 watch("votes",{n:3000},list=>{VC={};list.forEach(x=>{if(typeof x.poll!=="string")return;(VC[x.poll]=VC[x.poll]||[])[x.opt]=((VC[x.poll]||[])[x.opt]||0)+1});if($("t-play").classList.contains("on")){drawPolls();drawMood();drawRx()}});
 
 /* ---------- отрисовка контента ---------- */
 const simple=(r,l)=>'<span class="ic">'+r[0]+'</span>'+(l?'<small>'+l+'</small>':"")+'<h3>'+esc(r[1])+'</h3><p>'+esc(r[2])+'</p>';
-const fill=(id,arr,fn)=>$(id).innerHTML=arr.map((r,i)=>'<div class="card">'+fn(r,i)+'</div>').join("");
+const fill=(id,arr,fn)=>{const e=$(id);if(e)e.innerHTML=arr.map((r,i)=>'<div class="card">'+fn(r,i)+'</div>').join("")};
 const PEOPLE={};
 const personCard=(k,e,n,role,h,txt,top)=>{PEOPLE[k]={e,n,role,h,txt};return '<div class="card person'+(top?" top":"")+'"><div class="av" data-open="'+k+'">'+esc(n.trim()[0].toUpperCase())+'<span>'+e+'</span></div><div class="nm">'+esc(n)+'</div><div class="role">'+esc(role)+'</div>'+(h?'<a class="btn alt" style="margin:6px 0;padding:7px 12px" href="'+tgl(h)+'" target="_blank" rel="noopener">✉️ Написать '+esc(h)+'</a>':'<span class="muted">Личный контакт пока не указан</span>')+'<p>'+esc(txt)+'</p>'+rxHTML(k)+'</div>'};
-$("admGrid").innerHTML=C.admins.map((r,i)=>personCard("m"+i,r[0],r[2],r[1].split(" · ")[1]||r[1],r[3],r[4],i<2)).join("");
-$("friGrid").innerHTML=C.friends.map((r,i)=>{const h=(r[2].match(/@\w+/)||[""])[0];return personCard("f"+i,r[0],r[1],r[2].split(" · ")[0],h,r[3])}).join("");
-$("achGrid").innerHTML=C.achievements.map((r,i)=>'<div class="card">'+simple(r,"ACHIEVEMENT "+String(i+1).padStart(2,"0"))+rxHTML("a"+i)+'</div>').join("");
+function fillContent(){try{
+const ag=$("admGrid");if(ag)ag.innerHTML=C.admins.map((r,i)=>personCard("m"+i,r[0],r[2],r[1].split(" · ")[1]||r[1],r[3],r[4],i<2)).join("");
+const fg=$("friGrid");if(fg)fg.innerHTML=C.friends.map((r,i)=>{const h=(r[2].match(/@\w+/)||[""])[0];return personCard("f"+i,r[0],r[1],r[2].split(" · ")[0],h,r[3])}).join("");
+const hg=$("achGrid");if(hg)hg.innerHTML=C.achievements.map((r,i)=>'<div class="card">'+simple(r,"ACHIEVEMENT "+String(i+1).padStart(2,"0"))+rxHTML("a"+i)+'</div>').join("");
 fill("revGrid",C.reviews,r=>'<span class="ic">'+r[0]+'</span><small>'+esc(r[1]).toUpperCase()+'</small><h3>'+esc(r[2])+'</h3><p>'+esc(r[3])+'</p>');
 fill("newGrid",C.newbies,r=>simple(r));fill("safeGrid",C.safety,r=>simple(r));fill("codeGrid",C.adminCode,r=>simple(r));fill("stepGrid",C.steps,r=>simple(r));fill("perkGrid",C.perks,r=>simple(r));
+}catch(e){}}
+fillContent();
 document.addEventListener("click",e=>{const a=e.target.closest("[data-open]");if(!a)return;confetti(e.clientX,e.clientY);const p=PEOPLE[a.dataset.open];
   $("detBox").innerHTML='<div class="av" style="cursor:default">'+esc(p.n.trim()[0].toUpperCase())+'<span>'+p.e+'</span></div><div class="nm">'+esc(p.n)+'</div><div class="role">'+esc(p.role)+'</div><p style="margin:10px 0 14px;color:var(--mu)">'+esc(p.txt)+'</p>'+(p.h?'<a class="btn" href="'+tgl(p.h)+'" target="_blank" rel="noopener">Написать в Telegram ↗</a>':"")+'<button class="btn alt" id="detX">Закрыть</button>';
   $("detM").classList.add("on");$("detX").onclick=()=>$("detM").classList.remove("on")});
@@ -2106,14 +2119,15 @@ $("detM").onclick=e=>{if(e.target===$("detM"))$("detM").classList.remove("on")};
 
 
 /* ---------- компактные таблицы: кто есть кто и где что ---------- */
-{const rows=C.admins.map((r,i)=>["m"+i,r[2],r[1].split(" · ")[1]||r[1],r[3]]).concat(C.friends.map((r,i)=>["f"+i,r[1],r[2].split(" · ")[0],(r[2].match(/@\w+/)||[""])[0]]).filter(f=>!(f[3]&&C.admins.some(a=>String(a[3]).toLowerCase()===f[3].toLowerCase()))));
+function fillWho(){try{const rows=C.admins.map((r,i)=>["m"+i,r[2],r[1].split(" · ")[1]||r[1],r[3]]).concat(C.friends.map((r,i)=>["f"+i,r[1],r[2].split(" · ")[0],(r[2].match(/@\w+/)||[""])[0]]).filter(f=>!(f[3]&&C.admins.some(a=>String(a[3]).toLowerCase()===f[3].toLowerCase()))));
   const html='<tr><th>Кто</th><th>Роль</th><th>Где</th></tr>'+rows.map(x=>'<tr><td><span class="nmc" data-open="'+x[0]+'"><span class="mini">'+esc(x[1].trim()[0].toUpperCase())+'</span>'+esc(x[1])+'</span></td><td><span class="pill">'+esc(x[2])+'</span></td><td>'+(x[3]?'<a href="'+tgl(x[3])+'" target="_blank" rel="noopener">'+esc(x[3])+'</a>':'<span class="dim">—</span>')+'</td></tr>').join("");
   $$(".who").forEach(t=>t.innerHTML=html);
   const WH=[["📜","Правила",C.rules.length+" правил, чек-лист","rules"],["👑","Команда и друзья",C.admins.length+" админов · "+C.friends.length+" друзей","people/team"],["🏆","Достижения",C.achievements.length+" историй","home/ach"],["📸","Воспоминания","фото чата","photos"],["🔎","Участники","профили и поиск","people/members"],["💌","Стена","пожелания","feed/wall"],["⭐","Отзывы","мнения","feed/rev"],["🗳️","Опросы","голосования","play/polls"],["🥨","Игра","рейтинг","play/game"],["🧠","Викторина","про чат","play/quiz"],["🎡","Колесо","раз в 3 часа","play/wheel"],["🏅","Активность","кто чаще заходит и участвует","activity"]];
-  $("whereTbl").innerHTML='<tr><th>Раздел</th><th>Что там</th><th></th></tr>'+WH.map(w=>'<tr><td>'+w[0]+' <b>'+w[1]+'</b></td><td class="dim">'+esc(w[2])+'</td><td><span class="lnk" style="cursor:pointer" data-go="'+w[3]+'">Открыть →</span></td></tr>').join("")}
+  const wt=$("whereTbl");if(wt)wt.innerHTML='<tr><th>Раздел</th><th>Что там</th><th></th></tr>'+WH.map(w=>'<tr><td>'+w[0]+' <b>'+w[1]+'</b></td><td class="dim">'+esc(w[2])+'</td><td><span class="lnk" style="cursor:pointer" data-go="'+w[3]+'">Открыть →</span></td></tr>').join("")}catch(e){}}
+fillWho();
 
 /* ---------- шапка, главная ---------- */
-document.title=C.brand+" — наш чат";$("brand").innerHTML="✦ "+esc(C.brand)+' <i class="htag">'+esc(C.tagline)+"</i>";$("heroTag").textContent=C.tagline;$("heroTitle").innerHTML=C.title;$("heroText").textContent=C.text;$("upd").textContent=C.updated;
+document.title=C.brand+" — наш чат";$("brand").innerHTML="✦ "+esc(C.brand)+' <i class="htag">'+esc(C.tagline)+"</i>";$("heroTag").textContent=C.tagline;$("heroTitle").innerHTML=C.title;$("heroText").textContent=C.text;if($("upd"))$("upd").textContent=C.updated;
 if(C.telegram){$("chatBtn").href=C.telegram;$("chatBtn").classList.remove("hide")}
 const TILES=[["📜","Правила","rules"],["👑","Команда","people/team"],["🏆","Достижения","home/ach"],["📸","Воспоминания","photos"],["🔎","Участники","people/members"],["💌","Стена","feed/wall"],["🗳️","Опросы","play/polls"],["🥨","Игра","play/game"],["🛍","Магазин","play/shop"],["✉️","Письмо","community/letter"],["🔔","Уведомления","community/notifications"],["🏅","Активность","activity"],["✦","Наша история","about"]];
 if($("tiles"))$("tiles").innerHTML=TILES.map(t=>'<button data-go="'+t[2]+'"><b>'+t[0]+'</b>'+t[1]+(t[2]==="community/notifications"?'<span class="notice-badge hide" data-notice-badge></span>':"")+'</button>').join("");
@@ -2156,9 +2170,9 @@ let rok=LS.g("rok",[]);
 let _rulesDrawn=false;function maybeDrawRules(){if(_rulesDrawn)return;_rulesDrawn=true;drawRules()}
 function drawRules(){$("rulesGrid").innerHTML=C.rules.map((r,i)=>'<button class="card rule'+(rok.includes(i)?" done":"")+'" data-i="'+i+'"><span class="ic">'+r[0]+'</span><small>ПРАВИЛО '+(i+1)+'</small><h3>'+esc(r[1])+'</h3><p>'+esc(r[2])+'</p><span class="chk">'+(rok.includes(i)?"✓ Понял":"Нажми, если понял")+'</span></button>').join("");
   $("rBar").style.width=rok.length/C.rules.length*100+"%";$("rCnt").textContent="Прочитано: "+rok.length+" из "+C.rules.length}
-$("rulesGrid").onclick=e=>{const b=e.target.closest(".rule");if(!b)return;const i=+b.dataset.i;
+mb(()=>{const _rg=$("rulesGrid");if(!_rg||_rg.dataset.b)return;_rg.dataset.b="1";_rg.onclick=e=>{const b=e.target.closest(".rule");if(!b)return;const i=+b.dataset.i;
   if(rok.includes(i))rok=rok.filter(x=>x!==i);else{rok.push(i);confetti(e.clientX,e.clientY,["✅","✨"])}
-  LS.s("rok",rok);drawRules();if(rok.length===C.rules.length){confetti(...mid());xp(20);unlock("rules")}};
+  LS.s("rok",rok);drawRules();if(rok.length===C.rules.length){confetti(...mid());xp(20);unlock("rules")}}});
 
 /* ---------- стена ---------- */
 watch("wall",{by:"ts",n:30},list=>{try{renderWallPrev(list)}catch(e){}const g=$("wGrid");if(!g||!$("t-feed").classList.contains("on"))return;
@@ -2539,10 +2553,10 @@ async function uploadPhoto(file){
   return {url:await packBase64(file),localOnly:false};
 }
 const pm=$("photoM");
-$("addMem").onclick=()=>{pfile=null;$("prev").classList.add("hide");$("mFile").value="";$("mDesc").value="";$("mErr").textContent="";$("mSave").disabled=false;renderHead();pm.classList.add("on")};
+mb(()=>{const _b=$("addMem");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>{pfile=null;$("prev").classList.add("hide");$("mFile").value="";$("mDesc").value="";$("mErr").textContent="";$("mSave").disabled=false;renderHead();pm.classList.add("on")};});
 $("mCancel").onclick=()=>pm.classList.remove("on");pm.onclick=e=>{if(e.target===pm)pm.classList.remove("on")};
-$("mFile").onchange=e=>{const f=e.target.files[0];$("mErr").textContent="";if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)){$("mErr").textContent="Поддерживаются JPG, PNG и WebP.";return}if(f.size>8*1024*1024){$("mErr").textContent="Слишком большой файл (максимум 8 МБ).";return}pfile=f;$("prev").src=URL.createObjectURL(f);$("prev").classList.remove("hide")};
-$("mSave").onclick=async()=>{if(!pfile){$("mErr").textContent="Выбери фото.";return}$("mSave").disabled=true;$("mErr").textContent="Загружаю…";
+mb(()=>{const _mf=$("mFile");if(!_mf||_mf.dataset.b)return;_mf.dataset.b="1";_mf.onchange=e=>{const f=e.target.files[0];$("mErr").textContent="";if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)){$("mErr").textContent="Поддерживаются JPG, PNG и WebP.";return}if(f.size>8*1024*1024){$("mErr").textContent="Слишком большой файл (максимум 8 МБ).";return}pfile=f;$("prev").src=URL.createObjectURL(f);$("prev").classList.remove("hide")};});
+$("mSave").onclick=async()=>{if(!pfile){$("mErr").textContent="Выбери фото.";return};$("mSave").disabled=true;$("mErr").textContent="Загружаю…";
   try{
     const uploaded=await uploadPhoto(pfile);
     const record={url:uploaded.url,type:"image",text:$("mDesc").value.trim().slice(0,400),name:$("mAuthor").value.trim().slice(0,40),ts:Date.now()};
@@ -2558,27 +2572,27 @@ $("mSave").onclick=async()=>{if(!pfile){$("mErr").textContent="Выбери фо
     requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.top="300px"}));e.onpointerdown=ev=>{ev.preventDefault();if(!run)return;score++;$("gScore").textContent=score;e.remove()};setTimeout(()=>e.remove(),2800)};
   const end=()=>{run=false;fin=score;clearInterval(sp);clearInterval(tk);$$(".drop",play).forEach(x=>x.remove());$("gMsg").style.display="flex";$("gMsg").textContent="Итог: "+score+" 🎉";$("gStart").disabled=false;$("gStart").textContent="Ещё раз";
     if(score>=10)unlock("game");if(score>0){$("gSave").classList.remove("hide");$("gName").value=curName().replace("@","")}xp(Math.min(score,15),true)};
-  $("gStart").onclick=()=>{if(run)return;run=true;score=0;left=20;$("gScore").textContent=0;$("gTime").textContent=20;$("gMsg").style.display="none";$("gSave").classList.add("hide");$("gErr").textContent="";$("gStart").disabled=true;
-    sp=setInterval(spawn,600);tk=setInterval(()=>{left--;$("gTime").textContent=left;if(left<=0)end()},1000)};
-  $("gSend").onclick=async()=>{$("gSend").disabled=true;if(await add("scores",{name:$("gName").value.trim().slice(0,30)||"Аноним",score:Math.min(fin,100),ts:Date.now()})){$("gSave").classList.add("hide");$("gErr").textContent="Рекорд сохранён ✓"}$("gSend").disabled=false};
+  mb(()=>{const _b=$("gStart");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>{if(run)return;run=true;score=0;left=20;$("gScore").textContent=0;$("gTime").textContent=20;$("gMsg").style.display="none";$("gSave").classList.add("hide");$("gErr").textContent="";$("gStart").disabled=true;
+    sp=setInterval(spawn,600);tk=setInterval(()=>{left--;$("gTime").textContent=left;if(left<=0)end()},1000)};});
+  mb(()=>{const _b=$("gSend");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=async()=>{$("gSend").disabled=true;if(await add("scores",{name:$("gName").value.trim().slice(0,30)||"Аноним",score:Math.min(fin,100),ts:Date.now()})){$("gSave").classList.add("hide");$("gErr").textContent="Рекорд сохранён ✓"};$("gSend").disabled=false};});
   watch("scores",{by:"score",n:10},list=>{if(!$("t-play").classList.contains("on"))return;const o=$("gTop");o.innerHTML=list.length?"":"<li>Пока нет рекордов</li>";list.forEach(x=>{const li=document.createElement("li");li.textContent=x.name+" — "+x.score;o.appendChild(li)})})}
 
 /* ---------- викторина ---------- */
-{const box=$("qBox");let qi=0,sc=0,lock=false;
+{window.__quizInit=function(){const box=$("qBox");if(!box||box.dataset.i)return;box.dataset.i="1";let qi=0,sc=0,lock=false;
   const draw=()=>{box.innerHTML="";
     if(qi>=QUIZ.length){const h=document.createElement("h3");h.textContent="Результат: "+sc+" из "+QUIZ.length+(sc===QUIZ.length?" 🔥":" 💜");const b=document.createElement("button");b.className="btn";b.textContent="Ещё раз";b.onclick=()=>{qi=0;sc=0;draw()};box.append(h,b);
       xp(sc*5,true);if(sc===QUIZ.length){unlock("quiz");confetti(...mid())}return}
     const q=QUIZ[qi],h=document.createElement("h3");h.textContent=(qi+1)+"/"+QUIZ.length+" · "+q.q;box.appendChild(h);
     q.o.forEach((o,i)=>{const b=document.createElement("button");b.className="opt";b.innerHTML="<span>"+esc(o)+"</span>";
       b.onclick=()=>{if(lock)return;lock=true;b.classList.add(i===q.a?"good":"bad");if(i!==q.a)box.children[1+q.a].classList.add("good");else sc++;setTimeout(()=>{lock=false;qi++;draw()},900)};box.appendChild(b)})};
-  draw()}
+  draw()};window.__quizInit()}
 
 /* ---------- колесо судьбы ---------- */
-$("wBtn").onclick=()=>{const last=LS.g("wheelAt",0),wait=3*3600e3-(Date.now()-last);
+mb(()=>{const _b=$("wBtn");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>{const last=LS.g("wheelAt",0),wait=3*3600e3-(Date.now()-last);
   if(wait>0){$("wCd").textContent="Следующая попытка через "+Math.ceil(wait/60000)+" мин";return}
   $("wBtn").disabled=true;$("wCd").textContent="";let n=0;const t=setInterval(()=>{$("wRes").textContent=WHEEL[Math.floor(Math.random()*WHEEL.length)];if(++n>14){clearInterval(t);
     const r=WHEEL[Math.floor(Math.random()*WHEEL.length)];$("wRes").textContent=r;LS.s("wheelAt",Date.now());$("wBtn").disabled=false;confetti(...mid());
-    const m=r.match(/^\+(\d+) XP/);xp(m?+m[1]:10);unlock("wheel")}},90)};
+    const m=r.match(/^\+(\d+) XP/);xp(m?+m[1]:10);unlock("wheel")}},90)};});
 
 /* ---------- украшения + жизнь ---------- */
 
@@ -2746,23 +2760,23 @@ function drawSearch(){const q=($("communitySearch")?.value||"").trim().toLowerCa
   communityMemories.forEach(p=>{if(String(p.text||"").toLowerCase().includes(q))hits.push("Воспоминание: "+String(p.text).slice(0,100))});
   box.innerHTML="";if(!hits.length){box.textContent="Ничего не найдено.";return}hits.slice(0,25).forEach(t=>{const d=document.createElement("div");d.className="notice";d.textContent=t;box.appendChild(d)})
 }
-$("communitySearch").addEventListener("input",drawSearch);
+mb(()=>{const _cs=$("communitySearch");if(!_cs||_cs.dataset.b)return;_cs.dataset.b="1";_cs.addEventListener("input",drawSearch)});
 function unreadNoticeCount(){const seen=LS.g("noticeReadAt",0);return communityNotices.filter(n=>(Number(n.ts)||0)>seen).length}
 function updateNoticeBadges(){const count=unreadNoticeCount();document.querySelectorAll("[data-notice-badge]").forEach(el=>{el.textContent=count?String(count):"";el.classList.toggle("hide",!count)});const heading=$("noticeUnread");if(heading)heading.textContent=count?count+" новых":"Всё прочитано"}
 function drawNotifications(){const box=$("notificationList");if(!box)return;box.innerHTML="";updateNoticeBadges();if(!communityNotices.length){box.textContent="Пока уведомлений нет. Здесь будут новости и объявления сообщества.";return}communityNotices.forEach(n=>{const d=document.createElement("div");d.className="notice";const b=document.createElement("b");b.textContent=String(n.title||"Новость сообщества");const p=document.createElement("div");p.textContent=String(n.text||"");const sm=document.createElement("small");sm.textContent=n.ts?new Date(n.ts).toLocaleString("ru-RU"):"";d.append(b,p,sm);box.appendChild(d)})}
 function drawAdminDesk(){const box=$("adminDeskContent");if(!box)return;if(!adminPanelOpen()){box.textContent="Этот раздел доступен после подтверждения Telegram и ввода секретного кода в админ-панели.";return}
   box.innerHTML="";if(!communityReports.length){box.textContent="Новых обращений пока нет.";return}communityReports.forEach(r=>{const d=document.createElement("div");d.className="notice";const b=document.createElement("b");b.textContent=String(r.subject||"Обращение");const p=document.createElement("p");p.textContent=String(r.details||"");const sm=document.createElement("small");sm.textContent=(r.author||"Участник")+" · "+(r.ts?new Date(r.ts).toLocaleString("ru-RU"):"");d.append(b,p,sm);box.appendChild(d)})
 }
-$("savePublicProfile").onclick=async()=>{if(!user){$("profileMsg").textContent="Сначала войди в аккаунт.";return}
+mb(()=>{const _b=$("savePublicProfile");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=async()=>{if(!user){$("profileMsg").textContent="Сначала войди в аккаунт.";return}
   const displayName=$("profileDisplayName").value.trim().slice(0,40)||user.name||"Участник",about=$("profileAbout").value.trim().slice(0,180),interests=$("profileInterests").value.trim().slice(0,100);
   const data={displayName,about,interests,username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()};
   user.displayName=displayName;user.about=about;user.interests=interests;LS.s("user",user);renderHead();
   const ok=await add("profiles",data);$("profileMsg").textContent=ok?"Профиль сохранён. Если Firebase недоступен, он может быть виден только на этом устройстве.":(lastErr||"Не удалось сохранить профиль.");
-};
-$("profilePhoto").onchange=async(e)=>{const f=e.target.files[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)){$("profilePhotoMsg").textContent="Поддерживаются JPG, PNG и WebP.";return}if(f.size>8*1024*1024){$("profilePhotoMsg").textContent="Слишком большой файл (максимум 8 МБ).";return}$("profilePhotoMsg").textContent="Загружаю аватарку…";try{const uploaded=await uploadPhoto(f);user.photo=uploaded.url;LS.s("user",user);renderHead();drawDirectory();const ok=await add("profiles",{displayName:user.displayName||user.name||"Участник",about:user.about||"",interests:user.interests||"",username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()});$("profilePhotoMsg").textContent=ok?"Аватарка обновлена 📸":"Аватарка сохранена локально, профиль не удалось отправить на сервер.";if(!ok)$("profilePhotoMsg").textContent+=" ("+(lastErr||"")+")";}catch(err){$("profilePhotoMsg").textContent="Не удалось загрузить фото. Попробуй другое.";}e.target.value=""};
-$("sendReport").onclick=async()=>{const subject=$("reportSubject").value.trim(),details=$("reportDetails").value.trim();if(!subject||!details){$("reportMsg").textContent="Заполни тему и описание.";return}
+};});
+mb(()=>{const _b=$("profilePhoto");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onchange=async(e)=>{const f=e.target.files[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)){$("profilePhotoMsg").textContent="Поддерживаются JPG, PNG и WebP.";return}if(f.size>8*1024*1024){$("profilePhotoMsg").textContent="Слишком большой файл (максимум 8 МБ).";return};$("profilePhotoMsg").textContent="Загружаю аватарку…";try{const uploaded=await uploadPhoto(f);user.photo=uploaded.url;LS.s("user",user);renderHead();drawDirectory();const ok=await add("profiles",{displayName:user.displayName||user.name||"Участник",about:user.about||"",interests:user.interests||"",username:String(user.username||"").slice(0,33),photo:safePhoto(user.photo),deco:pubDeco(),ts:Date.now()});$("profilePhotoMsg").textContent=ok?"Аватарка обновлена 📸":"Аватарка сохранена локально, профиль не удалось отправить на сервер.";if(!ok)$("profilePhotoMsg").textContent+=" ("+(lastErr||"")+")";}catch(err){$("profilePhotoMsg").textContent="Не удалось загрузить фото. Попробуй другое.";}e.target.value=""};});
+mb(()=>{const _b=$("sendReport");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=async()=>{const subject=$("reportSubject").value.trim(),details=$("reportDetails").value.trim();if(!subject||!details){$("reportMsg").textContent="Заполни тему и описание.";return}
   lastErr="";const [ok,tg]=await Promise.all([add("reports",{subject:subject.slice(0,80),details:details.slice(0,400),author:curName()||"Аноним",ts:Date.now()}),toOwner("complaint","Тема: "+subject+"\n\n"+details)]);$("reportMsg").textContent=tg?"Жалоба отправлена Дилшоду в Telegram и сохранена. Спасибо.":ok?(lastErr?"Жалоба сохранена только на этом устройстве: общая отправка пока недоступна.":"Жалоба отправлена в общую очередь администрации. Спасибо."):(lastErr||"Не удалось отправить.");if(ok||tg){$("reportSubject").value="";$("reportDetails").value=""}
-};
+};});
 function syncProfileFields(){if(!user)return;$("profileDisplayName").value=user.displayName||user.name||"";$("profileAbout").value=user.about||"";$("profileInterests").value=user.interests||""}
 const oldOpenSheet=openSheet;
 openSheet=()=>{oldOpenSheet();syncProfileFields();drawAdminDesk()};
@@ -3074,8 +3088,9 @@ try{(function(){
     }catch(e){}
   }
   const EMO="😀😂🥹😍😎🤔😭🥳👍🙏❤️🔥✨🎉💜😅🤝😴🤯🙌💪👀🫶🌹☕🍕🎮📸🎄🌙⭐".match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu)||[];
-  const emo=$("chtEmo");EMO.forEach(g=>{const b=document.createElement("button");b.type="button";b.textContent=g;b.onclick=()=>{inp.value+=g;grow();inp.focus()};emo.appendChild(b)});
-  $("chtEmoBtn").onclick=()=>emo.classList.toggle("hide");
+  const emo=$("chtEmo");
+  function buildEmo(){if(!emo||emo.dataset.b)return;emo.dataset.b="1";EMO.forEach(g=>{const b=document.createElement("button");b.type="button";b.textContent=g;b.onclick=()=>{inp.value+=g;grow();inp.focus()};emo.appendChild(b)})}
+  $("chtEmoBtn").onclick=()=>{buildEmo();if(emo)emo.classList.toggle("hide")};
   function badge(){const b=$("chatBadge");if(!b)return;const on=$("t-chat").classList.contains("on");
     const d=window.__dmUnread?window.__dmUnread():0,db=$("dmBadge");if(db){db.textContent=d>99?"99+":d;db.classList.toggle("hide",!d)}
     let n=0;if(on)LS.s("chatSeen",Date.now());else{const seen=LS.g("chatSeen",0);n=CH.filter(x=>x.ts>seen&&!isMine(x)).length}
@@ -3251,7 +3266,7 @@ try{(function(){
     if(ok){drawDM();setTimeout(()=>{$("dmMsgs").scrollTop=$("dmMsgs").scrollHeight},30)}else msg.textContent=lastErr||"Не удалось отправить"}
   // выбор адресата
   const pick=$("dmPick");
-  $("dmNew").onclick=()=>{if(needLogin())return;if(!myU()){toast("Для личных нужен username (@ник)");return}$("dmFind").value="";drawPick();pick.classList.add("on")};
+  $("dmNew").onclick=()=>{if(needLogin())return;if(!myU()){toast("Для личных нужен username (@ник)");return};$("dmFind").value="";drawPick();pick.classList.add("on")};
   $("dmPickX").onclick=()=>pick.classList.remove("on");pick.onclick=e=>{if(e.target===pick)pick.classList.remove("on")};
   $("dmFind").addEventListener("input",drawPick);
   function drawPick(){
@@ -3489,11 +3504,13 @@ setInterval(()=>{if(Math.random()>0.7&&document.visibilityState==="visible"){
 }
 
 /* ---------- личные письма: сохраняем в общую очередь админов Firebase ---------- */
-{let ltype="thanks";const box=$("letterTypes");
-  box.onclick=e=>{const b=e.target.closest("button");if(!b)return;ltype=b.dataset.t;$$("button",box).forEach(x=>x.classList.toggle("mine",x===b))};
-  $("letterText").addEventListener("input",()=>$("letterCnt").textContent=$("letterText").value.length+" / 800");
+{let ltype="thanks";
+  window.__letterInit=function(){const box=$("letterTypes");if(!box||box.dataset.i)return;box.dataset.i="1";
+  box.onclick=e=>{const b=e.target.closest("button");if(!b)return;ltype=b.dataset.t;$$("button",box).forEach(x=>x.classList.toggle("mine",x===b))}};
+  window.__letterInit();
+  mb(()=>{const _b=$("letterText");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.addEventListener("input",()=>$("letterCnt").textContent=$("letterText").value.length+" / 800");});
   const say=(m,bad)=>{const el=$("letterMsg");el.textContent=m;el.classList.toggle("err",!!bad)};
-  $("letterSend").onclick=async()=>{
+  mb(()=>{const _b=$("letterSend");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=async()=>{
     const text=$("letterText").value.trim();
     if($("letterHp").value)return;
     if(text.length<5){say("Напиши чуть подробнее — хотя бы пару слов.",true);return}
@@ -3515,7 +3532,7 @@ setInterval(()=>{if(Math.random()>0.7&&document.visibilityState==="visible"){
       else say("Сохранено только на этом устройстве: общая база сейчас недоступна. Администраторы с других устройств пока не увидят запись.",true);
     }catch(e){say((e.message||"Не удалось сохранить")+". Текст остался в поле — попробуй позже.",true)}
     $("letterSend").disabled=false;
-  };
+  };});
 }
 
 /* ---------- админ-панель ---------- */
@@ -3619,33 +3636,33 @@ function syncAdminUI(){
   if(open){admSub();drawAdminTasks();$("admTeamList").innerHTML=admTeamMarkup();drawAdminJournal();}
   drawAdmin();
 }
-$("admLockNow").onclick=()=>{AdminAuth.end();try{sessionStorage.removeItem("myspace_admin_unlocked");sessionStorage.removeItem("myspace_admin_role");sessionStorage.removeItem("myspace_admin_name")}catch(e){}syncAdminUI();go("home");toast("Сеанс завершён 🔒");updateChatClearBtn()};
-$("admUnlock").onclick=async()=>{
+mb(()=>{const _b=$("admLockNow");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>{AdminAuth.end();try{sessionStorage.removeItem("myspace_admin_unlocked");sessionStorage.removeItem("myspace_admin_role");sessionStorage.removeItem("myspace_admin_name")}catch(e){}syncAdminUI();go("home");toast("Сеанс завершён 🔒");updateChatClearBtn()};});
+mb(()=>{const _b=$("admUnlock");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=async()=>{
   const msg=$("admGateMsg"),key=String($("admAccessCode").value||"").trim().replace(/^@/,"").toUpperCase(),secret=String($("admSecretCode").value||"").trim().toUpperCase();msg.classList.remove("err");
   const res=await AdminAuth.tryUnlock(key,secret);
   if(res==="none"){msg.classList.add("err");msg.textContent="Такого ника нет. Проверь написание.";return}
   if(res!=="ok"){msg.classList.add("err");msg.textContent="Секретный код неверный. Попробуй ещё раз.";$("admSecretCode").value="";return}
   $("admAccessCode").value="";$("admSecretCode").value="";msg.textContent="Личность подтверждена. Открываем персональную панель…";syncAdminUI();admSwitchView("overview");go("admin");$("admBody").classList.remove("adm-enter");void $("admBody").offsetWidth;$("admBody").classList.add("adm-enter");toast("Добро пожаловать, "+admName()+" ✨");updateChatClearBtn();
-};
-$("admAccessCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("admSecretCode").focus()});
-$("admSecretCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("admUnlock").click()});
+};});
+mb(()=>{const _b=$("admAccessCode");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.addEventListener("keydown",e=>{if(e.key==="Enter")$("admSecretCode").focus()});});
+mb(()=>{const _b=$("admSecretCode");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.addEventListener("keydown",e=>{if(e.key==="Enter")$("admUnlock").click()});});
 
-$("admCheck").onclick=()=>{
+mb(()=>{const _b=$("admCheck");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>{
   const out=$("admCheckOut");if(!adminPanelOpen()||admRole()!=="owner")return;
   const v=$("admNick").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"").toLowerCase();
   out.classList.remove("err");$("admCopyNick").classList.add("hide");
   if(!/^[a-z][a-z0-9_]{4,31}$/.test(v)){out.classList.add("err");out.textContent="Ник: 5–32 символа, латиница, цифры и _";return}
   if(ADMIN_HANDLES.includes(v)){out.textContent="@"+v+" уже есть в списке Telegram-админов.";return}
   admNickSnippet='"@'+v+'"';out.textContent="Строка для CONFIG подготовлена: "+admNickSnippet+". Скопируй её и добавь в массив adminNicks; затем опубликуй index.html.";$("admCopyNick").classList.remove("hide");admLog("Подготовлено приглашение администратора","@"+v);
-};
-$("admCopyNick").onclick=async()=>{try{await navigator.clipboard.writeText(admNickSnippet);toast("Строка доступа скопирована ✓")}catch(e){toast("Скопируй строку из сообщения вручную")}};
-$("admNav").addEventListener("click",e=>{const b=e.target.closest("[data-aview]");if(b&&!b.classList.contains("hide"))admSwitchView(b.dataset.aview)});
-$("adminDelByCats").onclick=adminDelByCats;$("adminStartGiveaway").onclick=startGiveaway;
-$("admMaint5").onclick=()=>maintSet(5);$("admMaint15").onclick=()=>maintSet(15);$("admMaint60").onclick=()=>maintSet(60);$("admMaintOff").onclick=()=>maintSet(0);
+};});
+mb(()=>{const _b=$("admCopyNick");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=async()=>{try{await navigator.clipboard.writeText(admNickSnippet);toast("Строка доступа скопирована ✓")}catch(e){toast("Скопируй строку из сообщения вручную")}};});
+mb(()=>{const _b=$("admNav");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.addEventListener("click",e=>{const b=e.target.closest("[data-aview]");if(b&&!b.classList.contains("hide"))admSwitchView(b.dataset.aview)});});
+mb(()=>{const _b=$("adminDelByCats");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=adminDelByCats;});mb(()=>{const _b=$("adminStartGiveaway");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=startGiveaway;});
+mb(()=>{const _b=$("admMaint5");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>maintSet(5);});mb(()=>{const _b=$("admMaint15");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>maintSet(15);});mb(()=>{const _b=$("admMaint60");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>maintSet(60);});mb(()=>{const _b=$("admMaintOff");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>maintSet(0);});
 function updateChatClearBtn(){const b=$("chatClear");if(b)b.style.display=adminPanelOpen()?"inline-block":"none"}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-admin-view-jump]");if(b)admSwitchView(b.dataset.adminViewJump)});
-$("admLogClear").onclick=()=>{if(!confirm("Очистить локальный журнал действий?"))return;LS.s("myspace_admin_journal",[]);drawAdminJournal();toast("Журнал очищен")};
-$("annSend").onclick=async()=>{
+mb(()=>{const _b=$("admLogClear");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>{if(!confirm("Очистить локальный журнал действий?"))return;LS.s("myspace_admin_journal",[]);drawAdminJournal();toast("Журнал очищен")};});
+mb(()=>{const _an=$("annSend");if(!_an||_an.dataset.b)return;_an.dataset.b="1";_an.onclick=async()=>{
   if(!adminPanelOpen())return;
   const title=$("annTitle").value.trim().slice(0,80),text=$("annText").value.trim().slice(0,300);
   if(!title||!text){$("annMsg").textContent="Заполни заголовок и текст.";return}
@@ -3653,17 +3670,17 @@ $("annSend").onclick=async()=>{
   const ok=await add("notifications",{title,text,ts:Date.now()});
   $("annMsg").textContent=ok?"Опубликовано ✓":(lastErr||"Не удалось опубликовать.");
   if(ok){admLog("Опубликовано объявление",title);$("annTitle").value="";$("annText").value=""}
-  $("annSend").disabled=false};
+  $("annSend").disabled=false};;});
 
 
 const ADMIN_TASKS=["Проверить новые жалобы и ответить спокойно","Проверить стену на спам и оскорбления","Посмотреть новые фото и подписи","Ответить участникам, которым нужна помощь","Опубликовать важное объявление, если есть новости","Проверить активность и поблагодарить активных участников"];
 function drawAdminTasks(){const box=$("admTasks");if(!box)return;const key="admTasks_"+today(),done=LS.g(key,[]);box.innerHTML="";ADMIN_TASKS.forEach((label,i)=>{const row=document.createElement("label");row.className="chk-row";const cb=document.createElement("input");cb.type="checkbox";cb.checked=done.includes(i);cb.addEventListener("change",()=>{const a=LS.g(key,[]);const n=cb.checked?[...new Set(a.concat(i))]:a.filter(x=>x!==i);LS.s(key,n);admLog(cb.checked?"Задача выполнена":"Задача возвращена",label);});const tx=document.createElement("span");tx.textContent=label;row.append(cb,tx);box.append(row)})}
-$("admTasksReset").onclick=()=>{LS.s("admTasks_"+today(),[]);drawAdminTasks();toast("Список задач обновлён")};
+mb(()=>{const _b=$("admTasksReset");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=()=>{LS.s("admTasks_"+today(),[]);drawAdminTasks();toast("Список задач обновлён")};});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-admin-jump]");if(!b)return;if(!adminPanelOpen()){toast("Сначала открой панель по коду");return}const target=b.dataset.adminJump;if(target==="announce"){$("annTitle").scrollIntoView({behavior:"smooth",block:"center"});$("annTitle").focus()}else{$("adm"+(target==="mem"?"Mem":target[0].toUpperCase()+target.slice(1))).scrollIntoView({behavior:"smooth",block:"center"})}});
 
-$("copyWorker").onclick=async()=>{const code=$("workerSrc").textContent;
+mb(()=>{const _b=$("copyWorker");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=async()=>{const code=$("workerSrc").textContent;
   try{await navigator.clipboard.writeText(code);toast("Код Worker скопирован ✓")}
-  catch(e){const t=document.createElement("textarea");t.value=code;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}t.remove();toast(ok?"Код Worker скопирован ✓":"Не удалось скопировать. Открой код и скопируй вручную.")}};
+  catch(e){const t=document.createElement("textarea");t.value=code;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}t.remove();toast(ok?"Код Worker скопирован ✓":"Не удалось скопировать. Открой код и скопируй вручную.")}};});
 
 /* ---------- больше жизни: задания, вопрос дня, реакции, мемори, темы ---------- */
 const ld=ts=>new Date(ts).toLocaleDateString("sv");
@@ -3696,13 +3713,13 @@ function drawDQ(){
   const best=()=>LS.g("mmBest",0),showBest=()=>{$("mmBest").textContent=best()||"–"};
   function newGame(){const a=[...E8,...E8].sort(()=>Math.random()-.5);first=null;lock=false;moves=0;pairs=0;$("mmMoves").textContent=0;$("mmMsg").textContent="";
     $("mmGrid").innerHTML=a.map((e,i)=>'<button class="mm" data-e="'+e+'" aria-label="Карточка '+(i+1)+'"><span>'+e+"</span></button>").join("");showBest()}
-  $("mmGrid").onclick=ev=>{const c=ev.target.closest(".mm");if(!c||lock||c===first||c.classList.contains("ok"))return;c.classList.add("up");
+  mb(()=>{const _b=$("mmGrid");if(!_b||_b.dataset.b)return;_b.dataset.b="1";_b.onclick=ev=>{const c=ev.target.closest(".mm");if(!c||lock||c===first||c.classList.contains("ok"))return;c.classList.add("up");
     if(!first){first=c;return}
     moves++;$("mmMoves").textContent=moves;
     if(first.dataset.e===c.dataset.e){first.classList.add("ok");c.classList.add("ok");first=null;pairs++;
-      if(pairs===E8.length){const b=best();if(!b||moves<b){LS.s("mmBest",moves);showBest()}$("mmMsg").textContent="Победа за "+moves+" ходов 🎉";confetti(...mid());xp(Math.max(5,25-moves))}}
-    else{lock=true;const f=first;first=null;setTimeout(()=>{f.classList.remove("up");c.classList.remove("up");lock=false},700)}};
-  $("mmNew").onclick=newGame;newGame()}
+      if(pairs===E8.length){const b=best();if(!b||moves<b){LS.s("mmBest",moves);showBest()};$("mmMsg").textContent="Победа за "+moves+" ходов 🎉";confetti(...mid());xp(Math.max(5,25-moves))}}
+    else{lock=true;const f=first;first=null;setTimeout(()=>{f.classList.remove("up");c.classList.remove("up");lock=false},700)}};});
+  window.__mmInit=function(){try{const b=$("mmNew");if(!b||b.dataset.i)return;b.dataset.i="1";b.onclick=newGame;newGame()}catch(e){}};if($("mmNew"))window.__mmInit()}
 {const T=["Какой был твой самый смешной момент в чате?","Если бы чат был страной, как бы она называлась?","Какую песню включить на всех?","Что вкусное ты ел(а) сегодня?","Кому в чате хочешь сказать «спасибо»?","Какой фильм этого года тебе понравился больше всех?","Какую суперспособность выбрал(а) бы?","Что бы ты сделал(а) с выходным в 48 часов?","Какая у тебя самая странная привычка?","Куда бы поехал(а) прямо сейчас?"];let ti=-1;
   const next=()=>{let n;do{n=Math.floor(Math.random()*T.length)}while(n===ti);ti=n;$("topicBox").textContent=T[n]};
   $("topicBtn").onclick=()=>{next();xp(1,true)};
@@ -3889,7 +3906,7 @@ $("shopRoot").onclick=e=>{
   if(e.target.closest("#shopChest")){openChest();return}
   if(e.target.closest("#shopPick")){$("ownFile").click();return}
   if(e.target.closest("#shopReset")){eq={};LS.s("eq",eq);refreshAv();return}
-  if(e.target.closest("#shopPub")){if(!user){toast("Сначала войди через Telegram");return}$("savePublicProfile").click();toast("Образ отправлен в твой публичный профиль ✨")}};
+  if(e.target.closest("#shopPub")){if(!user){toast("Сначала войди через Telegram");return};$("savePublicProfile").click();toast("Образ отправлен в твой публичный профиль ✨")}};
 $("ownFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f||!/^image\//.test(f.type))return;
   const img=new Image(),url=URL.createObjectURL(f);
   img.onload=()=>{const s=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=160;c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);URL.revokeObjectURL(url);
@@ -3898,7 +3915,7 @@ $("ownFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f||!/^
 {const g=go;go=function(...a){g(...a);if(a[1]==="shop")drawShop()};const x=xp;xp=function(...a){x(...a);try{drawShop()}catch(e){}};
   const rp=renderProfile;renderProfile=function(){rp();try{const t=decoNow().title;if(t&&user){const h=$("profPane").querySelector("h2");if(h)h.insertAdjacentHTML("afterend",'<div class="role">'+esc(t)+"</div>")}}catch(e){}}}
 document.addEventListener("click",e=>{if(e.target.closest('.seg button[data-p="shop"]'))drawShop()});
-{const n=C.news||{};if(n.title){$("newsTag").textContent="ЧТО НОВОГО · "+(n.date||"");$("newsTitle").textContent=n.title;$("newsText").textContent=n.text||"";{const m=C.motto||{};$("newsMottoS").textContent=m.start?"«"+m.start+"»":"";$("newsMottoE").textContent=m.end?"«"+m.end+"»":""}$("newsCredit").textContent=n.credit||""}else $("newsCard").classList.add("hide")}
+{const n=C.news||{};if(n.title){$("newsTag").textContent="ЧТО НОВОГО · "+(n.date||"");$("newsTitle").textContent=n.title;$("newsText").textContent=n.text||"";{const m=C.motto||{};$("newsMottoS").textContent=m.start?"«"+m.start+"»":"";$("newsMottoE").textContent=m.end?"«"+m.end+"»":""};$("newsCredit").textContent=n.credit||""}else $("newsCard").classList.add("hide")}
 drawDirectory();
 
 /* ---------- внизу сайта: жалоба, благодарность и вопрос админам → Telegram с готовым текстом ---------- */
@@ -3978,7 +3995,7 @@ const TYPES = {
   thanks: "💜 БЛАГОДАРНОСТЬ",
   idea: "💡 ИДЕЯ",
   wish: "🌠 ЖЕЛАНИЕ",
-};
+};});
 
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 
