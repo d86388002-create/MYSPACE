@@ -5,6 +5,7 @@
 <meta name="color-scheme" content="dark light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="image" href="assets/splash-bg.webp" type="image/webp" fetchpriority="high">
 <meta name="theme-color" content="#100b22">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,7 +18,6 @@
 <style>
 :root{--bg:#090714;--card:rgba(255,255,255,.055);--card2:rgba(155,123,255,.14);--tx:#f5f2ff;--mu:#b3acd6;--ac:#9b7bff;--ac2:#ff6fb5;--ac3:#4de1ff;--ln:rgba(255,255,255,.11);--nav:rgba(9,7,20,.78);color-scheme:dark;box-sizing:border-box}
 :root[data-theme="light"]{--bg:#f6f3ff;--card:rgba(255,255,255,.85);--card2:rgba(122,85,240,.1);--tx:#1d1738;--mu:#625b8a;--ac:#7a55f0;--ac2:#e0489c;--ac3:#0a9fc9;--ln:rgba(60,40,140,.15);--nav:rgba(246,243,255,.8);color-scheme:light}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f3ff;--card:rgba(255,255,255,.85);--card2:rgba(122,85,240,.1);--tx:#1d1738;--mu:#625b8a;--ac:#7a55f0;--ac2:#e0489c;--ac3:#0a9fc9;--ln:rgba(60,40,140,.15);--nav:rgba(246,243,255,.8);color-scheme:light}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
@@ -29,7 +29,7 @@ a{color:inherit}
 .aurora i:nth-child(2){background:var(--ac2);bottom:-20vmax;right:-15vmax;animation-delay:-7s}
 .aurora i:nth-child(3){background:var(--ac3);top:30%;left:35%;width:35vmax;height:35vmax;opacity:.2;animation-delay:-12s}
 .aurora::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,7,20,.52),rgba(9,7,20,.72)),url("assets/site-bg.webp") center/cover no-repeat;opacity:0;transition:opacity .5s}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .aurora::before{opacity:1}}
+:root:not([data-theme=light]) .aurora::before{opacity:1}
 :root[data-theme=dark] .aurora::before{opacity:1}
 @keyframes fl{to{transform:translate(9vmax,7vmax) scale(1.2)}}
 header{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--nav);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--ln)}
@@ -623,7 +623,6 @@ body.typing #fxc{opacity:0;transition:opacity .25s}
 /* ===== ПРАЗДНИЧНАЯ ТЕМА ===== */
 :root.hol{--ac:var(--h1);--ac2:var(--h2);--ac3:var(--h3)}
 :root.hol[data-theme="light"]{--ac:color-mix(in srgb,var(--h1) 72%,#000);--ac2:color-mix(in srgb,var(--h2) 72%,#000);--ac3:color-mix(in srgb,var(--h3) 62%,#000)}
-@media (prefers-color-scheme:light){:root.hol:not([data-theme="dark"]){--ac:color-mix(in srgb,var(--h1) 72%,#000);--ac2:color-mix(in srgb,var(--h2) 72%,#000);--ac3:color-mix(in srgb,var(--h3) 62%,#000)}}
 #fxc{position:fixed;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
 .garland{position:absolute;left:0;right:0;top:100%;height:36px;pointer-events:none;overflow:hidden}
 .garland svg{position:absolute;left:0;top:0;width:100%;height:36px;overflow:visible}
@@ -717,6 +716,7 @@ h1 em,.grad{background:linear-gradient(90deg,#a855f7,#c77dff,#e9d5ff)}
 .tag{color:#c4b5fd}
 .cmp-chips button:hover{border-color:#a855f7;color:#c4b5fd}
 .hp-stat{background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.35)}
+html.vhidden *,html.vhidden *::before,html.vhidden *::after{animation-play-state:paused!important}
 </style>
 <script>try{var t=localStorage.getItem("theme");if(t){try{t=JSON.parse(t)}catch(e){}if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}}catch(e){}</script>
 <script>
@@ -1195,13 +1195,6 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
   --bg:#100b22;--card:rgba(226,221,255,.06);--card2:rgba(139,92,246,.15);
   --tx:#f2eeff;--mu:#a8a2ce;--ac:#8b5cf6;--ac2:#a78bfa;--ac3:#3fd9a0;
   --ln:rgba(214,209,255,.13);--nav:rgba(16,11,34,.8);color-scheme:dark;
-}
-@media (prefers-color-scheme:light){
-  :root:not([data-theme="dark"]){
-    --bg:#f6f3ff;--card:rgba(255,255,255,.88);--card2:rgba(139,92,246,.12);
-    --tx:#251b47;--mu:#6e679c;--ac:#7c3aed;--ac2:#a855f7;--ac3:#12b886;
-    --ln:rgba(94,74,170,.17);--nav:rgba(246,243,255,.86);color-scheme:light;
-  }
 }
 :root[data-theme="light"]{
   --bg:#f6f3ff;--card:rgba(255,255,255,.88);--card2:rgba(139,92,246,.12);
@@ -1944,7 +1937,7 @@ window.onTgAuth=async u=>{
   }
   setUser({telegramId:String(u.id||""),name:[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||"Друг",username:u.username||"",photo:u.photo_url||"",verified});
 };
-function mountTg(){if(!C.tgBot)return;const t=document.createElement("script");t.async=true;t.src="https://telegram.org/js/telegram-widget.js?22";t.dataset.telegramLogin=C.tgBot;t.dataset.size="large";t.dataset.radius="14";t.dataset.onauth="onTgAuth(user)";t.dataset.requestAccess="write";$("tgBox").appendChild(t)}
+function mountTg(){if(!C.tgBot||$("tgBox").dataset.tgM)return;try{$("tgBox").dataset.tgM="1"}catch(e){}const t=document.createElement("script");t.async=true;t.src="https://telegram.org/js/telegram-widget.js?22";t.dataset.telegramLogin=C.tgBot;t.dataset.size="large";t.dataset.radius="14";t.dataset.onauth="onTgAuth(user)";t.dataset.requestAccess="write";$("tgBox").appendChild(t)}
 let openSheet=()=>{try{ensureCol("gifts")}catch(e){}renderProfile();if(user){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide");syncProfileFields();}else{$("loginPane").classList.remove("hide");$("profEdit").classList.add("hide");}$("sheetM").classList.add("on")};
 $("me").onclick=openSheet;$("heroLogin").onclick=openSheet;$("sheetClose").onclick=()=>$("sheetM").classList.remove("on");
 $("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
@@ -2072,15 +2065,14 @@ async function syncLocalToCloud(){
   for(let n=0;n<90&&!fb;n++){
     try{
       const A=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
-            F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js"),
-            S=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js");
+            F=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
       const app=(A.getApps&&A.getApps().length)?A.getApp():A.initializeApp({apiKey:"AIzaSyArXgj1boXt-4_qmowmK6Pkl0bXyoCe2WA",authDomain:"myspase-3305d.firebaseapp.com",projectId:"myspase-3305d",storageBucket:"myspase-3305d.firebasestorage.app",messagingSenderId:"1016695934795",appId:"1:1016695934795:web:fff8277583e371b4eb22ce",measurementId:"G-KPKQK17KLF"});
-      fb={db:F.getFirestore(app),collection:F.collection,addDoc:F.addDoc,setDoc:F.setDoc,doc:F.doc,query:F.query,orderBy:F.orderBy,limit:F.limit,onSnapshot:F.onSnapshot,
-          storage:S.getStorage(app),ref:S.ref,uploadBytes:S.uploadBytes,getDownloadURL:S.getDownloadURL};
+      fb={db:F.getFirestore(app),collection:F.collection,addDoc:F.addDoc,setDoc:F.setDoc,doc:F.doc,query:F.query,orderBy:F.orderBy,limit:F.limit,onSnapshot:F.onSnapshot,app:app};
       try{
         const AU=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
         const au=AU.getAuth(app);
-        authReady=AU.signInAnonymously(au).then(c=>{fbUid=(c&&c.user&&c.user.uid)||null;window.__authErr=null;return fbUid}).catch(e=>{try{fbUid=au.currentUser&&au.currentUser.uid||null}catch(x){fbUid=null}window.__authErr=(e&&(e.code||e.message))||"unknown";return fbUid});
+        const _bootAuth=async()=>{try{if(typeof AU.authStateReady==="function")await AU.authStateReady(au)}catch(e){}if(au.currentUser){fbUid=au.currentUser.uid;return fbUid}const c=await AU.signInAnonymously(au);fbUid=(c&&c.user&&c.user.uid)||null;return fbUid};
+        authReady=_bootAuth().then(u=>{window.__authErr=null;return u}).catch(e=>{try{fbUid=au.currentUser&&au.currentUser.uid||null}catch(x){fbUid=null}window.__authErr=(e&&(e.code||e.message))||"unknown";return fbUid});
         window.__reauth=async()=>{try{const c=await AU.signInAnonymously(au);fbUid=(c&&c.user&&c.user.uid)||null;window.__authErr=null}catch(e){window.__authErr=(e&&(e.code||e.message))||"unknown"}return fbUid};
         try{authReady.then(u=>{const el=document.getElementById("admUid");if(el)el.textContent=u||"—"})}catch(e){}
       }catch(e){authReady=Promise.resolve(null)}
@@ -2536,6 +2528,7 @@ watch("memories",{by:"ts",n:40},list=>{
 $("lbM").onclick=e=>{if(e.target===$("lbM"))$("lbM").classList.remove("on")};
 let pfile=null;
 var SB={url:"https://rvqoklhoujvhwgafhzyi.supabase.co",key:"sb_publishable_E0uEQvZ2kfCEc1yIzP0msA_hHIxTpUz",bucket:"media"};
+async function ensureStorage(){if(!fb||fb.storage)return;try{const S=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js");fb.storage=S.getStorage(fb.app);fb.ref=S.ref;fb.uploadBytes=S.uploadBytes;fb.getDownloadURL=S.getDownloadURL}catch(e){}}
 async function sbUpload(blob,kind){
   try{
     const uid=(typeof fbUid==="string"&&fbUid)?String(fbUid).replace(/[^a-zA-Z0-9_-]/g,""):"anon";
@@ -2696,7 +2689,7 @@ try{
   });
 }catch(e){}
 {let n=0;$("brand").onclick=e=>{n++;if(n===5){n=0;confetti(e.clientX,e.clientY);toast("🎉 Секрет найден!");xp(25);unlock("secret")}}}
-$("theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme==="light"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:light)").matches);r.dataset.theme=d?"dark":"light";LS.s("theme",r.dataset.theme)};
+$("theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="light"?"dark":"light";LS.s("theme",r.dataset.theme)};
 {const t=LS.g("theme",null);if(t)document.documentElement.dataset.theme=t}
 let showSplash=true;try{showSplash=!sessionStorage.getItem("splash")}catch(e){}
 if(showSplash){
@@ -3022,6 +3015,7 @@ try{(function(){
       /* Supabase Storage → Firebase Storage → голос прямо в сообщении */
       let url="";
       url=await sbUpload(blob,"voice");
+      try{if(fb&&!fb.storage)await ensureStorage()}catch(e){}
       if(!url&&fb&&fb.storage){
         try{
           const name="voice/"+Date.now()+"_"+Math.random().toString(36).slice(2,8)+(type.includes("mp4")?".m4a":".webm");
@@ -3463,6 +3457,8 @@ try{(function(){
     const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
     if(u&&!user){setUser({telegramId:String(u.id||""),name:[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||"Друг",username:u.username||"",photo:u.photo_url||"",verified:false})}
   }
+  const inTG=/Telegram/i.test(navigator.userAgent)||!!window.TelegramWebviewProxy||!!window.Telegram;
+  if(!inTG)return;
   const t=document.createElement("script");t.async=true;t.src="https://telegram.org/js/telegram-web-app.js";t.onload=initTg;document.head.appendChild(t);
 })();
 
@@ -3973,7 +3969,12 @@ $("walClose").onclick=()=>$("walletM").classList.remove("on");
 $("walletM").onclick=e=>{if(e.target===$("walletM"))$("walletM").classList.remove("on")};
 
 /* ---------- запуск ---------- */
-drawRules();drawDaily();drawDay();renderHead();renderProfile();modeText();mountTg();renderWelcome();unlock("first");try{$("walletBal").textContent=bal()}catch(e){};try{drawMcBar()}catch(e){}
+const _idle=f=>{try{("requestIdleCallback" in window)?requestIdleCallback(f,{timeout:1200}):setTimeout(f,60)}catch(e){setTimeout(f,60)}};
+document.addEventListener("visibilitychange",()=>{document.documentElement.classList.toggle("vhidden",!!document.hidden)});
+_idle(()=>{drawRules();drawDaily();drawDay()});
+_idle(()=>{renderHead();renderProfile();modeText()});
+_idle(()=>{renderWelcome();unlock("first");try{$("walletBal").textContent=bal()}catch(e){};try{drawMcBar()}catch(e){}});
+_idle(()=>{try{mountTg()}catch(e){}});
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 {const h=location.hash.replace("#","").split("/");if(h[0])go(h[0],h[1])}
 </script>
