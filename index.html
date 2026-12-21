@@ -1903,24 +1903,50 @@ function renderProfile(){
   $("logout").onclick=()=>{user=null;LS.s("user",null);renderHead();renderProfile();toast("Ты вышел из аккаунта");updateChatClearBtn()};
 }
 function setUser(u){user=u;LS.s("user",u);unlock("tg");saveCloudProfile();renderHead();renderProfile();drawDaily();setOnline();heartbeat();toast("Добро пожаловать, "+u.name+"! 💜");confetti(...mid());updateChatClearBtn()}
+const TG_AUTH="https://rvqoklhoujvhwgafhzyi.supabase.co/functions/v1/tg-auth";
+async function tgNickAuth(nick,render){
+  render({msg:"Запрашиваю код…"});
+  let code=null;
+  try{
+    const r=await fetch(TG_AUTH,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"start",nick:nick})});
+    const j=await r.json();
+    if(j&&j.code)code=j.code;else throw new Error((j&&j.error)||"no code");
+  }catch(e){render({msg:"Сервис проверки недоступен — попробуй через минуту.",err:true});return false}
+  const link="https://t.me/"+C.tgBot+"?start="+code;
+  render({msg:"Открой бота и отправь ему код — так подтвердим, что ник твой.",link:link});
+  for(let i=0;i<100;i++){
+    await new Promise(r=>setTimeout(r,3000));
+    let j=null;
+    try{const s=await fetch(TG_AUTH+"?action=check&code="+code+"&nick="+encodeURIComponent(nick));j=await s.json()}catch(e){continue}
+    if(!j)continue;
+    if(j.status==="ok"){setUser({name:nick,username:nick,photo:"",verified:true,manual:false,tgProof:true});render({msg:"✓ Аккаунт подтверждён — вход выполнен."});return true}
+    if(j.status==="mismatch"){render({msg:"Код отправил @"+(j.from||"?")+" — нужен именно @"+nick+".",err:true});return false}
+    if(j.status==="expired"){render({msg:"Код устарел — запроси новый.",err:true});return false}
+    render({msg:"Жду подтверждения от бота… "+((i+1)*3)+" c",link:link});
+  }
+  render({msg:"Время вышло — попробуй снова.",err:true});return false;
+}
 window.onTgAuth=async u=>{
   let verified=false;
-  if(C.authUrl){
-    try{
-      const r=await fetch(C.authUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(u)});
-      const d=await r.json();
-      if(d&&d.ok)verified=true;
-      else toast("Проверка Telegram недоступна — вход без подтверждения");
-    }catch(e){toast("Сервер проверки недоступен — вход без подтверждения")}
-  }
+  try{
+    const r=await fetch(TG_AUTH,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"verify",user:u})});
+    const d=await r.json();
+    if(d&&d.ok)verified=true;
+    else toast("Подпись Telegram не сошлась — вход без подтверждения");
+  }catch(e){toast("Сервер проверки недоступен — вход без подтверждения")}
   setUser({telegramId:String(u.id||""),name:[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||"Друг",username:u.username||"",photo:u.photo_url||"",verified});
 };
 function mountTg(){if(!C.tgBot||$("tgBox").dataset.tgM)return;try{$("tgBox").dataset.tgM="1"}catch(e){}const t=document.createElement("script");t.async=true;t.src="https://telegram.org/js/telegram-widget.js?22";t.dataset.telegramLogin=C.tgBot;t.dataset.size="large";t.dataset.radius="14";t.dataset.onauth="onTgAuth(user)";t.dataset.requestAccess="write";$("tgBox").appendChild(t)}
 let openSheet=()=>{try{ensureCol("gifts")}catch(e){}renderProfile();try{drawGiftsInProfile()}catch(e){};if(user){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide");syncProfileFields();}else{$("loginPane").classList.remove("hide");$("profEdit").classList.add("hide");};$("sheetM").classList.add("on")};
 $("me").onclick=openSheet;$("heroLogin").onclick=openSheet;$("sheetClose").onclick=()=>$("sheetM").classList.remove("on");
-$("nickBtn").onclick=()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
+$("nickBtn").onclick=async()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
   if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){$("nickErr").textContent="Ник: 5–32 символа, латиница, цифры и _";return}
-  $("nickErr").textContent="";setUser({name:v,username:v,photo:"",verified:false,manual:true})};
+  $("nickErr").textContent="";$("nickBtn").disabled=true;
+  try{
+    const ok=await tgNickAuth(v,o=>{const e=$("nickErr");e.innerHTML=esc(o.msg)+(o.link?' <a href="'+o.link+'" target="_blank" rel="noopener" style="color:var(--ac);font-weight:700">открыть бота ↗</a>':"");e.style.color=o.err?"":"var(--mu)"});
+    if(ok){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide")}
+  }finally{$("nickBtn").disabled=false}
+};
 
 /* ---------- навигация ---------- */
 const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai","goodnews","help","ads"];
@@ -2712,10 +2738,13 @@ if(showSplash){
   if(!rm)requestAnimationFrame(frame);else cv.style.display="none";
   $("spTg").onclick=()=>{if(user){toast("Ты уже внутри ✦");enter()}else{try{openSheet()}catch(e){}}};
   $("spNick").onclick=()=>{const r=$("spNickRow");r.classList.remove("hide");try{$("spNickIn").focus()}catch(e){}};
-  $("spNickGo").onclick=()=>{
+  $("spNickGo").onclick=async()=>{
     const v=$("spNickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
     if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){$("spNickErr").textContent="Ник: 5–32 символа, латиница, цифры и _";return}
-    $("spNickErr").textContent="";setUser({name:v,username:v,photo:"",verified:false,manual:true});
+    $("spNickErr").textContent="";$("spNickGo").disabled=true;
+    try{
+      await tgNickAuth(v,o=>{const e=$("spNickErr");e.innerHTML=esc(o.msg)+(o.link?' <a href="'+o.link+'" target="_blank" rel="noopener" style="color:#ffb545;font-weight:700">открыть бота ↗</a>':"");e.style.color=o.err?"":"rgba(255,255,255,.75)"});
+    }finally{$("spNickGo").disabled=false}
   };
   $("spAnon").onclick=()=>enter();
   s.querySelectorAll(".sp-tile").forEach(b=>b.onclick=()=>{
