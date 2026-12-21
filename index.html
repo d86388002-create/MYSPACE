@@ -1085,7 +1085,7 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
 
 <!-- ===== ДОБРЫЕ НОВОСТИ ===== -->
 <section class="tab" id="t-goodnews"></section><template id="tpl-t-goodnews">
-  <div class="center" style="margin:20px 0 18px"><div class="tag">ДОБРЫЕ НОВОСТИ</div><h2>🌍 Добрые новости мира</h2><p class="sub">Хорошие новости со всего света, переведённые на русский. Добавляй свои — они сохранятся у тебя на устройстве.</p></div>
+  <div class="center" style="margin:20px 0 18px"><div class="tag">НОВОСТИ</div><h2>📰 Новости из интернета</h2><p class="sub">Настоящие новости — обновляются каждые 30 минут. Добавляй свои — они сохранятся у тебя на устройстве.</p></div>
 
   <div class="card"><small>НОВОСТИ СЕГОДНЯ</small><div id="goodNewsGrid" style="display:grid;gap:12px;margin-top:12px"></div></div>
 
@@ -3998,6 +3998,37 @@ _idle(()=>{renderHead();renderProfile();modeText()});
 _idle(()=>{renderWelcome();unlock("first");try{$("walletBal").textContent=bal()}catch(e){};try{drawMcBar()}catch(e){}});
 _idle(()=>{try{mountTg()}catch(e){}});
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+/* ---------- настоящие новости из интернета (RSS через Supabase edge-функцию news, общий кэш 30 мин) ---------- */
+const NEWS_FN="https://rvqoklhoujvhwgafhzyi.supabase.co/functions/v1/news";
+const NEWS_KEY="myspace_news_cache";
+const NEWS_TTL=30*60*1000;
+function newsDate(ms){try{const d=new Date(ms);if(isNaN(d))return"";const now=new Date();const hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);if(d.toDateString()===now.toDateString())return"Сегодня "+hm;const y=new Date(now.getTime()-864e5);if(d.toDateString()===y.toDateString())return"Вчера "+hm;return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})}catch(e){return""}}
+function newsRender(items){
+  const grid=$("goodNewsGrid");if(!grid)return;
+  if(!items||!items.length){grid.innerHTML="<p class=\"muted\">Пока нет новостей 🌿</p>";return}
+  grid.innerHTML=items.map(n=>`<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div style="font-size:12px;color:var(--ac);font-weight:700;text-transform:uppercase;letter-spacing:.1em">${esc(n.s||"Новости")}</div><div style="font-size:11px;color:var(--mu)">${newsDate(n.d)}</div></div><h3 style="margin:8px 0 6px;font-size:16px">${n.l?`<a href="${esc(n.l)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(n.t)}</a>`:esc(n.t)}</h3>${n.x?`<p style="margin:0;color:var(--mu);font-size:14px;line-height:1.4">${esc(n.x)}</p>`:""}</div>`).join("");
+}
+async function newsShow(){
+  const grid=$("goodNewsGrid");if(!grid)return;
+  let cached=null;try{cached=LS.g(NEWS_KEY,null)}catch(e){}
+  const has=c=>!!(c&&c.items&&c.items.length);
+  if(has(cached)&&Date.now()-cached.ts<NEWS_TTL){newsRender(cached.items);return}
+  const loading=!has(cached);
+  if(loading)grid.innerHTML="<p class=\"muted\">Загружаю новости…</p>";
+  else newsRender(cached.items);
+  let done=false;
+  try{
+    if(typeof fetch!=="function")throw new Error("no fetch");
+    const r=await fetch(NEWS_FN,{cache:"no-store"});
+    const j=await r.json();
+    if(j&&j.items&&j.items.length){
+      LS.s(NEWS_KEY,{ts:Date.now(),items:j.items});
+      newsRender(j.items);done=true;
+    }
+  }catch(e){}
+  if(!done&&loading){const g=$("goodNewsGrid");if(g)g.innerHTML="<p class=\"muted\">Не удалось загрузить новости — попробуй позже 🌿</p>"}
+}
+{const _g=go;go=function(t,s){try{return _g(t,s)}finally{if(t==="goodnews"){try{newsShow()}catch(e){}}}}}
 {const h=location.hash.replace("#","").split("/");if(h[0])go(h[0],h[1])}
 </script>
 <script type="text/plain" id="workerSrc">
