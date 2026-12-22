@@ -2130,9 +2130,9 @@ async function syncLocalToCloud(){
       try{
         const AU=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js");
         const au=AU.getAuth(app);
-        const _bootAuth=async()=>{try{if(typeof AU.authStateReady==="function")await AU.authStateReady(au)}catch(e){}if(au.currentUser){fbUid=au.currentUser.uid;return fbUid}const c=await AU.signInAnonymously(au);fbUid=(c&&c.user&&c.user.uid)||null;return fbUid};
+        const _bootAuth=async()=>{try{if(typeof AU.authStateReady==="function")await AU.authStateReady(au)}catch(e){}fbUid=(au.currentUser&&au.currentUser.uid)||null;return fbUid};
         authReady=_bootAuth().then(u=>{window.__authErr=null;return u}).catch(e=>{try{fbUid=au.currentUser&&au.currentUser.uid||null}catch(x){fbUid=null}window.__authErr=(e&&(e.code||e.message))||"unknown";return fbUid});
-        window.__reauth=async()=>{try{const c=await AU.signInAnonymously(au);fbUid=(c&&c.user&&c.user.uid)||null;window.__authErr=null}catch(e){window.__authErr=(e&&(e.code||e.message))||"unknown"}return fbUid};
+        window.__reauth=async()=>{fbUid=(au.currentUser&&au.currentUser.uid)||null;return fbUid};
         try{authReady.then(u=>{const el=document.getElementById("admUid");if(el)el.textContent=u||"—"})}catch(e){}
       }catch(e){authReady=Promise.resolve(null)}
       try{authReady.then(()=>T1.forEach((c,i)=>setTimeout(()=>ensureCol(c),i*220)))}catch(e){regs.forEach(sub)}
@@ -3130,8 +3130,6 @@ try{(function(){
     if(perm!=="granted"){toast("Уведомления запрещены — разреши их в настройках браузера");return}
     try{
       try{await authReady}catch(e){}
-      if(!fbUid&&window.__reauth){try{await window.__reauth()}catch(e){}}
-      if(!fbUid){toast("Облачный вход не готов ("+(window.__authErr||"нет UID")+") — подожди секунду и попробуй ещё раз");return}
       const reg=await navigator.serviceWorker.register("sw.js");
       const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64urlToU8(PUSH_K)});
       const j=sub.toJSON();
@@ -3710,7 +3708,7 @@ function syncAdminUI(){
     $("admRoleIcon").textContent=owner?"👑":(admName()==="Лена"?"🌷":"🛡");
     $("admTab").innerHTML="<b>🛡</b>"+(owner?"Владелец":admName()||"Моя панель");
     $("admWorkerTools").classList.toggle("hide",!owner);
-    try{const ue=$("admUid");if(ue)ue.textContent=fbUid||"подожди секунду…"}catch(e){}
+    try{const ue=$("admUid");if(ue)ue.textContent=fbUid||"анонимный вход отключён"}catch(e){}
   }
   $("admOwnerNav").classList.toggle("hide",!own);
   if(!own&&$("admNav").querySelector("[data-aview=owner]").classList.contains("on"))admSwitchView("overview");
