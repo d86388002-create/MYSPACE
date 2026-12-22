@@ -1905,7 +1905,9 @@ function renderProfile(){
 function setUser(u){user=u;LS.s("user",u);unlock("tg");saveCloudProfile();renderHead();renderProfile();drawDaily();setOnline();heartbeat();toast("Добро пожаловать, "+u.name+"! 💜");confetti(...mid());updateChatClearBtn()}
 const TG_AUTH="https://rvqoklhoujvhwgafhzyi.supabase.co/functions/v1/tg-auth";
 async function tgNickAuth(nick,render){
+  if(Date.now()-LS.g("sg_nick",0)<10000){render({msg:"Подожди немного перед новым кодом 🙂",err:true});return false}
   render({msg:"Запрашиваю код…"});
+  LS.s("sg_nick",Date.now());
   let code=null;
   try{
     const r=await fetch(TG_AUTH,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"start",nick:nick})});
@@ -1997,8 +1999,55 @@ function sub(r){if(r.subbed)return;r.subbed=true;try{const cs=[];if(r.o.by)cs.pu
 function watch(col,o,cb){const r={col,o,cb};regs.push(r);cb(view(r));if(fb&&T1.includes(col))sub(r)}
 function ensureCol(col){if(!fb)return;regs.forEach(r=>{if(r.col===col&&!r.subbed)sub(r)})}
 var fbUid=null,authReady=Promise.resolve();
+/* ---------- защитник сайта от спама и ботов ---------- */
+const SG_BORN=Date.now();
+const SG_GAP={chat:2000,dm:4000,wall:25000,letters:55000,reports:45000,gifts:6000,memories:20000,stories:20000,profiles:30000,votes:1000,giveaways:60000};
+const SG_UGC={chat:1,wall:1,dm:1,letters:1,reports:1,gifts:1,memories:1,stories:1,profiles:1,votes:1};
+function spamGuard(col,text){
+  try{
+    if(!SG_UGC[col])return "";
+    text=String(text==null?"":text);
+    const now=Date.now(),t=text.trim().toLowerCase().replace(/\s+/g," ");
+    let hpv="";document.querySelectorAll(".hp-field").forEach(i=>{if(i.value)hpv=i.value});
+    const lhp=$("letterHp");
+    if(hpv||(lhp&&lhp.value))return "bot";
+    if(t.length&&now-SG_BORN<1500)return "bot";
+    if(t.length>=3){
+      const hist=LS.g("sg_dup_"+col,[]);
+      if(hist.some(x=>x.h===t&&now-x.t<300000))return "dup";
+      hist.push({h:t,t:now});LS.s("sg_dup_"+col,hist.slice(-40));
+    }
+    if(t.length){
+      if((text.match(/https?:\/\//gi)||[]).length>2)return "links";
+      if(/t\.me\/(?:join|\+)|joinchat|tg\.me\/join|telegram\.me\/join/i.test(text))return "invite";
+      if(/(.)\1{7,}/.test(text))return "gibberish";
+      if(t.length>=40&&new Set(t).size<5)return "gibberish";
+    }
+    const last=LS.g("sg_ts_"+col,0),gap=SG_GAP[col]||5000;
+    if(last&&now-last<gap)return "rate";
+    LS.s("sg_ts_"+col,now);
+    return "";
+  }catch(e){return ""}
+}
+function sgHoneypots(){
+  try{document.querySelectorAll("form").forEach(f=>{if(!f.querySelector(".hp-field")){const i=document.createElement("input");i.type="text";i.className="hp-field";i.name="website";i.tabIndex=-1;i.autocomplete="off";i.setAttribute("aria-hidden","true");i.style.cssText="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;border:0;padding:0";f.appendChild(i)}})}catch(e){}
+  try{["wText","letterText","chtIn","dmIn","stTxt","mDesc"].forEach(id=>{
+    const el=document.getElementById(id);if(!el||!el.parentNode)return;
+    if(el.parentNode.querySelector(".hp-field"))return;
+    const i=document.createElement("input");i.type="text";i.className="hp-field";i.name="website";i.tabIndex=-1;i.autocomplete="off";i.setAttribute("aria-hidden","true");i.style.cssText="position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;border:0;padding:0";
+    el.parentNode.insertBefore(i,el.nextSibling);
+  })}catch(e){}
+}
+sgHoneypots();
 async function add(col,data){
   try{await authReady}catch(e){}
+  const sg=(data&&(data.uid==="ai_assistant"||data.system||data.sys))?"":spamGuard(col,data&&data.text!=null?data.text:(data&&data.details!=null?data.details:(data&&data.msg!=null?data.msg:(data&&data.subject!=null?data.subject:""))));
+  if(sg){
+    const M={rate:"Не так быстро 🙂 — сделай паузу",dup:"Похоже, такое уже отправляли",links:"Слишком много ссылок в сообщении",invite:"Ссылки-приглашения Telegram запрещены",gibberish:"Похоже на спам",bot:""};
+    lastErr=M[sg]||"Сообщение не отправлено";
+    if(M[sg])toast(M[sg]);
+    return false;
+  }
   if(fb){
     try{
       try{data.authUid=fbUid||null}catch(e){}
@@ -2574,6 +2623,9 @@ const packBase64=f=>new Promise((ok,no)=>{
 async function uploadPhoto(file){
   // Фото — файлом в Supabase Storage (media bucket). Если хранилище недоступно —
   // старый путь: сжимаем до ~650КБ и кладём data:image прямо в Firestore.
+  const _t=(file&&file.type)||"";
+  if(!/^image\//.test(_t)){toast("Защитник: можно только изображения 📷");throw new Error("not an image")}
+  if(file&&file.size>8*1024*1024){toast("Защитник: файл больше 8 МБ");throw new Error("too big")}
   const u=await sbUpload(file,"img");
   if(u)return {url:u,localOnly:false};
   return {url:await packBase64(file),localOnly:false};
@@ -2998,7 +3050,7 @@ try{(function(){
       drawStreak();const n=row.streak;if(n>before&&[2,3,7,14,30,50,100,365].includes(n)){confetti(innerWidth/2,innerHeight/2,["🔥","✨","💜"]);toast("🔥 Серия: "+n+" "+pl(n,"день","дня","дней")+" подряд!")}
       if(scan.level>=3)toast("⚠️ ИИ заметил грубость — админы увидят это сообщение");
       if(aiAutoOn)aiChatAnswer(text);}
-    else $("chtMsg").textContent=lastErr||"Не удалось отправить"}
+    else{$("chtMsg").textContent=lastErr||"Не удалось отправить";inp.value=text}}
   $("chtFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||needLogin())return;
     $("chtMsg").textContent="Загружаю фото…";
     try{const u=await uploadPhoto(f);$("chtMsg").textContent="";await send(u.url)}
@@ -3292,7 +3344,7 @@ try{(function(){
     if(restrict)row.q=true;if(admin)row.admin=true;
     dmIn.value="";dgrow();$("dmQ").checked=false;
     const ok=await add("dm",row);
-    if(ok){drawDM();setTimeout(()=>{$("dmMsgs").scrollTop=$("dmMsgs").scrollHeight},30)}else msg.textContent=lastErr||"Не удалось отправить"}
+    if(ok){drawDM();setTimeout(()=>{$("dmMsgs").scrollTop=$("dmMsgs").scrollHeight},30)}else{msg.textContent=lastErr||"Не удалось отправить";dmIn.value=text}}
   // выбор адресата
   const pick=$("dmPick");
   $("dmNew").onclick=()=>{if(needLogin())return;if(!myU()){toast("Для личных нужен username (@ник)");return};$("dmFind").value="";drawPick();pick.classList.add("on")};
