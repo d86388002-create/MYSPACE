@@ -512,6 +512,8 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .edt-bar button{background:var(--ac);color:#12071f;border:0;border-radius:8px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer}
 .edt-bar button+button{background:transparent;color:var(--mu);border:1px solid var(--ln)}
 .edti{display:block;font-size:11px;color:var(--mu);font-style:italic;margin-top:2px}
+.men{color:var(--ac);font-weight:700}
+.men.me{background:linear-gradient(135deg,var(--ac),var(--ac2,#c9a227));color:#12071f;border-radius:6px;padding:0 4px}
 .cht-reply{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 14px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu)}
 .cht-reply span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cht-reply button{background:none;border:0;color:var(--mu);font-size:16px;cursor:pointer}
@@ -3013,7 +3015,29 @@ try{(function(){
   /* ===== ЧАТ ===== */
   const list=$("chtList");let CH=[],replyTo=null,lastSend=0,first=true,prevKeys=[],prevMe="",lastDay="";
   if(!LS.g("chatSeen",0))LS.s("chatSeen",Date.now());
-  watch("chat",{by:"ts",n:60},rows=>{CH=rows.slice().sort((a,b)=>a.ts-b.ts);if($("t-chat").classList.contains("on"))drawChat();badge()});
+  let seenMentions=new Set(),mFirstMention=true;
+  watch("chat",{by:"ts",n:60},rows=>{
+    CH=rows.slice().sort((a,b)=>a.ts-b.ts);
+    try{
+      const my=user&&String(user.username||"").replace(/^@/,"").toLowerCase();
+      if(my){
+        const re=new RegExp("@"+my.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-z0-9_])","i");
+        for(const x of CH){
+          if(isMine(x))continue;
+          const t=String(x.text||"");if(!t)continue;
+          const k=ckey(x);
+          if(mFirstMention){seenMentions.add(k);continue}
+          if(seenMentions.has(k))continue;
+          if(re.test(t)){
+            seenMentions.add(k);
+            if(seenMentions.size>400)seenMentions=new Set([k]);
+            toast("💬 "+String(x.name||"Кто-то")+" упомянул тебя");
+          }
+        }
+      }
+      mFirstMention=false;
+    }catch(e){}
+    if($("t-chat").classList.contains("on"))drawChat();badge()});
   function pl(n,a,b,c){n=Math.abs(n)%100;const k=n%10;return n>10&&n<20?c:k>1&&k<5?b:k===1?a:c}
   function myDays(){const set=new Set(LS.g("chtDays",[]));CH.forEach(x=>{if(isMine(x))set.add(k8(new Date(x.ts)))});return set}
   function streakNow(withToday){
@@ -3026,6 +3050,24 @@ try{(function(){
     const n=streakNow(false),wroteToday=myDays().has(today());
     el.className="cht-streak"+(n>0?" on":"");
     el.textContent=n>0?"🔥 "+n+" "+pl(n,"день","дня","дней")+(wroteToday?" подряд":" · напиши сегодня"):"🔥 0 · напиши и начни серию"}
+function mentionNicks(){const s=new Set();try{(C.adminNicks||[]).forEach(n=>s.add(String(n).replace(/^@/,"").toLowerCase()))}catch(e){}try{(C.admins||[]).forEach(a=>{const n=String((a&&a[3])||"").replace(/^@/,"");if(n)s.add(n.toLowerCase())})}catch(e){}try{publicProfiles.forEach(p=>{const n=String(p.username||"").toLowerCase();if(n)s.add(n)})}catch(e){}try{if(user&&user.username)s.add(String(user.username).replace(/^@/,"").toLowerCase())}catch(e){}return s}
+  function isMyNick(n){try{return !!user&&!!user.username&&String(n).toLowerCase()===String(user.username).replace(/^@/,"").toLowerCase()}catch(e){return false}}
+  function msgTextEl(x){
+    const p=document.createElement("p");
+    const txt=String(x.text||"");
+    try{
+      const known=mentionNicks();let last=0,m;const re=/@([A-Za-z0-9_]{3,32})/g;
+      while((m=re.exec(txt))){
+        if(!known.has(m[1].toLowerCase()))continue;
+        if(m.index>last)p.appendChild(document.createTextNode(txt.slice(last,m.index)));
+        const b=document.createElement("b");b.className="men"+(isMyNick(m[1])?" me":"");
+        b.textContent="@"+m[1];p.appendChild(b);last=m.index+m[0].length;
+      }
+      if(last<txt.length)p.appendChild(document.createTextNode(txt.slice(last)));
+    }catch(e){p.textContent=txt}
+    if(!p.childNodes.length)p.textContent=txt;
+    return p;
+  }
   function ckey(x){return x._id||(x.uid+"_"+x.ts)}
   function chatRow(x){
     const mine=isMine(x),row=document.createElement("div");row.className="cht-row"+(mine?" me":"");
@@ -3037,7 +3079,7 @@ try{(function(){
         const a=document.createElement("audio");a.controls=true;a.preload="metadata";a.src=x.voice.url;a.setAttribute("playsinline","");
         const cap=document.createElement("span");cap.className="vtime";cap.textContent="🎤 "+mmss(Number(x.voice.dur)||0);
         w.append(a,cap);b.appendChild(w)}
-      if(x.text){const p=document.createElement("p");p.textContent=x.text;b.appendChild(p);if(x.edited){const ed=document.createElement("i");ed.className="edti";ed.textContent="изменено";b.appendChild(ed)}}
+      if(x.text){const p=msgTextEl(x);b.appendChild(p);if(x.edited){const ed=document.createElement("i");ed.className="edti";ed.textContent="изменено";b.appendChild(ed)}}
       {const rc=document.createElement("div");rc.className="reacts";
         const st=(LS.g("myspace_reactions",{})[ckey(x)])||{},whoR=user?(user.username||user.name||"Гость"):"Гость";
         ["❤️","🔥","😂"].forEach(em=>{const btn=document.createElement("button");btn.type="button";btn.className="react-btn";
