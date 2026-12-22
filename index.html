@@ -507,6 +507,11 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .cht-img{display:block;max-width:100%;max-height:260px;border-radius:12px;margin:2px 0 4px;cursor:zoom-in}
 .cht-f{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:3px;font-size:11px;color:var(--mu)}
 .cht-f button{background:none;border:0;color:var(--mu);cursor:pointer;padding:0;font-size:13px}
+.edt-in{width:100%;min-width:180px;background:#0d0a16;border:1px solid var(--ac);border-radius:10px;color:inherit;padding:7px 9px;font:inherit;font-size:14px;resize:vertical}
+.edt-bar{display:flex;gap:6px;margin-top:6px}
+.edt-bar button{background:var(--ac);color:#12071f;border:0;border-radius:8px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.edt-bar button+button{background:transparent;color:var(--mu);border:1px solid var(--ln)}
+.edti{display:block;font-size:11px;color:var(--mu);font-style:italic;margin-top:2px}
 .cht-reply{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 14px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu)}
 .cht-reply span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cht-reply button{background:none;border:0;color:var(--mu);font-size:16px;cursor:pointer}
@@ -2962,6 +2967,45 @@ try{(function(){
     LS.s("loc_"+col,LOC(col).filter(y=>!(y.ts===x.ts&&y.uid===x.uid)));
     regs.filter(r=>r.col===col).forEach(r=>r.cb(mergeLoc(r,r.cloud||view(r))));
   }
+  async function updDoc(col,x,patch){
+    /* правка записи: облако (по _id или автор+время) + локальный фолбэк */
+    if(fb){
+      const F=await fsMod();
+      let ids=x._id?[x._id]:[];
+      if(!ids.length&&x.ts!=null){
+        if(x.uid!=null){const snap=await F.getDocs(F.query(F.collection(fb.db,col),F.where("uid","==",String(x.uid)),F.where("ts","==",Number(x.ts))));ids=snap.docs.map(d=>d.id)}
+        if(!ids.length){const snap=await F.getDocs(F.query(F.collection(fb.db,col),F.where("ts","==",Number(x.ts))));ids=snap.docs.map(d=>d.id)}
+      }
+      if(!ids.length)throw new Error("Запись не найдена");
+      for(const id of ids)await F.updateDoc(F.doc(fb.db,col,id),patch);
+    }
+    const a=LOC(col),i=a.findIndex(y=>y.ts===x.ts&&y.uid===x.uid);
+    if(i>=0){a[i]=Object.assign({},a[i],patch);if(!LS.s("loc_"+col,a))throw new Error(lastErr||"Нет места")}
+    Object.assign(x,patch);
+    regs.filter(r=>r.col===col).forEach(r=>{try{r.cb(mergeLoc(r,r.cloud||view(r)))}catch(e){}});
+  }
+  function startEditMsg(x,b){
+    try{
+      const p=b.querySelector("p:not(.stk)");if(!p||b.querySelector(".edt-in"))return;
+      const ta=document.createElement("textarea");ta.className="edt-in";ta.value=String(x.text||"");ta.maxLength=500;ta.rows=2;
+      const bar=document.createElement("div");bar.className="edt-bar";
+      const okB=document.createElement("button");okB.type="button";okB.textContent="Сохранить";
+      const noB=document.createElement("button");noB.type="button";noB.textContent="Отмена";
+      bar.append(okB,noB);
+      p.classList.add("hide");p.after(ta);ta.after(bar);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);
+      const cancel=()=>{ta.remove();bar.remove();p.classList.remove("hide")};
+      noB.onclick=cancel;
+      okB.onclick=async()=>{
+        const v=ta.value.trim();
+        if(!v||v===String(x.text||"")){cancel();return}
+        const g=spamGuard("chat",v.slice(0,500));
+        if(g&&g!=="rate"&&g!=="bot"){toast("Защитник отклонил правку ("+g+")");return}
+        okB.disabled=true;
+        try{await updDoc("chat",x,{text:v.slice(0,500),edited:1});toast("Сохранено ✓")}
+        catch(e){okB.disabled=false;toast(errText(e))}
+      };
+    }catch(e){}
+  }
   function who(extra){return Object.assign({uid:me(),name:String(user.name||user.username||"Участник").slice(0,40),username:String(user.username||"").slice(0,33),photo:(/^https:\/\//.test(user.photo||"")?user.photo:""),verified:!!user.verified},extra)}
   function lightbox(url){const d=document.createElement("div");d.style.cssText="position:fixed;inset:0;z-index:450;background:rgba(0,0,0,.92);display:grid;place-items:center;cursor:zoom-out";
     const i=document.createElement("img");i.src=url;i.style.cssText="max-width:96%;max-height:92%;object-fit:contain";d.appendChild(i);d.onclick=()=>d.remove();document.body.appendChild(d)}
@@ -2993,7 +3037,7 @@ try{(function(){
         const a=document.createElement("audio");a.controls=true;a.preload="metadata";a.src=x.voice.url;a.setAttribute("playsinline","");
         const cap=document.createElement("span");cap.className="vtime";cap.textContent="🎤 "+mmss(Number(x.voice.dur)||0);
         w.append(a,cap);b.appendChild(w)}
-      if(x.text){const p=document.createElement("p");p.textContent=x.text;b.appendChild(p)}
+      if(x.text){const p=document.createElement("p");p.textContent=x.text;b.appendChild(p);if(x.edited){const ed=document.createElement("i");ed.className="edti";ed.textContent="изменено";b.appendChild(ed)}}
       {const rc=document.createElement("div");rc.className="reacts";
         const st=(LS.g("myspace_reactions",{})[ckey(x)])||{},whoR=user?(user.username||user.name||"Гость"):"Гость";
         ["❤️","🔥","😂"].forEach(em=>{const btn=document.createElement("button");btn.type="button";btn.className="react-btn";
@@ -3006,6 +3050,7 @@ try{(function(){
       const f=document.createElement("div");f.className="cht-f";
       const t=document.createElement("span");t.textContent=fmtT(x.ts);f.appendChild(t);
       const rb=document.createElement("button");rb.type="button";rb.textContent="↩";rb.title="Ответить";rb.onclick=()=>setReply({name:x.name||"Участник",text:x.text||(x.voice?"🎤 Голосовое":"📷 Фото")});f.appendChild(rb);
+      if(isMine(x)){const eb=document.createElement("button");eb.type="button";eb.textContent="✏️";eb.title="Редактировать";eb.onclick=()=>startEditMsg(x,b);f.appendChild(eb)}
       if(mayDel(x)){const db=document.createElement("button");db.type="button";db.textContent="🗑";db.title="Удалить";
         db.onclick=async()=>{if(!confirm("Удалить сообщение?"))return;try{await delDoc("chat",x);if(canAdmin()&&!isMine(x))admLog("Удалено сообщение чата",x.name+": "+String(x.text||"").slice(0,60))}catch(e){toast(errText(e))}};f.appendChild(db)}
       b.appendChild(f);
@@ -3013,7 +3058,7 @@ try{(function(){
     return row}
   function drawChat(){
     drawStreak();
-    const keys=CH.map(ckey),meNow=user?me():"";
+    const keys=CH.map(x=>ckey(x)+"|"+String(x.text||"").slice(0,64)+"|"+(x.edited?1:0)+(x.sticker?"|s":"")),meNow=user?me():"";
     const same=prevMe===meNow&&prevKeys.length>0&&keys.length>=prevKeys.length&&prevKeys.every((k,i)=>k===keys[i]);
     if(same&&keys.length===prevKeys.length)return;
     const near=list.scrollHeight-list.scrollTop-list.clientHeight<140;
