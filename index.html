@@ -514,6 +514,13 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .edti{display:block;font-size:11px;color:var(--mu);font-style:italic;margin-top:2px}
 .men{color:var(--ac);font-weight:700}
 .men.me{background:linear-gradient(135deg,var(--ac),var(--ac2,#c9a227));color:#12071f;border-radius:6px;padding:0 4px}
+.cht-stk{max-height:44vh;overflow:auto}
+.cht-stk button{font-size:28px;padding:7px 4px}
+.stk-h{grid-column:1/-1;font-size:12px;color:var(--mu);font-weight:700;padding:8px 2px 2px;text-transform:uppercase;letter-spacing:.04em}
+.stk-gif{grid-column:1/-1;display:flex;gap:6px;padding:4px 0 6px}
+.stk-gif input{flex:1;min-width:0;background:#0d0a16;border:1px solid var(--ln);border-radius:8px;color:inherit;padding:7px 9px;font-size:13px}
+.stk-gif button{background:var(--ac);color:#12071f;border:0;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.stk{font-size:56px;line-height:1.25;margin:2px 0}
 .cht-reply{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 14px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu)}
 .cht-reply span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cht-reply button{background:none;border:0;color:var(--mu);font-size:16px;cursor:pointer}
@@ -937,8 +944,9 @@ if(best){var r=document.documentElement,c=best.h.c,off=false;try{off=JSON.parse(
       <div id="chatGiveaway" style="margin:0 12px 10px;padding:12px 16px;background:linear-gradient(135deg,rgba(255,215,0,.15),rgba(255,111,181,.15));border:1px solid var(--ln);border-radius:14px;display:none"></div>
       <div id="chtReply" class="cht-reply hide"><span id="chtReplyTx"></span><button id="chtReplyX" type="button" aria-label="Отменить ответ">✕</button></div>
       <div id="chtEmo" class="cht-emo hide"></div>
+      <div id="chtStk" class="cht-emo cht-stk hide"></div>
       <div id="chtTyping" class="hide"></div>
-      <div class="cht-bar"><button id="chtEmoBtn" type="button" aria-label="Смайлики">😊</button><label class="cht-ph" aria-label="Отправить фото">📎<input type="file" id="chtFile" accept="image/*" hidden></label><button id="chtVoice" type="button" aria-label="Голосовое сообщение">🎤</button><textarea id="chtIn" rows="1" maxlength="500" placeholder="Сообщение…"></textarea><button id="chatAi" type="button" title="ИИ отвечает в чате вместо тебя">🤖</button><button id="chtSend" type="button" aria-label="Отправить">➤</button></div>
+      <div class="cht-bar"><button id="chtEmoBtn" type="button" aria-label="Смайлики">😊</button><button id="chtStkBtn" type="button" aria-label="Стикеры">🎀</button><label class="cht-ph" aria-label="Отправить фото">📎<input type="file" id="chtFile" accept="image/*" hidden></label><button id="chtVoice" type="button" aria-label="Голосовое сообщение">🎤</button><textarea id="chtIn" rows="1" maxlength="500" placeholder="Сообщение…"></textarea><button id="chatAi" type="button" title="ИИ отвечает в чате вместо тебя">🤖</button><button id="chtSend" type="button" aria-label="Отправить">➤</button></div>
       <div class="msg" id="chtMsg" style="padding:0 14px 10px"></div>
     </div>
   </div>
@@ -2936,7 +2944,7 @@ document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hid
 /* ---------- Чат и истории ---------- */
 try{(function(){
   const DAY=864e5;
-  const SAFE=u=>typeof u==="string"&&(/^https:\/\/(firebasestorage\.googleapis\.com|storage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u)||/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u)||/^data:audio\/[a-z0-9.+-]+(?:;[^,]*)?;base64,/.test(u));
+  const SAFE=u=>typeof u==="string"&&(/^https:\/\/(firebasestorage\.googleapis\.com|storage\.googleapis\.com|[a-z0-9.-]+\.firebasestorage\.app)\//.test(u)||/^https:\/\/(media\.giphy\.com|media\.tenor\.com|c\.tenor\.com|i\.imgur\.com)\//.test(u)||/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u)||/^data:audio\/[a-z0-9.+-]+(?:;[^,]*)?;base64,/.test(u));
   const me=()=>activityId();
   const isMine=x=>!!user&&x.uid===me();
   const mayDel=x=>isMine(x)||canAdmin();
@@ -3079,7 +3087,8 @@ function mentionNicks(){const s=new Set();try{(C.adminNicks||[]).forEach(n=>s.ad
         const a=document.createElement("audio");a.controls=true;a.preload="metadata";a.src=x.voice.url;a.setAttribute("playsinline","");
         const cap=document.createElement("span");cap.className="vtime";cap.textContent="🎤 "+mmss(Number(x.voice.dur)||0);
         w.append(a,cap);b.appendChild(w)}
-      if(x.text){const p=msgTextEl(x);b.appendChild(p);if(x.edited){const ed=document.createElement("i");ed.className="edti";ed.textContent="изменено";b.appendChild(ed)}}
+      if(x.sticker){const sp=document.createElement("p");sp.className="stk";sp.textContent=String(x.text||"🎄").slice(0,4);b.appendChild(sp)}
+      else if(x.text){const p=msgTextEl(x);b.appendChild(p);if(x.edited){const ed=document.createElement("i");ed.className="edti";ed.textContent="изменено";b.appendChild(ed)}}
       {const rc=document.createElement("div");rc.className="reacts";
         const st=(LS.g("myspace_reactions",{})[ckey(x)])||{},whoR=user?(user.username||user.name||"Гость"):"Гость";
         ["❤️","🔥","😂"].forEach(em=>{const btn=document.createElement("button");btn.type="button";btn.className="react-btn";
@@ -3255,7 +3264,45 @@ function mentionNicks(){const s=new Set();try{(C.adminNicks||[]).forEach(n=>s.ad
   const EMO="😀😂🥹😍😎🤔😭🥳👍🙏❤️🔥✨🎉💜😅🤝😴🤯🙌💪👀🫶🌹☕🍕🎮📸🎄🌙⭐".match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu)||[];
   const emo=$("chtEmo");
   function buildEmo(){if(!emo||emo.dataset.b)return;emo.dataset.b="1";EMO.forEach(g=>{const b=document.createElement("button");b.type="button";b.textContent=g;b.onclick=()=>{inp.value+=g;grow();inp.focus()};emo.appendChild(b)})}
-  $("chtEmoBtn").onclick=()=>{buildEmo();if(emo)emo.classList.toggle("hide")};
+  const stk=$("chtStk");
+  const STK_PACKS={
+    "🎄 Новый год":["🎄","⛄","🎁","❄️","🎅","🦌","🔔","🍪","⭐","🧣","🕯️","🎉"],
+    "❤️ Реакции":["😂","🥰","😎","🤔","😭","🔥","👍","❤️","🙏","✨","💀","😱"],
+    "🐱 Коты":["🐱","😹","😻","🙀","😼","🐾","🐈","😸","😾"]
+  };
+  function buildStk(){
+    if(!stk||stk.dataset.b)return;stk.dataset.b="1";
+    const gifRow=document.createElement("div");gifRow.className="stk-gif";
+    const gi=document.createElement("input");gi.type="url";gi.placeholder="Вставь ссылку на .gif…";gi.setAttribute("aria-label","Ссылка на GIF");
+    const gb=document.createElement("button");gb.type="button";gb.textContent="Вставить GIF";
+    gb.onclick=()=>{
+      const u=gi.value.trim();
+      if(!/^https?:\/\/.+/i.test(u)){toast("Нужна ссылка на .gif");return}
+      if(!/\.gif(\?|#|$)/i.test(u)){toast("Ссылка должна вести на .gif файл");return}
+      if(!SAFE(u)){toast("Этот домен не разрешён для картинок");return}
+      gi.value="";if(stk)stk.classList.add("hide");sendGif(u);
+    };
+    gifRow.append(gi,gb);stk.appendChild(gifRow);
+    Object.keys(STK_PACKS).forEach(pk=>{
+      const h=document.createElement("div");h.className="stk-h";h.textContent=pk;stk.appendChild(h);
+      STK_PACKS[pk].forEach(em=>{
+        const b=document.createElement("button");b.type="button";b.textContent=em;
+        b.onclick=()=>{if(stk)stk.classList.add("hide");sendSticker(em)};
+        stk.appendChild(b);
+      });
+    });
+  }
+  async function sendSticker(em){
+    if(needLogin())return;
+    if(Date.now()-lastSend<1200){toast("Не так быстро 🙂");return}
+    lastSend=Date.now();
+    const row=who({text:String(em).slice(0,8),sticker:1,ts:Date.now()});
+    const ok=await add("chat",row);
+    if(ok){notifyPush(row);try{xp(1,true)}catch(e){}list.scrollTop=list.scrollHeight;drawChat()}
+  }
+  function sendGif(u){send(u)}
+  $("chtStkBtn").onclick=()=>{buildStk();if(stk){stk.classList.toggle("hide");if(emo)emo.classList.add("hide")}};
+  $("chtEmoBtn").onclick=()=>{buildEmo();if(emo)emo.classList.toggle("hide");if(stk)stk.classList.add("hide")};
   function badge(){const b=$("chatBadge");if(!b)return;const on=$("t-chat").classList.contains("on");
     const d=window.__dmUnread?window.__dmUnread():0,db=$("dmBadge");if(db){db.textContent=d>99?"99+":d;db.classList.toggle("hide",!d)}
     let n=0;if(on)LS.s("chatSeen",Date.now());else{const seen=LS.g("chatSeen",0);n=CH.filter(x=>x.ts>seen&&!isMine(x)).length}
