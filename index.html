@@ -1875,7 +1875,7 @@ const lvl=()=>Math.floor(xpv/60)+1, rank=()=>RANKS[Math.min(lvl()-1,RANKS.length
 function xp(n,quiet){const o=lvl();xpv+=n;LS.s("xp",xpv);if(user){recordActivity("action",n);saveCloudProfile()}if(!quiet)toast("+"+n+" XP ✨");if(lvl()>o){confetti(...mid());setTimeout(()=>toast("Новый уровень: "+lvl()+" 🎉"),900)}renderHead();renderProfile()}
 function unlock(id){if(have.includes(id)||!BADGES[id])return;have.push(id);LS.s("badges",have);saveCloudProfile();toast(BADGES[id][0]+" Бейдж: "+BADGES[id][1]);xp(15,true)}
 const curName=()=>user?(user.username||user.name||""):"";
-const photoOk=u=>{try{if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(u))return true;const x=new URL(u);return x.protocol==="https:"&&/(^|\.)(t\.me|telegram\.org|telesco\.pe|cdn-telegram\.org|telegram-cdn\.org|cdn4\.telegram-cdn\.org)$/.test(x.hostname)||u.startsWith("data:image/")}catch(e){return false}};
+const photoOk=u=>{try{if(/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(u))return true;const x=new URL(u);return (x.protocol==="https:"&&(/(^|\.)(t\.me|telegram\.org|telesco\.pe|cdn-telegram\.org|telegram-cdn\.org|cdn4\.telegram-cdn\.org)$/.test(x.hostname)||x.hostname===location.hostname))||u.startsWith("data:image/")}catch(e){return false}};
 function avatar(cls){let d={attr:"",photo:""};try{d=decoNow()}catch(e){}
   const p=d.photo||(user&&user.photo&&photoOk(user.photo)?'<img src="'+esc(user.photo)+'" alt="">':esc((user?user.name:"?").trim()[0]||"?").toUpperCase());
   return '<span class="ph'+(cls?" "+cls:"")+'"'+d.attr+'>'+p+'</span>'}
@@ -4079,6 +4079,20 @@ async function newsShow(){
 }
 {const _g=go;go=function(t,s){try{return _g(t,s)}finally{if(t==="goodnews"){try{newsShow()}catch(e){}}}}}
 {const h=location.hash.replace("#","").split("/");if(h[0])go(h[0],h[1])}
+/* своя аватарка: если в assets/avatar-<username>.jpg лежит файл — ставим его */
+function syncOwnAvatar(){try{
+  if(!user||!user.username)return;
+  const un=String(user.username).replace(/^@/,"").toLowerCase().replace(/[^a-z0-9_]/g,"");
+  if(!un)return;
+  const url=new URL("assets/avatar-"+un+".jpg",location.href).href;
+  if(user.photo===url)return;
+  fetch(url,{method:"HEAD",cache:"no-store"}).then(r=>{
+    if(!r||!r.ok||!user||!photoOk(url))return;
+    user.photo=url;LS.s("user",user);renderHead();drawDirectory();
+    try{const p=add("profiles",{displayName:user.displayName||user.name||"Участник",about:user.about||"",interests:user.interests||"",username:String(user.username||"").slice(0,33),photo:safePhoto(url),deco:pubDeco(),ts:Date.now()});if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  }).catch(()=>{});
+}catch(e){}}
+setTimeout(syncOwnAvatar,2500);
 </script>
 <script type="text/plain" id="workerSrc">
 /* Добавь эту функцию в свой Cloudflare Worker (формат ES-модуль).
