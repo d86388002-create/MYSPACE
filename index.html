@@ -521,6 +521,43 @@ body:has(#splash) .aurora i{animation-play-state:paused}
 .stk-gif input{flex:1;min-width:0;background:#0d0a16;border:1px solid var(--ln);border-radius:8px;color:inherit;padding:7px 9px;font-size:13px}
 .stk-gif button{background:var(--ac);color:#12071f;border:0;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer}
 .stk{font-size:56px;line-height:1.25;margin:2px 0}
+/* ---------- новогодняя ёлка: игрушки по всему сайту ---------- */
+#toyLayer{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toy{pointer-events:auto;position:absolute;width:26px;height:26px;border-radius:50%;border:0;cursor:pointer;padding:0;
+ background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,0) 40%),linear-gradient(160deg,#ff5d73,#c9184a);
+ box-shadow:0 0 10px rgba(255,93,115,.75),inset 0 -3px 6px rgba(0,0,0,.35);
+ animation:toyFloat 3.2s ease-in-out infinite;opacity:.92}
+.toy::before{content:"";position:absolute;left:50%;top:-5px;width:8px;height:6px;transform:translateX(-50%);background:linear-gradient(#ffd166,#c9a227);border-radius:2px 2px 0 0}
+.toy:nth-child(4n+2){background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,0) 40%),linear-gradient(160deg,#ffd166,#c98a00);box-shadow:0 0 10px rgba(255,209,102,.75),inset 0 -3px 6px rgba(0,0,0,.35)}
+.toy:nth-child(4n+3){background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,0) 40%),linear-gradient(160deg,#4cc9f0,#0077b6);box-shadow:0 0 10px rgba(76,201,240,.75),inset 0 -3px 6px rgba(0,0,0,.35)}
+.toy:nth-child(4n){background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,0) 40%),linear-gradient(160deg,#b388ff,#7048e8);box-shadow:0 0 10px rgba(179,136,255,.75),inset 0 -3px 6px rgba(0,0,0,.35)}
+.toy:hover{transform:scale(1.25);animation-play-state:paused}
+.toy.got{opacity:0;pointer-events:none;transform:scale(1.7);transition:.45s}
+.toy.hide{display:none}
+@keyframes toyFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#treeBtn{font-size:16px}
+.tree-m{position:fixed;inset:0;background:rgba(5,3,12,.74);display:none;align-items:center;justify-content:center;z-index:120;backdrop-filter:blur(3px)}
+.tree-m.on{display:flex}
+.tree-card{position:relative;background:linear-gradient(180deg,#140b28,#0a0714);border:1px solid rgba(185,143,255,.4);border-radius:20px;padding:18px 16px 14px;width:min(320px,92vw);text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.tree-x{position:absolute;right:10px;top:8px;background:none;border:0;color:var(--mu);font-size:17px;cursor:pointer}
+.tree-card h3{margin:2px 0 6px;font-size:17px}
+.tree-stage{position:relative;width:240px;height:250px;margin:14px auto 4px}
+.tree-star{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:30px;z-index:7;filter:drop-shadow(0 0 8px #ffd166)}
+.tree-star.shine{animation:starGlow .9s ease-in-out infinite alternate}
+@keyframes starGlow{from{filter:drop-shadow(0 0 6px #ffd166);transform:translateX(-50%) scale(1)}to{filter:drop-shadow(0 0 20px #fff3b0);transform:translateX(-50%) scale(1.18)}}
+.tr{position:absolute;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.tr.t1{width:52%;left:24%;top:12%;height:26%;background:linear-gradient(180deg,#3ddc84,#127a46);z-index:3}
+.tr.t2{width:72%;left:14%;top:32%;height:27%;background:linear-gradient(180deg,#2ec27a,#0e6b3d);z-index:2}
+.tr.t3{width:92%;left:4%;top:54%;height:31%;background:linear-gradient(180deg,#26b36f,#0b5c34);z-index:1}
+.tr-trunk{position:absolute;left:45%;top:84%;width:10%;height:9%;background:linear-gradient(#8b5a2b,#5d3a1a);z-index:0}
+.tr-ground{position:absolute;left:8%;right:8%;bottom:0;height:13%;background:radial-gradient(ellipse at center,#eef3ff,#c9d4ea);border-radius:50%;opacity:.9;z-index:1}
+.garland i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffe066;box-shadow:0 0 8px #ffd166;animation:gb 1.2s ease-in-out infinite alternate;z-index:4}
+@keyframes gb{from{opacity:.3;box-shadow:0 0 4px #ffd166}to{opacity:1;box-shadow:0 0 13px #fff3b0}}
+.ball{position:absolute;width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%);z-index:6;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+.ball.ghost{background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.4);color:rgba(255,255,255,.55);font-size:11px;font-style:normal;display:grid;place-items:center}
+.tree-stage.done .ball.ghost{display:none}
+.tree-cnt{font-weight:800;font-size:15px;color:var(--ac);margin-top:4px}
+.tree-hint{font-size:12px;color:var(--mu);margin:6px 0 0;line-height:1.4}
 .cht-reply{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 14px;border-top:1px solid var(--ln);font-size:12px;color:var(--mu)}
 .cht-reply span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cht-reply button{background:none;border:0;color:var(--mu);font-size:16px;cursor:pointer}
@@ -1728,7 +1765,7 @@ function confetti(x,y,list){const em=list||["💜","✨","🔥","⭐","🥨","�
 const mid=()=>[innerWidth/2,innerHeight/2];
 
 /* ---------- профиль, XP, бейджи ---------- */
-const BADGES={first:["👋","Первый визит"],rules:["📜","Знаток правил"],tg:["✈️","Свой человек"],wall:["💌","Автор пожелания"],vote:["🗳️","Избиратель"],game:["🥨","Ловец сухариков"],photo:["📸","Фотограф"],react:["❤️","Реакция"],secret:["🕵️","Нашёл секрет"],wheel:["🎡","Испытал удачу"],quiz:["🧠","Знаток чата"],streak:["🔥","Серия 3 дня"],streak100:["🏆","Легенда MYSPACE · 100 дней"],gift:["🎁","Щедрый даритель"]};
+const BADGES={first:["👋","Первый визит"],rules:["📜","Знаток правил"],tg:["✈️","Свой человек"],wall:["💌","Автор пожелания"],vote:["🗳️","Избиратель"],game:["🥨","Ловец сухариков"],photo:["📸","Фотограф"],react:["❤️","Реакция"],secret:["🕵️","Нашёл секрет"],wheel:["🎡","Испытал удачу"],quiz:["🧠","Знаток чата"],streak:["🔥","Серия 3 дня"],streak100:["🏆","Легенда MYSPACE · 100 дней"],gift:["🎁","Щедрый даритель"],tree:["🎄","Ёлка собрана"]};
 const RANKS=["Новичок","Свой","Друг чата","Звезда","Легенда"];
 let xpv=LS.g("xp",0),have=LS.g("badges",[]),user=LS.g("user",null);
 /* ---------- подарки ---------- */
@@ -1972,6 +2009,7 @@ function canAdmin(){try{return isCommunityAdmin()&&adminPanelOpen()}catch(e){ret
 function seg(g,p){$$('.seg[data-g="'+g+'"] button').forEach(b=>b.classList.toggle("on",b.dataset.p===p));$$('.pane[data-g="'+g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
 function go(t,sub){if(!TABS.includes(t))t="home";
   try{const tp=$("tpl-t-"+t);if(tp){const ph=$("t-"+t);if(ph){ph.dataset.m="1";ph.append(tp.content.cloneNode(true));}tp.remove();fillContent();fillWho();try{MB.forEach(f=>f())}catch(e){}try{const u=$("upd");if(u)u.textContent=C.updated}catch(e){}if(t==="people"){try{drawDirectory()}catch(e){}if(window.__letterInit)window.__letterInit()}if(t==="rules"&&window.__fcInit)window.__fcInit();if(t==="play"){if(window.__mmInit)window.__mmInit();if(window.__quizInit)window.__quizInit()}if(t==="admin")try{drawAdminDesk()}catch(e){}if(t==="ai"&&window.__aiInit)window.__aiInit()}}catch(e){}$$ (".tab").forEach(e=>e.classList.toggle("on",e.id==="t-"+t));$$("#tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  try{showToys(t)}catch(e){}
   if(t==="goodnews")goodNewsRender();
   try{(LAZY_T[t]||[]).forEach(ensureCol)}catch(e){}
   try{(COL_REFIRE[t]||[]).forEach(c=>regs.filter(r=>r.col===c).forEach(r=>{try{r.cb(mergeLoc(r,r.cloud||view(r)))}catch(e){}}))}catch(e){}
@@ -4227,6 +4265,92 @@ function syncOwnAvatar(){try{
   }).catch(()=>{});
 }catch(e){}}
 setTimeout(syncOwnAvatar,2500);
+/* ---------- новогодняя ёлка:20 игрушек спрятаны по всему сайту ---------- */
+const TOYS=[
+ {id:0,tab:"home",x:5,y:18},{id:1,tab:"home",x:93,y:30},{id:2,tab:"home",x:50,y:84},
+ {id:3,tab:"chat",x:6,y:22},{id:4,tab:"chat",x:94,y:44},{id:5,tab:"chat",x:8,y:70},
+ {id:6,tab:"people",x:92,y:20},{id:7,tab:"people",x:6,y:78},
+ {id:8,tab:"photos",x:8,y:30},{id:9,tab:"photos",x:93,y:62},
+ {id:10,tab:"feed",x:7,y:16},{id:11,tab:"feed",x:94,y:70},
+ {id:12,tab:"play",x:5,y:44},{id:13,tab:"play",x:94,y:84},
+ {id:14,tab:"rules",x:90,y:15},{id:15,tab:"activity",x:6,y:36},
+ {id:16,tab:"ai",x:92,y:54},{id:17,tab:"goodnews",x:7,y:60},
+ {id:18,tab:"help",x:93,y:40},{id:19,tab:"ads",x:7,y:52}
+];
+const XMAS_TOYS_KEY="xmas_toys";
+function toysFound(){try{const a=LS.g(XMAS_TOYS_KEY,[]);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function toyColor(i){return["#ff5d73","#ffd166","#4cc9f0","#b388ff","#80ed99","#ff9f1c","#f72585","#72efdd","#ffd6a5","#bdb2ff","#ffc6ff","#a0c4ff","#caffbf","#fdffb6","#ffadad","#98f5e1","#d0bfff","#fde4cf","#c1fba4","#f1c0e8"][i%20]}
+function showToys(tab){try{document.querySelectorAll("#toyLayer .toy").forEach(el=>el.classList.toggle("hide",el.dataset.tab!==tab))}catch(e){}}
+let treeM=null;
+function findToy(t,el){
+  try{
+    if(!el||el.classList.contains("got"))return;
+    const f=toysFound();
+    if(f.includes(t.id))return;
+    f.push(t.id);LS.s(XMAS_TOYS_KEY,f.slice(-20));
+    el.classList.add("got");
+    try{const r=el.getBoundingClientRect();confetti(r.left+12,r.top+12)}catch(e){}
+    toast("Ёлочная игрушка! 🎁 "+Math.min(f.length,20)+"/20");
+    if(f.length>=20)finishTree();
+    else if(treeM&&treeM.classList.contains("on"))renderTree();
+  }catch(e){}
+}
+function finishTree(){try{
+  confetti(...mid());
+  setTimeout(()=>{try{toast("🎄 Ёлка собрана! С Новым годом! 🎉");xp(50,true);unlock("tree")}catch(e){}},700);
+  if(treeM)renderTree();
+}catch(e){}}
+function buildTreeM(){
+  treeM=document.createElement("div");treeM.className="tree-m";treeM.id="treeM";
+  treeM.innerHTML='<div class="tree-card"><button class="tree-x" type="button" aria-label="Закрыть">✕</button><h3>🎄 Собери ёлку</h3><div class="tree-stage" id="treeStage"></div><div class="tree-cnt" id="treeCnt"></div><p class="tree-hint">20 игрушек спрятаны по всему сайту — ищи сияющие шарики на вкладках!</p></div>';
+  document.body.appendChild(treeM);
+  treeM.querySelector(".tree-x").onclick=()=>treeM.classList.remove("on");
+  treeM.addEventListener("click",e=>{if(e.target===treeM)treeM.classList.remove("on")});
+}
+function renderTree(){
+  try{
+    const st=$("treeStage");if(!st)return;
+    const f=toysFound(),done=f.length>=20;
+    let html='<div class="tree-star'+(done?" shine":"")+'">⭐</div>';
+    html+='<div class="tr t1"></div><div class="tr t2"></div><div class="tr t3"></div><div class="tr-trunk"></div><div class="tr-ground"></div>';
+    const GL=[[40,24],[60,24],[32,38],[50,38],[68,38],[24,52],[42,52],[58,52],[76,52],[36,68],[50,68],[64,68]];
+    html+='<div class="garland">'+GL.map((p,i)=>'<i style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:'+(i*.17).toFixed(2)+'s"></i>').join("")+'</div>';
+    const POS=[[50,20],[38,30],[62,30],[30,44],[50,46],[70,44],[24,58],[42,60],[58,60],[76,58],[34,72],[50,74],[66,72],[44,80],[56,80],[18,52],[82,52],[14,70],[86,70],[50,34]];
+    html+=POS.map((p,i)=>{
+      const got=f.includes(i);
+      return got
+        ?'<i class="ball got" style="left:'+p[0]+'%;top:'+p[1]+'%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.9),rgba(255,255,255,0) 42%),'+toyColor(i)+'"></i>'
+        :'<i class="ball ghost" style="left:'+p[0]+'%;top:'+p[1]+'%">?</i>';
+    }).join("");
+    st.innerHTML=html;
+    st.classList.toggle("done",done);
+    const c=$("treeCnt");if(c)c.textContent=f.length+" / 20"+(done?" — готово! 🎉":"");
+  }catch(e){}
+}
+function toggleTreeM(){if(!treeM)buildTreeM();if(!treeM)return;treeM.classList.toggle("on");renderTree()}
+(function initTree(){
+  try{
+    const layer=document.createElement("div");layer.id="toyLayer";
+    TOYS.forEach(t=>{
+      const b=document.createElement("button");b.type="button";b.className="toy";
+      b.dataset.tab=t.tab;b.dataset.id=String(t.id);
+      b.style.left=t.x+"vw";b.style.top=t.y+"vh";
+      b.title="Найди меня!";b.setAttribute("aria-label","Ёлочная игрушка");
+      b.onclick=()=>findToy(t,b);
+      layer.appendChild(b);
+    });
+    document.body.appendChild(layer);
+    toysFound().forEach(id=>{const el=layer.querySelector('.toy[data-id="'+id+'"]');if(el)el.classList.add("got")});
+    const tb=document.createElement("button");tb.className="hbtn";tb.id="treeBtn";tb.type="button";
+    tb.title="Собрать ёлку";tb.setAttribute("aria-label","Ёлка");tb.textContent="🎄";
+    const bell=$("bellBtn");
+    if(bell&&bell.parentNode)bell.parentNode.insertBefore(tb,bell);
+    tb.onclick=toggleTreeM;
+    let ht=String(location.hash||"#home").replace("#","").split("/")[0];
+    if(typeof TABS!=="undefined"&&TABS.indexOf(ht)<0)ht="home";
+    showToys(ht);
+  }catch(e){}
+})();
 </script>
 <script type="text/plain" id="workerSrc">
 /* Добавь эту функцию в свой Cloudflare Worker (формат ES-модуль).
