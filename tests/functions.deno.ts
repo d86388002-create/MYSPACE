@@ -14,7 +14,7 @@ const fdoc=(k:string)=>({name:"projects/club/databases/(default)/documents/"+k,f
 globalThis.fetch=(async(i:any,o:any={})=>{const req=i instanceof Request?i:new Request(String(i),o);const u=new URL(req.url);const body=await req.text();
  if(u.host==="api.telegram.org"){const m=u.pathname.split("/").pop();const b=JSON.parse(body||"{}");if(m==="getUpdates")return J({ok:true,result:updates.filter(x=>x.update_id>=b.offset)});if(m==="sendMessage")said.push(b);return J({ok:true})}
  if(u.host==="sb.test"&&u.pathname.startsWith("/rest/v1/")){const t=u.pathname.slice(9),rows=T[t];const P=req.headers.get("prefer")||"";
-  const f=(r:any)=>[...u.searchParams].every(([k,v])=>{if(["select","on_conflict","columns","limit","order"].includes(k))return true;const [op,...x]=v.split(".");const a=x.join(".");return op==="eq"?String(r[k])===a:op==="is"?r[k]===null:op==="lt"?String(r[k])<a:op==="like"?String(r[k]).startsWith(a.replace(/[%*]$/,"")):(unknown.push(v),false)});
+  const f=(r:any)=>[...u.searchParams].every(([k,v])=>{if(["select","on_conflict","columns","limit","order"].includes(k))return true;const [op,...x]=v.split(".");const a=x.join(".");return op==="eq"?String(r[k])===a:op==="is"?r[k]===null:v==="not.is.null"?r[k]!==null:op==="lt"?String(r[k])<a:op==="like"?String(r[k]).startsWith(a.replace(/[%*]$/,"")):(unknown.push(v),false)});
   const hit=rows.filter(f);
   if(req.method==="HEAD")return new Response(null,{headers:{"content-range":"*/"+hit.length}});
   if(req.method==="GET"){return (req.headers.get("accept")||"").includes("object")?hit.length===1?J(hit[0]):J({code:"PGRST116",details:"0 rows",message:""},406):J(hit)}
@@ -40,7 +40,10 @@ const msg=(from:any,c:string)=>updates.push({update_id:uid++,message:{from,chat:
 let c=await start("ann_club");r=await call(tg,{action:"check",code:c,nick:"ann_club"});ok("pending",r.status==="pending",r);
 msg({id:66,username:"evil_guy"},c);r=await call(tg,{action:"check",code:c,nick:"ann_club"});ok("чужой не входит",r.status==="pending",r);
 msg({id:42,username:"Ann_Club",first_name:"Аня"},c);r=await call(tg,{action:"check",code:c,nick:"ann_club"});ok("вход и роль",r.status==="ok"&&claims(r.token).claims.role==="admin"&&claims(r.token).uid==="tg_42",r);
-r=await call(tg,{action:"check",code:c,nick:"ann_club"});ok("код одноразовый",r.status==="expired",r);
+r=await call(tg,{action:"check",code:c,nick:"ann_club"});ok("ответ потерялся — можно спросить ещё раз",r.status==="ok"&&claims(r.token).uid==="tg_42",r);
+let n0=said.length;msg({id:42,username:"ann_club"},c);await call(tg,{action:"check",code:await start("other_nick"),nick:"other_nick"});ok("повторный Start не путает человека",said.length===n0,said.slice(n0));
+await call(tg,{action:"done",code:c});r=await call(tg,{action:"check",code:c,nick:"ann_club"});ok("после done код не работает",r.status==="expired",r);
+c=await start("wait_club");await call(tg,{action:"done",code:c});r=await call(tg,{action:"check",code:c,nick:"wait_club"});ok("done не удаляет непринятый код",r.status==="pending",r);
 c=await start("ann_club");msg({id:77,username:"ann_club"},c);r=await call(tg,{action:"check",code:c,nick:"ann_club"});ok("новый хозяин ника без роли",r.status==="ok"&&!claims(r.token).claims.role,r);
 c=await start("bob_club");msg({id:5,username:"bob_club"},c);r=await call(tg,{action:"check",code:c,nick:"ann_club"});ok("код одного ника не подходит другому",r.status==="mismatch",r);
 for(let i=0;i<12;i++)r=await call(tg,{action:"start",nick:"flood_me"});ok("лимит кодов",r.s===429,r);
