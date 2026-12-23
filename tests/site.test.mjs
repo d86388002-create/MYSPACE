@@ -185,7 +185,22 @@ test("вход по коду: страница перезагрузилась, �
   const s = authServer(); s.accepted = true;
   const { w } = await page({ fetch: s.fetch, storage: { tg_code: { code: "CODE9", nick: "dilshod_228", at: Date.now() - 60000 } } });
   assert.equal(w.eval("user&&user.telegramId"), "228"); assert.equal(s.starts, 0); assert.deepEqual(s.done, ["CODE9"]);
+  const late = authServer(); late.accepted = true;
+  const c = await page({ fetch: late.fetch, slow: "js/admin.js", storage: { tg_code: { code: "CODE9", nick: "dilshod_228", at: Date.now() - 60000 } } });
+  assert.equal(c.w.eval("user&&user.telegramId"), "228"); assert.deepEqual(late.done, ["CODE9"], "вход завершён, хотя скрипты грузились медленно");
   const old = authServer(); old.accepted = true;
   const b = await page({ fetch: old.fetch, storage: { tg_code: { code: "OLD", nick: "dilshod_228", at: Date.now() - 700000 } } });
   assert.equal(b.w.eval("user"), null); assert.equal(old.checks, 0);
+});
+
+test("удаление фото убирает все его копии, но не чужие снимки", async () => {
+  const { w } = await page({});
+  w.eval(`fb={db:{app:{options:{projectId:"p1"}}}};window.__rows=[["a",5,"Аня"],["b",5,"Аня"],["c",5,"Боб"],["d",6,"Аня"]];window.__del=[];window.__asked=0;
+    FSTORE={doc:(d,c,id)=>id,deleteDoc:async id=>{if(window.__deny)throw Object.assign(new Error("Missing or insufficient permissions."),{code:"permission-denied"});__del.push(id)}};
+    window.fetch=async(u,o)=>{__asked++;const q=JSON.parse(o.body).structuredQuery,ts=Number(q.where.fieldFilter.value.integerValue);
+      return{ok:true,json:async()=>[{readTime:"x"},...__rows.filter(r=>r[1]===ts).map(r=>({document:{name:"projects/p1/databases/(default)/documents/memories/"+r[0],fields:{name:{stringValue:r[2]}}}}))]}}`);
+  assert.equal(await w.eval('memDelete({_id:"a",ts:5,name:"Аня",url:"u1"})'), "");
+  assert.deepEqual([...w.eval("__del")], ["a", "b"]);
+  assert.match(await w.eval('window.__deny=1,window.__asked=0,memDelete({_id:"a",ts:5,name:"Аня",url:"u1"})'), /Нет прав|войди/);
+  assert.equal(w.eval("__asked"), 0, "при отказе копии не ищем");
 });

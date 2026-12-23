@@ -6,16 +6,17 @@ const ROOT = path.join(__dirname, '..'), ORIGIN = 'https://club.test/MYSPACE/';
 class Disk extends ResourceLoader {
   fetch(url) {
     if (!url.startsWith(ORIGIN)) return Promise.resolve(Buffer.from(''));
+    if (this.slow && url.endsWith(this.slow)) return new Promise(r => setTimeout(r, 400)).then(() => { this.slow = null; return this.fetch(url) });
     return fs.promises.readFile(path.join(ROOT, decodeURIComponent(new URL(url).pathname.replace('/MYSPACE/', ''))));
   }
 }
-/* opt.storage — что лежит в localStorage до загрузки, opt.hash — адрес раздела, opt.fetch — ответ сети */
+/* opt.storage — что лежит в localStorage до загрузки, opt.hash — адрес раздела, opt.fetch — ответ сети, opt.slow — скрипт, который грузится с задержкой */
 async function boot(opt = {}) {
   const errors = [], vc = new VirtualConsole();
   vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) errors.push(String(e.detail?.stack || e.stack || e)) });
   vc.on('error', (...a) => errors.push(a.map(x => x?.stack || x).join(' ')));
   const dom = new JSDOM(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), {
-    url: ORIGIN + (opt.hash || ''), runScripts: 'dangerously', resources: new Disk(), pretendToBeVisual: true, virtualConsole: vc,
+    url: ORIGIN + (opt.hash || ''), runScripts: 'dangerously', resources: Object.assign(new Disk(), { slow: opt.slow }), pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
       Object.entries(opt.storage || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v)));
       w.sessionStorage.setItem('splash', '1');

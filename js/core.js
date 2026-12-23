@@ -261,11 +261,12 @@ function nickSay(id,color,mute){return o=>{const e=$(id);if(!e)return;const h=es
   if(!e.textContent||e.__h!==h){e.__h=h;e.innerHTML=h} /* ссылку без нужды не пересоздаём: иначе нажатие может пропасть */
   e.style.color=o.err?"":mute}}
 const nickSayForm=nickSay("nickErr","var(--ac)","var(--mu)"),nickSaySplash=nickSay("spNickErr","#ffb545","rgba(255,255,255,.75)");
-/* страница перезагрузилась, пока человек был в Telegram: продолжаем ждать тот же код */
-setTimeout(()=>{const p=nickPending();if(!p||user)return;
+/* страница перезагрузилась, пока человек был в Telegram: продолжаем ждать тот же код.
+   Ждём все скрипты: ответ может прийти раньше admin.js, и вход оборвётся на середине */
+document.addEventListener("DOMContentLoaded",()=>{const p=nickPending();if(!p||user)return;
   $("nickIn").value=p.nick;if($("spNickIn")){$("spNickRow").classList.remove("hide");$("spNickIn").value=p.nick}
   nickWatch(p,o=>{nickSayForm(o);nickSaySplash(o)});
-},0);
+});
 /* вход только с подтверждением сервера: иначе можно было бы назваться кем угодно */
 async function tgSignIn(payload){
   let d=null;
@@ -1001,6 +1002,14 @@ function aiReport(text,where,author){
 /* ---------- воспоминания ---------- */
 /* вшитые фото приложения: видны всем на каждом устройстве; ts — дата релиза */
 var MEM_SEED=["assets/seed-1.jpg","assets/seed-2.jpg","assets/seed-3.jpg"];var SEED_TS=1797638400000;
+/* номера всех копий фото; через REST, потому что SDK скачал бы и сами картинки (до 700 КБ каждая) */
+async function memCopies(it){
+  if(it.ts==null)return[];
+  const r=await fetch("https://firestore.googleapis.com/v1/projects/"+fb.db.app.options.projectId+"/databases/(default)/documents:runQuery",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({structuredQuery:{select:{fields:[{fieldPath:"name"}]},from:[{collectionId:"memories"}],where:{fieldFilter:{field:{fieldPath:"ts"},op:"EQUAL",value:{integerValue:String(it.ts)}}}}})});
+  if(!r.ok)throw new Error("Не удалось найти копии фото ("+r.status+"). Попробуй ещё раз.");
+  return (await r.json()).map(x=>x.document).filter(d=>d&&((d.fields&&d.fields.name&&d.fields.name.stringValue)||"")===(it.name||"")).map(d=>d.name.split("/").pop());
+}
 async function memDelete(it){
   if(it&&it.uid==="seed"){
     try{var h=LS.g("memSeedHid",[]);if(h.indexOf(it.url)<0){h.push(it.url);LS.s("memSeedHid",h)}}catch(e){}
@@ -1010,12 +1019,11 @@ async function memDelete(it){
   if(fb){
     try{
       const F=await fsMod();
-      let id=it._id||null;
-      if(!id&&it.ts!=null){
-        const snap=await F.getDocs(F.query(F.collection(fb.db,"memories"),F.where("ts","==",Number(it.ts))));
-        if(snap.docs.length)id=snap.docs[0].id;
-      }
-      if(id)await F.deleteDoc(F.doc(fb.db,"memories",id));
+      /* старый сайт отправлял одно фото сотни раз: убираем все копии, иначе оно появится снова */
+      const del=id=>F.deleteDoc(F.doc(fb.db,"memories",id));
+      if(it._id)await del(it._id);
+      const ids=(await memCopies(it)).filter(id=>id!==it._id);
+      for(let i=0;i<ids.length;i+=20)await Promise.all(ids.slice(i,i+20).map(del));
     }catch(e){return errText(e)}
   }
   LS.s("loc_memories",LOC("memories").filter(y=>Number(y.ts)!==Number(it.ts)));
