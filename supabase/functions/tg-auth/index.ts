@@ -73,7 +73,8 @@ async function onButton(cb: any) {
 // deno-lint-ignore no-explicit-any
 async function onCode(m: any, payload: string): Promise<boolean> {
   const { data } = await sb.from("tg_auth_codes").select("*").eq("code", payload).maybeSingle();
-  if (!data || data.used_at) return false;
+  if (!data) return false;
+  if (data.used_at) return true; /* уже принят: второй раз не отвечаем */
   const from = cleanNick(m.from?.username), senderId = String(m.from?.id ?? ""), nick = String(data.nick || "");
   if (senderId && (await kvJson<string[]>(`blk:${nick}`, [])).includes(senderId)) {
     await say(m.chat.id, `🚫 Владелец @${nick} запретил тебе вход.`);
@@ -186,10 +187,15 @@ Deno.serve(async (req) => {
       }
       if (!row.used_at) return json({ status: "pending" });
       if (row.nick !== nick) return json({ status: "mismatch", from: row.from_user || "" });
-      /* код одноразовый: токен получает только тот запрос, который его удалил */
-      const { data: taken } = await sb.from("tg_auth_codes").delete().eq("code", code).select("code");
-      if (!taken?.length) return json({ status: "expired" });
+      /* код живёт до подтверждения (done) или 10 минут: телефон усыпляет вкладку, пока человек в Telegram,
+         и первый ответ может не дойти. Тогда сайт спросит ещё раз. */
       return json({ status: "ok", from: row.from_user, name: row.from_name || nick, id: row.from_id, token: await tokenFor(String(row.from_id), nick) });
+    }
+
+    /* сайт получил токен — код больше не нужен */
+    if (action === "done") {
+      await sb.from("tg_auth_codes").delete().eq("code", arg("code").toUpperCase()).not("used_at", "is", null);
+      return json({ ok: true });
     }
 
     return json({ error: "unknown action" }, 400);

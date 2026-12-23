@@ -154,3 +154,38 @@ test("страница: ни одного встроенного скрипта 
   const csp = html.match(/Content-Security-Policy" content="([^"]+)/)[1];
   assert.doesNotMatch(csp.match(/script-src[^;]*/)[0], /unsafe/);
 });
+/* сервер входа: код принимается ботом, ответы могут теряться, как на уснувшей вкладке */
+function authServer(opt = {}) {
+  const s = { starts: 0, checks: 0, done: [], accepted: false, lose: opt.lose || 0 };
+  s.fetch = async (url, o) => {
+    const reply = x => ({ ok: true, status: 200, json: async () => x }), b = o?.body ? JSON.parse(o.body) : {};
+    if (!String(url).includes("tg-auth")) throw new Error("offline");
+    if (b.action === "start") return reply({ code: "CODE" + ++s.starts });
+    if (b.action === "done") { s.done.push(b.code); return reply({ ok: true }) }
+    if (!String(url).includes("action=check")) return reply({ ok: true, firebase: true });
+    s.checks++;
+    if (!s.accepted) return reply({ status: "pending" });
+    if (s.lose-- > 0) throw new Error("вкладка уснула");
+    return reply({ status: "ok", id: "228", name: "Дилшод", token: "t" });
+  };
+  return s;
+}
+test("вход по коду: повторное нажатие не меняет код, потерянный ответ не срывает вход", async () => {
+  const s = authServer({ lose: 1 }), { w, d } = await page({ fetch: s.fetch });
+  d.getElementById("nickIn").value = "Dilshod_228"; d.getElementById("nickBtn").click(); await wait(200);
+  assert.match(d.querySelector("#nickErr a").href, /start=CODE1$/);
+  w.eval('tgNickAuth("dilshod_228",nickSayForm)'); await wait(200);
+  assert.equal(s.starts, 1, "код тот же"); assert.match(d.querySelector("#nickErr a").href, /start=CODE1$/);
+  s.accepted = true;
+  for (let i = 0; i < 2; i++) { d.dispatchEvent(new w.Event("visibilitychange")); await wait(200) } /* возврат на вкладку */
+  assert.equal(w.eval("user&&user.telegramId"), "228"); assert.deepEqual(s.done, ["CODE1"]);
+  assert.equal(w.eval('LS.g("tg_code",null)'), null);
+});
+test("вход по коду: страница перезагрузилась, пока человек был в Telegram", async () => {
+  const s = authServer(); s.accepted = true;
+  const { w } = await page({ fetch: s.fetch, storage: { tg_code: { code: "CODE9", nick: "dilshod_228", at: Date.now() - 60000 } } });
+  assert.equal(w.eval("user&&user.telegramId"), "228"); assert.equal(s.starts, 0); assert.deepEqual(s.done, ["CODE9"]);
+  const old = authServer(); old.accepted = true;
+  const b = await page({ fetch: old.fetch, storage: { tg_code: { code: "OLD", nick: "dilshod_228", at: Date.now() - 700000 } } });
+  assert.equal(b.w.eval("user"), null); assert.equal(old.checks, 0);
+});
