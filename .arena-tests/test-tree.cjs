@@ -47,7 +47,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
      [...vis].map(t => t.dataset.tab).join(','));
 
   const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
-  const big = html.split('<script>').pop().split('</script>')[0];
+  const big = require('./boot.cjs').source();
   ok('finishTree + unlock("tree")', /function finishTree/.test(big) && /unlock\("tree"\)/.test(big));
   ok('бейдж tree в BADGES', /tree:\["🎄","Ёлка собрана"\]/.test(big));
 

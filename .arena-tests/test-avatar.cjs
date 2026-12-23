@@ -6,13 +6,13 @@ const { boot } = require('./boot.cjs');
   const ok = (n, c, x) => { console.log((c ? '  PASS ' : '  FAIL ') + n + (c ? '' : ' | ' + x)); c ? P++ : F++; };
   let P = 0, F = 0;
   const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
-  const big = html.split('<script>').pop().split('</script>')[0];
+  const big = require('./boot.cjs').source();
 
   ok('syncOwnAvatar определён', /function syncOwnAvatar/.test(big), 'нет');
   ok('путь assets/avatar-<username>', /assets\/avatar-"\+un\+"\.jpg/.test(big), 'нет');
   ok('HEAD с cache no-store', /method:"HEAD",cache:"no-store"/.test(big), 'нет');
   ok('обновляет user.photo + LS + renderHead', /user\.photo=url;LS\.s\("user",user\);renderHead\(\)/.test(big), 'нет');
-  ok('публикует профиль в directory', /add\("profiles",\{displayName/.test(big), 'нет');
+  ok('публикует профиль в directory', /saveProfileDoc\(\)/.test(big) && /add\("profiles",\{uid:activityId\(\)/.test(big), 'нет');
   ok('photoOk пускает свой домен', /x\.hostname===location\.hostname/.test(big), 'нет');
 
   const f = __dirname + '/../assets/avatar-dilshod_228.jpg';
