@@ -1,7 +1,7 @@
 /* Вход через Telegram. Подтверждённому человеку выдаём custom token Firebase с ником и ролью. */
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { CORS, json } from "../_shared/http.ts";
-import { customToken, keyProblem, parseServiceAccount } from "../_shared/firebase.ts";
+import { customToken, keyProblem, keyShape, parseServiceAccount } from "../_shared/firebase.ts";
 import { cleanNick, newCode, verifyInitData, verifyWidget } from "../_shared/telegram.ts";
 
 const TOKEN = Deno.env.get("BOT_TOKEN") ?? "";
@@ -58,6 +58,7 @@ async function tokenFor(id: string, nick: string): Promise<string | null> {
 let checked = { at: 0, why: "" };
 async function firebaseProblem() {
   if (Date.now() - checked.at > (checked.why ? 15_000 : 600_000)) checked = { why: await keyProblem(SA_RAW), at: Date.now() };
+  if (checked.why === "bad_private_key") await kvSet("key_shape", JSON.stringify(keyShape(SA_RAW))); /* видно только в базе */
   return checked.why;
 }
 

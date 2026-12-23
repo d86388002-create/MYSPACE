@@ -20,13 +20,63 @@ export function parseServiceAccount(raw: string | undefined): ServiceAccount | n
   }
 }
 
-/* Ключ вставляют и с телефона: переносы строк превращаются в текст \\n, а дефисы вокруг BEGIN/END — в тире. */
-export const keyBody = (pem: string) =>
-  pem.replace(/\\+[nr]/g, "").replace(/(BEGIN|END)\s+PRIVATE\s+KEY/g, "").replace(/[^A-Za-z0-9+/=]/g, "");
+/* Ключ вставляют и с телефона, и строка портится: переносы становятся текстом \n, "/n" или просто "n", дефисы — тире.
+   Возвращает варианты тела ключа; подходит тот, который примет importKey. */
+export function keyBodies(pem: string): string[] {
+  const only = (s: string) => s.replace(/[^A-Za-z0-9+/=]/g, "");
+  const text = pem.split(/END\s+PRIVATE\s+KEY/)[0].replace(/BEGIN\s+PRIVATE\s+KEY/, "");
+  const from = (s: string) => s.slice(Math.max(0, s.indexOf("MII")));
+  const plain = from(only(text.replace(/\\+[nr]/g, "")));
+  /* в PEM строки по 64 символа: лишний перенос стоит ровно после каждой */
+  const lines = (sep: string) => {
+    let b = from(only(text)), out = "";
+    if (b.endsWith(sep)) b = b.slice(0, -sep.length);
+    for (let i = 0; i < b.length;) {
+      out += b.slice(i, i + 64);
+      i += 64;
+      if (b.startsWith(sep, i)) i += sep.length;
+    }
+    return out;
+  };
+  /* автоперевод превращает END PRIVATE KEY в русские слова; длину ключа берём из его же заголовка и хвост отрезаем */
+  const cut = (b: string) => {
+    const size = derSize(b);
+    return size ? b.slice(0, Math.ceil(size / 3) * 4) : b;
+  };
+  return [...new Set([plain, lines("n"), lines("/n")].map(cut))];
+}
+/* полный размер ключа в байтах, записанный в первых байтах; 0 — начало не читается */
+function derSize(b: string) {
+  try {
+    const d = unb64(b.slice(0, 8));
+    return d[0] === 0x30 && d[1] === 0x82 ? 4 + d[2] * 256 + d[3] : 0;
+  } catch {
+    return 0;
+  }
+}
+async function importKey(pem: string) {
+  let err: unknown;
+  for (const body of keyBodies(pem)) {
+    try {
+      return await crypto.subtle.importKey("pkcs8", unb64(body), RS, false, ["sign"]);
+    } catch (e) {
+      err = e;
+    }
+  }
+  throw err;
+}
+/** Чем испорчен ключ: только размеры и счётчики, без самого ключа. */
+export function keyShape(raw: string | undefined) {
+  const pem = String(parseServiceAccount(raw)?.private_key ?? ""), body = keyBodies(pem)[0], n = (re: RegExp) => (pem.match(re) || []).length;
+  return {
+    length: pem.length, body: body.length, bytes: Math.floor(body.replace(/=+$/, "").length * 3 / 4), need: derSize(body),
+    begin: /BEGIN\s+PRIVATE\s+KEY/.test(pem), end: /END\s+PRIVATE\s+KEY/.test(pem), mii: pem.includes("MII"),
+    newlines: n(/\n/g), backslashes: n(/\\/g), spaces: n(/ /g), stars: n(/[*•…]/g), dots: n(/\./g), foreign: n(/[^\x00-\x7f]/g),
+  };
+}
 
 export async function signJwt(sa: ServiceAccount, payload: Record<string, unknown>) {
-  const der = unb64(keyBody(sa.private_key));
-  const key = await crypto.subtle.importKey("pkcs8", der, RS, false, ["sign"]);
+  const key = await importKey(sa.private_key);
   const head = b64u(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" }))) + "." + b64u(enc.encode(JSON.stringify(payload)));
   return head + "." + b64u(new Uint8Array(await crypto.subtle.sign(RS.name, key, enc.encode(head))));
 }

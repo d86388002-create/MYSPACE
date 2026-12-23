@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { cleanNick, newCode, verifyInitData, verifyWidget } from "../supabase/functions/_shared/telegram.ts";
-import { customToken, decode, encode, keyProblem, parseServiceAccount, signJwt, verifyIdToken } from "../supabase/functions/_shared/firebase.ts";
+import { customToken, decode, encode, keyProblem, keyShape, parseServiceAccount, signJwt, verifyIdToken } from "../supabase/functions/_shared/firebase.ts";
 import { decideDraw } from "../supabase/functions/_shared/giveaway.ts";
 
 const BOT = "123:test-token", now = 1_800_000_000;
@@ -89,7 +89,7 @@ test("розыгрыш: итог только по лимиту или срок�
 
 test("ключ Firebase, испорченный при копировании с телефона, всё равно подписывает", async () => {
   const pem = sa.private_key, good = await signJwt(sa, { a: 1 });
-  for (const k of [pem.replace(/\n/g, "\\n"), pem.replace(/\n/g, "\\\\n"), pem.replace(/\n/g, " "), pem.replace(/-----/g, "—--"), pem.replace(/\n/g, "\r\n")]) {
+  for (const k of [pem.replace(/\n/g, "\\n"), pem.replace(/\n/g, "\\\\n"), pem.replace(/\n/g, " "), pem.replace(/-----/g, "—--"), pem.replace(/\n/g, "n"), pem.replace(/\n/g, "/n"), pem.slice(28), pem.replace("END PRIVATE KEY", "КОНЕЦ ЗАКРЫТОГО KEY"), pem.replace("BEGIN PRIVATE KEY", "НАЧАЛО PRIVATE КЛЮЧА").replace("END PRIVATE KEY", "КОНЕЦ PRIVATE КЛЮЧА"), pem.replace(/\n/g, "\r\n")]) {
     assert.equal(await signJwt({ ...sa, private_key: k }, { a: 1 }), good);
   }
 });
@@ -100,4 +100,11 @@ test("проверка ключа называет причину и не пок
   t.mock.method(globalThis, "fetch", async () => reply());
   assert.equal(await keyProblem(JSON.stringify(sa)), "google: oauth 400 invalid_grant");
   reply = () => new Response('{"access_token":"x","expires_in":3600}'); assert.equal(await keyProblem(JSON.stringify(sa)), "");
+});
+
+test("описание испорченного ключа показывает нехватку, но не сам ключ", () => {
+  const s = keyShape(JSON.stringify({ ...sa, private_key: sa.private_key.slice(0, 800) }));
+  assert.ok(s.need > s.bytes && s.begin && !s.end && s.mii);
+  assert.ok(Object.values(s).every(v => typeof v !== "string"));
+  const ok = keyShape(JSON.stringify(sa)); assert.equal(ok.bytes, ok.need);
 });
