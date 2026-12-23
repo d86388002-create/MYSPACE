@@ -134,3 +134,11 @@ test("профиль, активность, подарки, статус", async
 test("анонимный вход Firebase не даёт прав", async () => {
   await no(put(as({ sub: "anon1", user_id: "anon1" }), "wall/1", { uid: "anon1", authUid: "anon1", text: "x", name: "y", ts: Date.now() }), "аноним");
 });
+
+test("старое фото без автора удаляет только админ", async () => {
+  for (const id of ["old1", "old2"]) await put(root, "memories/" + id, { url: "https://x/1.jpg", name: "dilshod_228", authUid: null, ts: 1 });
+  await no(deleteDoc(doc(guest, "memories/old1")), "гость");
+  await no(deleteDoc(doc(ann, "memories/old1")), "участник");
+  await yes(deleteDoc(doc(adm, "memories/old1")), "владелец");
+  await yes(deleteDoc(doc(adm, "memories/old2")), "владелец, копия");
+});
