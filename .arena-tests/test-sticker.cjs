@@ -33,7 +33,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   }
 
   const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
-  const big = html.split('<script>').pop().split('</script>')[0];
+  const big = require('./boot.cjs').source();
   ok('sendSticker в коде', /function sendSticker/.test(big));
   ok('GIF-валидация .gif', big.includes('.gif(\\?|#|$)'));
   ok('SAFE пускает giphy/tenor', big.includes('media\\.giphy\\.com'));

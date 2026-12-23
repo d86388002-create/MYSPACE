@@ -1,19 +1,200 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Серверный список админов — меняется только в консоли Firebase.
-    // Чтения/записи клиенту нет никогда: права админа считает сам сайт (ADMIN_HANDLES).
-    match /config/{doc=**} {
-      allow read, write: if false;
+    // Вход выдаёт функция tg-auth после проверки Telegram.
+    // В токене: uid = "tg_<id>", nick (строчными), tg, role ("owner" | "admin" | "").
+    function signedIn() {
+      return request.auth != null && request.auth.uid.matches('tg_[0-9]+') && request.auth.token.nick is string;
+    }
+    function uid() { return request.auth.uid; }
+    function nick() { return request.auth.token.nick; }
+    // Роль действует 30 дней после входа, потом админ входит заново.
+    function isAdmin() {
+      return signedIn() && request.auth.token.role in ['owner', 'admin']
+        && request.time.toMillis() / 1000 - request.auth.token.auth_time < 30 * 86400;
     }
 
-    // Остальной базе: читают все, пишут и удаляют все.
-    // Анонимный Firebase-вход отключён ( signUp отдавал 400 ), поэтому
-    // правила больше не требуют request.auth — доверяем клиенту,
-    // спам держит клиентский guard (spamGuard) и модерация сайта.
-    match /{col}/{doc=**} {
-      allow read: if col != 'config';
-      allow create, update, delete: if col != 'config';
+    // Автор новой записи — всегда тот, кто вошёл.
+    function mineNew() {
+      let d = request.resource.data;
+      return signedIn() && d.uid == uid() && d.get('authUid', uid()) == uid()
+        && d.get('username', '').lower() in ['', nick()];
     }
+    // Старые записи сделаны до серверного входа: там uid — это ник.
+    // Ник вида tg_123 не считаем: он совпал бы с чужим uid.
+    function mineOld() {
+      let d = resource.data;
+      return signedIn() && (d.get('uid', '') == uid()
+        || (nick() != '' && !nick().matches('tg_[0-9]+') && d.get('uid', '') == nick()));
+    }
+    // Повтор той же записи после обрыва связи.
+    function sameAgain() { return request.resource.data == resource.data; }
+    function text(field, max) {
+      return request.resource.data.get(field, '') is string && request.resource.data.get(field, '').size() <= max;
+    }
+    function num(field, max) {
+      let v = request.resource.data.get(field, 0);
+      return v is number && v >= 0 && v <= max;
+    }
+    // Время записи — примерно сейчас. Два месяца назад допускаем для отложенных сообщений.
+    function freshTs() {
+      let t = request.resource.data.ts;
+      return t is number && t <= request.time.toMillis() + 300000 && t > request.time.toMillis() - 5184000000;
+    }
+    function only(keys) { return request.resource.data.keys().hasOnly(keys); }
+    function changed(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+
+    match /chat/{id} {
+      allow read: if true;
+      allow create: if mineNew() && freshTs() && text('text', 500) && text('name', 48)
+        && text('photo', 2000) && text('img', 1000000)
+        && only(['uid', 'authUid', 'name', 'username', 'photo', 'verified', 'text', 'ts', 'streak', 'img', 'reply', 'voice', 'sticker', 'ai']);
+      allow update: if mineOld() && (sameAgain() || (changed(['text', 'edited']) && text('text', 500)));
+      allow delete: if mineOld() || isAdmin();
+    }
+
+    match /dm/{id} {
+      allow read: if signedIn() && nick() != '' && nick() in resource.data.pair;
+      allow create: if mineNew() && freshTs() && nick() != ''
+        && request.resource.data.from == nick()
+        && request.resource.data.to is string && request.resource.data.to != nick()
+        && request.resource.data.pair == [nick(), request.resource.data.to]
+        && text('text', 1000) && text('fromName', 48) && text('toName', 48)
+        && (request.resource.data.get('admin', false) == false || isAdmin())
+        && only(['uid', 'authUid', 'pair', 'from', 'to', 'fromName', 'toName', 'text', 'ts', 'q', 'admin']);
+      allow update: if signedIn() && resource.data.from == nick() && sameAgain();
+      allow delete: if signedIn() && nick() != '' && resource.data.from == nick();
+    }
+
+    match /stories/{id} {
+      allow read: if true;
+      allow create: if mineNew() && freshTs() && text('text', 200) && text('name', 48) && text('url', 1000000) && text('photo', 2000);
+      allow update: if mineOld() && sameAgain();
+      allow delete: if mineOld() || isAdmin();
+    }
+    match /memories/{id} {
+      allow read: if true;
+      allow create: if mineNew() && freshTs() && text('text', 500) && text('name', 48) && text('url', 1000000);
+      allow update: if mineOld() && sameAgain();
+      allow delete: if mineOld() || isAdmin();
+    }
+    match /wall/{id} {
+      allow read: if true;
+      allow create: if mineNew() && freshTs() && text('text', 200) && text('name', 48)
+        && only(['uid', 'authUid', 'text', 'name', 'ts']);
+      allow update: if mineOld() && sameAgain();
+      allow delete: if mineOld() || isAdmin();
+    }
+
+    match /profiles/{id} {
+      allow read: if true;
+      allow create, update: if id == uid() && mineNew() && freshTs() && text('displayName', 48)
+        && text('about', 180) && text('interests', 100) && text('photo', 1000000);
+      allow delete: if mineOld() || isAdmin();
+    }
+    match /userProfiles/{id} {
+      allow read: if signedIn() && (id == uid() || isAdmin());
+      allow write: if signedIn() && id == uid();
+    }
+    match /online/{id} {
+      allow read: if true;
+      allow create, update: if id == 'p_' + uid() && mineNew() && text('name', 48) && text('photo', 2000)
+        && num('ts', request.time.toMillis() + 300000)
+        && only(['uid', 'name', 'username', 'photo', 'ts', 'typing', 'authUid']);
+      allow delete: if signedIn() && id == 'p_' + uid();
+    }
+    // Один документ на человека, день и устройство.
+    match /activity/{id} {
+      allow read: if true;
+      allow create, update: if id.matches(uid() + '_[0-9-]+_[A-Za-z0-9]+') && mineNew() && freshTs() && text('name', 48)
+        && request.resource.data.kind == 'day' && num('points', 20000) && num('actions', 5000)
+        && num('visit', 1) && num('streak', 5000);
+      allow delete: if isAdmin();
+    }
+
+    // Один голос: id = вопрос_человек, у реакций (r…) — реакция_значок_человек.
+    match /votes/{id} {
+      allow read: if true;
+      allow create: if mineNew() && freshTs() && text('poll', 64) && num('opt', 20)
+        && request.resource.data.opt is int
+        && only(['uid', 'authUid', 'poll', 'opt', 'ts'])
+        && (request.resource.data.poll.matches('r.*')
+          ? id == request.resource.data.poll + '_' + string(request.resource.data.opt) + '_' + uid()
+          : id == request.resource.data.poll + '_' + uid());
+      allow delete: if isAdmin();
+    }
+    match /scores/{id} {
+      allow read: if true;
+      allow create: if mineNew() && freshTs() && text('name', 48) && num('score', 100)
+        && request.resource.data.score is int && only(['uid', 'authUid', 'name', 'score', 'ts']);
+      allow delete: if isAdmin();
+    }
+    match /gifts/{id} {
+      allow read: if true;
+      allow create: if mineNew() && freshTs() && request.resource.data.from == uid()
+        && request.resource.data.to is string && request.resource.data.to != uid()
+        && text('to', 64) && text('toUser', 33) && text('toName', 48) && text('fromName', 48) && text('emoji', 16) && text('name', 40) && text('msg', 100);
+      allow update: if mineOld() && sameAgain();
+      allow delete: if mineOld() || isAdmin();
+    }
+
+    // Обращения видят только админы. В анонимном письме нет ни uid, ни ника.
+    match /letters/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if signedIn() && freshTs() && text('text', 800) && text('name', 48) && text('author', 48)
+        && (mineNew() || anonymous());
+    }
+    match /reports/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if signedIn() && freshTs() && text('subject', 80) && text('details', 800) && text('author', 48)
+        && (mineNew() || anonymous());
+    }
+    function anonymous() {
+      let d = request.resource.data;
+      return d.get('anon', false) == true && !('uid' in d) && d.get('authUid', null) == null && d.get('username', '') == '';
+    }
+    match /aiFlags/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if mineNew() && freshTs() && text('text', 300) && text('author', 48) && text('hits', 500);
+    }
+    match /purchases/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if mineNew() && freshTs() && text('item', 80) && text('name', 48) && num('price', 100000);
+    }
+
+    // Адреса подписок читает только сервер (функция club).
+    match /pushSubs/{id} {
+      allow read: if false;
+      allow create: if mineNew() && request.resource.data.endpoint.matches('https://.+') && text('endpoint', 1000)
+        && only(['uid', 'authUid', 'endpoint', 'keys', 'ts']);
+      // тот же браузер мог раньше подписаться под другим аккаунтом
+      allow update: if mineNew() && request.resource.data.endpoint == resource.data.endpoint
+        && request.resource.data.keys == resource.data.keys
+        && only(['uid', 'authUid', 'endpoint', 'keys', 'ts']);
+      allow delete: if mineOld();
+    }
+
+    // Начинает админ, участник добавляет только себя, итог пишет сервер.
+    match /giveaways/{id} {
+      allow read: if true;
+      allow create: if isAdmin() && mineNew() && request.resource.data.status == 'active'
+        && request.resource.data.participants == [] && request.resource.data.winner == null;
+      allow update: if signedIn() && resource.data.status == 'active' && changed(['participants'])
+        && request.time.toMillis() < resource.data.endsAt
+        && !(uid() in resource.data.participants)
+        && resource.data.participants.size() < resource.data.get('limit', 10)
+        && request.resource.data.participants == resource.data.participants.concat([uid()]);
+      allow delete: if isAdmin();
+    }
+
+    match /notifications/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /status/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // Всё, что не названо выше, закрыто.
   }
 }

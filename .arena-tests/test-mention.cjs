@@ -24,7 +24,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // исходники
   const fs = require('fs');
   const html = fs.readFileSync(__dirname + '/../index.html', 'utf8');
-  const big = html.split('<script>').pop().split('</script>')[0];
+  const big = require('./boot.cjs').source();
   ok('msgTextEl в коде', /function msgTextEl/.test(big));
   ok('туст «упомянул тебя»', /упомянул тебя/.test(big));
   ok('seenMentions (без спама тостами)', /seenMentions/.test(big));
