@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { cleanNick, newCode, verifyInitData, verifyWidget } from "../supabase/functions/_shared/telegram.ts";
-import { customToken, decode, encode, parseServiceAccount, signJwt, verifyIdToken } from "../supabase/functions/_shared/firebase.ts";
+import { customToken, decode, encode, keyProblem, parseServiceAccount, signJwt, verifyIdToken } from "../supabase/functions/_shared/firebase.ts";
 import { decideDraw } from "../supabase/functions/_shared/giveaway.ts";
 
 const BOT = "123:test-token", now = 1_800_000_000;
@@ -85,4 +85,19 @@ test("розыгрыш: итог только по лимиту или срок�
   const wins = {};
   for (let i = 0; i < 3000; i++) { const w = decideDraw(g, 500).winner; wins[w] = (wins[w] || 0) + 1 }
   for (const k of ["a", "b", "c"]) assert.ok(wins[k] > 800, k + ": " + wins[k]);
+});
+
+test("ключ Firebase, испорченный при копировании с телефона, всё равно подписывает", async () => {
+  const pem = sa.private_key, good = await signJwt(sa, { a: 1 });
+  for (const k of [pem.replace(/\n/g, "\\n"), pem.replace(/\n/g, "\\\\n"), pem.replace(/\n/g, " "), pem.replace(/-----/g, "—--"), pem.replace(/\n/g, "\r\n")]) {
+    assert.equal(await signJwt({ ...sa, private_key: k }, { a: 1 }), good);
+  }
+});
+test("проверка ключа называет причину и не показывает секрет", async t => {
+  assert.equal(await keyProblem(undefined), "no_secret"); assert.equal(await keyProblem("{"), "bad_json");
+  assert.equal(await keyProblem(JSON.stringify({ ...sa, private_key: sa.private_key.slice(0, 300) })), "bad_private_key");
+  let reply = () => new Response('{"error":"invalid_grant"}', { status: 400 });
+  t.mock.method(globalThis, "fetch", async () => reply());
+  assert.equal(await keyProblem(JSON.stringify(sa)), "google: oauth 400 invalid_grant");
+  reply = () => new Response('{"access_token":"x","expires_in":3600}'); assert.equal(await keyProblem(JSON.stringify(sa)), "");
 });

@@ -20,8 +20,12 @@ export function parseServiceAccount(raw: string | undefined): ServiceAccount | n
   }
 }
 
+/* Ключ вставляют и с телефона: переносы строк превращаются в текст \\n, а дефисы вокруг BEGIN/END — в тире. */
+export const keyBody = (pem: string) =>
+  pem.replace(/\\+[nr]/g, "").replace(/(BEGIN|END)\s+PRIVATE\s+KEY/g, "").replace(/[^A-Za-z0-9+/=]/g, "");
+
 export async function signJwt(sa: ServiceAccount, payload: Record<string, unknown>) {
-  const der = unb64(sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""));
+  const der = unb64(keyBody(sa.private_key));
   const key = await crypto.subtle.importKey("pkcs8", der, RS, false, ["sign"]);
   const head = b64u(enc.encode(JSON.stringify({ alg: "RS256", typ: "JWT" }))) + "." + b64u(enc.encode(JSON.stringify(payload)));
   return head + "." + b64u(new Uint8Array(await crypto.subtle.sign(RS.name, key, enc.encode(head))));
@@ -109,10 +113,28 @@ async function accessToken(sa: ServiceAccount) {
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }),
   });
-  if (!r.ok) throw new Error("oauth " + r.status);
+  if (!r.ok) throw new Error("oauth " + r.status + " " + String((await r.json().catch(() => ({}))).error || "").slice(0, 40));
   const j = await r.json();
   access = { token: j.access_token, exp: now + j.expires_in };
   return access.token;
+}
+
+/** Проверяет ключ делом: подписывает запрос и показывает его Google. "" — ключ рабочий, иначе короткая причина без секретов. */
+export async function keyProblem(raw: string | undefined): Promise<string> {
+  if (!raw) return "no_secret";
+  const sa = parseServiceAccount(raw);
+  if (!sa) return "bad_json";
+  try {
+    await signJwt(sa, {});
+  } catch {
+    return "bad_private_key";
+  }
+  try {
+    await accessToken(sa);
+    return "";
+  } catch (e) {
+    return "google: " + (e as Error).message;
+  }
 }
 
 export function firestore(sa: ServiceAccount) {

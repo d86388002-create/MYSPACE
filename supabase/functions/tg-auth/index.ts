@@ -1,11 +1,12 @@
 /* Вход через Telegram. Подтверждённому человеку выдаём custom token Firebase с ником и ролью. */
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { CORS, json } from "../_shared/http.ts";
-import { customToken, parseServiceAccount } from "../_shared/firebase.ts";
+import { customToken, keyProblem, parseServiceAccount } from "../_shared/firebase.ts";
 import { cleanNick, newCode, verifyInitData, verifyWidget } from "../_shared/telegram.ts";
 
 const TOKEN = Deno.env.get("BOT_TOKEN") ?? "";
-const SA = parseServiceAccount(Deno.env.get("FIREBASE_SERVICE_ACCOUNT"));
+const SA_RAW = Deno.env.get("FIREBASE_SERVICE_ACCOUNT");
+const SA = parseServiceAccount(SA_RAW);
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const NICK_RE = /^[a-z][a-z0-9_]{4,31}$/;
 const CODE_TTL = 10 * 60_000;
@@ -45,7 +46,19 @@ async function roleOf(id: string, nick: string): Promise<string> {
 }
 async function tokenFor(id: string, nick: string): Promise<string | null> {
   if (!SA || !/^\d+$/.test(id)) return null;
-  return await customToken(SA, { id, nick, role: await roleOf(id, nick) });
+  try {
+    return await customToken(SA, { id, nick, role: await roleOf(id, nick) });
+  } catch (e) {
+    /* с негодным ключом человек всё равно входит, но без прав в облаке: зависший вход хуже */
+    console.error("custom token", e);
+    return null;
+  }
+}
+/* рабочий ключ перепроверяем раз в 10 минут, негодный — раз в 15 секунд */
+let checked = { at: 0, why: "" };
+async function firebaseProblem() {
+  if (Date.now() - checked.at > (checked.why ? 15_000 : 600_000)) checked = { why: await keyProblem(SA_RAW), at: Date.now() };
+  return checked.why;
 }
 
 /* «Заблокировать» под предупреждением о чужом входе: нажать может только владелец ника */
@@ -147,7 +160,10 @@ Deno.serve(async (req) => {
     const action = arg("action");
 
     /* firebase:true значит, что сервер готов выдавать токены. getUpdates здесь не трогаем: он теряет чужие входы. */
-    if (action === "ping") return json({ ok: true, firebase: !!SA });
+    if (action === "ping") {
+      const why = await firebaseProblem();
+      return json({ ok: true, firebase: !why, project: SA?.project_id, why: why || undefined });
+    }
 
     if (action === "verify") {
       const user = body.user || {};
