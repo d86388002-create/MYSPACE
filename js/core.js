@@ -208,7 +208,7 @@ function renderProfile(){
   $("logout").onclick=()=>{flushActivity();presenceOffline();authLogout();user=null;LS.s("user",null);renderHead();renderProfile();toast("Ты вышел из аккаунта");updateChatClearBtn()};
 }
 let splashEnter=null; /* заставка подставляет сюда свой вход, чтобы закрыться после авторизации */
-function setUser(u){user=u;LS.s("user",u);unlock("tg");saveCloudProfile();renderHead();renderProfile();drawDaily();setOnline();heartbeat();toast("Добро пожаловать, "+u.name+"! 💜");confetti(...mid());updateChatClearBtn();if(splashEnter){$("sheetM").classList.remove("on");splashEnter()}}
+function setUser(u){user=u;LS.s("user",u);unlock("tg");saveCloudProfile();renderHead();renderProfile();drawDaily();setOnline();heartbeat();loginDone(u.name);confetti(...mid());updateChatClearBtn();if(splashEnter){$("sheetM").classList.remove("on");splashEnter()}}
 const TG_AUTH="https://rvqoklhoujvhwgafhzyi.supabase.co/functions/v1/tg-auth";
 const CLUB_FN="https://rvqoklhoujvhwgafhzyi.supabase.co/functions/v1/club";
 /* Код входа переживает уход в Telegram и перезагрузку страницы: телефон усыпляет или выгружает вкладку,
@@ -223,48 +223,78 @@ async function tgNickAuth(nick,render){
     render({msg:"Запрашиваю код…"});
     LS.s("sg_nick",Date.now());
     try{
-      const r=await fetch(TG_AUTH,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"start",nick:nick})});
+      const r=await within(fetch(TG_AUTH,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"start",nick:nick})}),15000);
       if(r.status===429){render({msg:"Слишком много кодов для этого ника — подожди 10 минут.",err:true});return false}
       const j=await r.json();
       if(!j||!j.code)throw new Error((j&&j.error)||"no code");
       p={code:j.code,nick,at:Date.now()};LS.s("tg_code",p);
-    }catch(e){render({msg:"Сервис проверки недоступен — попробуй через минуту.",err:true});return false}
+    }catch(e){LS.s("sg_nick",0);render({msg:"Сервер входа не отвечает. Попробуй ещё раз.",err:true});return false}
   }
   return nickWatch(p,render);
 }
-/* пауза между проверками; возврат на вкладку прерывает её сразу */
-function nickPause(ms){return new Promise(r=>{const end=()=>{clearTimeout(t);document.removeEventListener("visibilitychange",see);r()},see=()=>{if(!document.hidden)end()},t=setTimeout(end,ms);document.addEventListener("visibilitychange",see)})}
+const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),ms))]);
+/* пауза между проверками; возврат на вкладку и отмена прерывают её сразу */
+let nickWake=()=>{};
+function nickPause(ms){return new Promise(r=>{const end=()=>{clearTimeout(t);document.removeEventListener("visibilitychange",see);r()},see=()=>{if(!document.hidden)end()},t=setTimeout(end,ms);nickWake=end;document.addEventListener("visibilitychange",see)})}
 async function nickWatch(p,render){
-  const run=++nickRun,link="https://t.me/"+C.tgBot+"?start="+p.code;
+  const run=++nickRun,link="https://t.me/"+C.tgBot+"?start="+p.code,wait=msg=>render({msg,link,nick:p.nick,at:p.at});
   const stop=msg=>{LS.s("tg_code",null);render({msg,err:true});return false};
-  render({msg:"Открой бота, нажми Start и вернись сюда — вход откроется сам.",link});
+  let lost=0;
+  wait("Жду подтверждения…");
   while(Date.now()-p.at<NICK_TTL){
     let j=null;
-    try{const s=await fetch(TG_AUTH+"?action=check&code="+p.code+"&nick="+encodeURIComponent(p.nick));j=await s.json()}catch(e){}
-    if(run!==nickRun)return false; /* начата более новая проверка */
+    try{const s=await within(fetch(TG_AUTH+"?action=check&code="+p.code+"&nick="+encodeURIComponent(p.nick)),12000);j=await s.json()}catch(e){}
+    if(run!==nickRun)return false; /* начата более новая проверка или вход отменён */
+    lost=j&&j.status?0:lost+1;
     if(j&&j.status==="ok"){
-      LS.s("tg_code",null);await authLogin(j.token);
+      wait("Подтверждено, входим…");
+      /* облако может ответить позже: вход из-за него не держим, authLogin закончит сам */
+      try{await within(authLogin(j.token),12000)}catch(e){}
+      if(run!==nickRun)return false;
+      LS.s("tg_code",null); /* только теперь: если страница закроется раньше, код ещё сработает */
       setUser({telegramId:String(j.id||""),name:j.name||p.nick,username:p.nick,photo:"",verified:true,manual:false,tgProof:true});
-      render({msg:"✓ Аккаунт подтверждён — вход выполнен."});
+      render({msg:""});
+      if(!j.token)toast("Вход выполнен, но сервер не выдал права. Позже войди ещё раз.");
       fetch(TG_AUTH,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"done",code:p.code})}).catch(()=>{});
       return true;
     }
-    if(j&&j.status==="mismatch")return stop("Код отправил @"+(j.from||"?")+" — нужен именно @"+p.nick+".");
-    if(j&&j.status==="expired")return stop("Код устарел — запроси новый.");
-    render({msg:"Жду ответа от бота. Нажми там Start от аккаунта @"+p.nick+" и вернись сюда.",link});
+    if(j&&j.status==="mismatch")return stop("Код отправил @"+(j.from||"?")+", а нужен @"+p.nick+". Переключи аккаунт в Telegram.");
+    if(j&&j.status==="expired")return stop("Код устарел. Нажми «Войти» ещё раз.");
+    wait(lost>1?"Сервер не отвечает, пробую ещё раз…":"Жду подтверждения…");
     await nickPause(3000);
     if(run!==nickRun)return false;
   }
-  return stop("Время вышло — попробуй снова.");
+  return stop("Время вышло. Нажми «Войти» ещё раз.");
 }
-function nickSay(id,color,mute){return o=>{const e=$(id);if(!e)return;const h=esc(o.msg)+(o.link?' <a href="'+o.link+'" target="_blank" rel="noopener" style="color:'+color+';font-weight:700">открыть бота ↗</a>':"");
-  if(!e.textContent||e.__h!==h){e.__h=h;e.innerHTML=h} /* ссылку без нужды не пересоздаём: иначе нажатие может пропасть */
-  e.style.color=o.err?"":mute}}
-const nickSayForm=nickSay("nickErr","var(--ac)","var(--mu)"),nickSaySplash=nickSay("spNickErr","#ffb545","rgba(255,255,255,.75)");
+function nickCancel(){nickRun++;LS.s("tg_code",null);LS.s("sg_nick",0);nickSayForm({msg:""});nickSaySplash({msg:""});nickWake()}
+const PLANE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 3.2 2.7 10.6c-.9.4-.9 1.6 0 1.9l4.7 1.5 1.8 5.5c.3.8 1.3 1 1.8.4l2.6-2.7 4.7 3.5c.7.5 1.6.1 1.8-.7L22.9 4.4c.2-.9-.5-1.6-1.3-1.2ZM9.6 14.2l8.1-7.4-6.5 8.5-.4 2.9Z"/></svg>';
+/* одна форма входа, два места: профиль и заставка. С o.link показывает ожидание бота, иначе — обычную форму с сообщением. */
+function nickSay(id){return o=>{const e=$(id);if(!e)return;const box=e.closest(".lg");
+  box.classList.toggle("wait",!!o.link);
+  if(!o.link){e.dataset.link="";e.className="msg"+(o.err?" err shake":"");e.textContent=o.msg;return}
+  if(e.dataset.link!==o.link){ /* кнопку без нужды не пересоздаём: иначе нажатие может пропасть */
+    e.dataset.link=o.link;e.className="lg-wait";
+    e.innerHTML='<div class="lg-orb"><i></i><i></i>'+PLANE+'</div><h3>Подтверди вход</h3><ol class="lg-steps"><li>Открой бота в Telegram</li><li>Нажми <b>Start</b> с аккаунта <b>@'+esc(o.nick)+'</b></li><li>Вернись сюда, вход откроется сам</li></ol><a class="lg-btn" href="'+esc(o.link)+'" target="_blank" rel="noopener">Открыть бота</a><div class="lg-bar"><i style="animation-duration:'+NICK_TTL+'ms;animation-delay:'+Math.min(0,o.at-Date.now())+'ms"></i></div><p class="lg-s"></p><button class="lg-back" type="button">Ввести другой ник</button>';
+    e.querySelector(".lg-back").onclick=nickCancel}
+  const st=e.querySelector(".lg-s");if(st.textContent!==o.msg)st.textContent=o.msg}}
+const nickSayForm=nickSay("nickErr"),nickSaySplash=nickSay("spNickErr");
+async function nickSubmit(input,btn,render){
+  const v=input.value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
+  if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){render({msg:"Ник: от 5 до 32 символов, латиница, цифры и _",err:true});return}
+  btn.disabled=true;render({msg:""});
+  try{await tgNickAuth(v,render)}finally{btn.disabled=false}
+}
+function nickForm(input,btn,render){btn.onclick=()=>nickSubmit(input,btn,render);input.onkeydown=e=>{if(e.key==="Enter"&&!btn.disabled){e.preventDefault();btn.click()}}}
+/* галочка после любого входа; сама исчезает и не мешает нажимать */
+function loginDone(name){
+  const d=document.createElement("div");d.className="lg-done";d.setAttribute("role","status");
+  d.innerHTML='<div><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="m15 27 8 8 15-17"/></svg><b>Добро пожаловать,<br>'+esc(name)+'!</b></div>';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),1900);
+}
 /* страница перезагрузилась, пока человек был в Telegram: продолжаем ждать тот же код.
    Ждём все скрипты: ответ может прийти раньше admin.js, и вход оборвётся на середине */
 document.addEventListener("DOMContentLoaded",()=>{const p=nickPending();if(!p||user)return;
-  $("nickIn").value=p.nick;if($("spNickIn")){$("spNickRow").classList.remove("hide");$("spNickIn").value=p.nick}
+  $("nickIn").value=p.nick;if($("spNickIn"))$("spNickIn").value=p.nick;
   nickWatch(p,o=>{nickSayForm(o);nickSaySplash(o)});
 });
 /* вход только с подтверждением сервера: иначе можно было бы назваться кем угодно */
@@ -284,17 +314,10 @@ async function tgSignIn(payload){
   try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   setTimeout(()=>tgSignIn({action:"verify",user:u}),0);
 })();
-function mountTg(){if(!C.tgBot||$("tgBox").dataset.tgM)return;try{$("tgBox").dataset.tgM="1"}catch(e){}const t=document.createElement("script");t.async=true;t.src="https://telegram.org/js/telegram-widget.js?22";t.dataset.telegramLogin=C.tgBot;t.dataset.size="large";t.dataset.radius="14";t.dataset.authUrl=location.origin+location.pathname;t.dataset.requestAccess="write";$("tgBox").appendChild(t)}
+function mountTg(){if(!C.tgBot||$("tgBox").dataset.tgM)return;try{$("tgBox").dataset.tgM="1"}catch(e){}const t=document.createElement("script");t.async=true;t.src="https://telegram.org/js/telegram-widget.js?22";t.dataset.telegramLogin=C.tgBot;t.dataset.size="large";t.dataset.radius="14";t.dataset.authUrl=location.origin+location.pathname;t.dataset.requestAccess="write";t.onload=()=>$("loginPane").classList.add("tg");$("tgBox").appendChild(t)}
 const openSheet=()=>{try{ensureCol("gifts")}catch(e){}renderProfile();drawAdminDesk();if(user){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide");syncProfileFields();}else{$("loginPane").classList.remove("hide");$("profEdit").classList.add("hide");};$("sheetM").classList.add("on")};
 $("me").onclick=openSheet;$("heroLogin").onclick=openSheet;$("sheetClose").onclick=()=>$("sheetM").classList.remove("on");
-$("nickBtn").onclick=async()=>{const v=$("nickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
-  if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){$("nickErr").textContent="Ник: 5–32 символа, латиница, цифры и _";return}
-  $("nickErr").textContent="";$("nickBtn").disabled=true;
-  try{
-    const ok=await tgNickAuth(v,nickSayForm);
-    if(ok){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide")}
-  }finally{$("nickBtn").disabled=false}
-};
+nickForm($("nickIn"),$("nickBtn"),o=>{nickSayForm(o);if(user){$("loginPane").classList.add("hide");$("profEdit").classList.remove("hide")}});
 
 /* ---------- навигация ---------- */
 const TABS=["home","rules","people","photos","feed","chat","play","activity","admin","ai","goodnews","help","ads"];
@@ -1220,16 +1243,17 @@ let showSplash=true;try{showSplash=!sessionStorage.getItem("splash")}catch(e){}
 if(showSplash){
   const rm=matchMedia("(prefers-reduced-motion: reduce)").matches,s=document.createElement("div");
   s.id="splash";s.setAttribute("role","dialog");s.setAttribute("aria-label","Вход в MYSPACE");
-  s.innerHTML='<canvas id="spC" aria-hidden="true"></canvas><div class="sp-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="sp-online">Онлайн: <b id="spOn">—</b></div><div class="sp-box"><div class="sp-crown" aria-hidden="true">♛</div><div class="sp-logo">'+esc(C.brand)+'</div><div class="sp-tag">Больше, чем просто чат ♡</div><div class="sp-log" id="spLog" aria-live="polite"></div><div class="sp-card" id="spCard"><button class="sp-btn sp-tg" id="spTg" type="button"><span>✈</span> Вход через Telegram <b>›</b></button><div class="sp-or">или</div><button class="sp-btn sp-go" id="spNick" type="button">👤 Войти по нику <b>›</b></button><div class="sp-nickrow hide" id="spNickRow"><input id="spNickIn" maxlength="33" placeholder="@username" autocapitalize="none" autocomplete="off"><button id="spNickGo" type="button">Войти</button></div><div class="msg err" id="spNickErr"></div><p class="sp-join">Присоединяйся к нашей большой семье MYSPACE! <span>♥</span></p></div><div class="sp-tiles"><button class="sp-tile" data-st="chat" type="button"><b>💬</b>Чаты</button><button class="sp-tile" data-st="play" type="button"><b>🎮</b>Игры</button><button class="sp-tile" data-st="people" type="button"><b>👥</b>Друзья</button><button class="sp-tile" data-st="play" data-sub="shop" type="button"><b>🎁</b>Подарки</button></div><div class="sp-foot">♛ MYSPACE 2027<br>Создавай. Общайся. Играй. 💜</div></div><div class="sp-snow" aria-hidden="true"></div>';
+  s.innerHTML='<canvas id="spC" aria-hidden="true"></canvas><div class="sp-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="sp-online">Онлайн: <b id="spOn">—</b></div><div class="sp-box"><div class="sp-crown" aria-hidden="true">♛</div><div class="sp-logo">'+esc(C.brand)+'</div><div class="sp-tag">Больше, чем просто чат ♡</div><div class="sp-log" id="spLog" aria-live="polite"></div><div class="sp-card" id="spCard">'+(user?'<button class="lg-btn" id="spIn" type="button">Войти как '+esc(String(user.name||"друг").split(" ")[0])+'</button>'
+    :'<div class="lg"><div class="lg-form"><h3>Вход</h3><p class="lg-p">Введи ник из Telegram, пароль не нужен</p><label class="lg-in"><span>@</span><input type="text" id="spNickIn" maxlength="33" placeholder="твой_ник" aria-label="Ник в Telegram" autocapitalize="none" autocomplete="username" autocorrect="off" spellcheck="false" enterkeyhint="go"></label><button class="lg-btn" id="spNickGo" type="button">Войти</button></div><div class="msg err" id="spNickErr" role="status"></div></div>')+'<p class="sp-join">Присоединяйся к нашей большой семье MYSPACE! <span>♥</span></p></div><div class="sp-tiles"><button class="sp-tile" data-st="chat" type="button"><b>💬</b>Чаты</button><button class="sp-tile" data-st="play" type="button"><b>🎮</b>Игры</button><button class="sp-tile" data-st="people" type="button"><b>👥</b>Друзья</button><button class="sp-tile" data-st="play" data-sub="shop" type="button"><b>🎁</b>Подарки</button></div><div class="sp-foot">♛ MYSPACE 2027<br>Создавай. Общайся. Играй. 💜</div></div><div class="sp-snow" aria-hidden="true"></div>';
   document.body.appendChild(s);document.documentElement.style.overflow="hidden";
   try{$("sheetM").style.zIndex="120"}catch(e){}
   try{$("tabbar").style.display="none"}catch(e){}
   try{setInterval(()=>{const el=$("spOn");if(el){const c=onlineCount();el.textContent=c||"—"}},4000)}catch(e){}
-  {const sn=s.querySelector(".sp-snow");for(let i=0;i<30;i++){const f=document.createElement("span");f.textContent=["❄","✦","·"][i%3];f.style.left=(Math.random()*100)+"%";f.style.animationDuration=(7+Math.random()*11)+"s";f.style.animationDelay=(-Math.random()*18)+"s";f.style.fontSize=(8+Math.random()*12)+"px";sn.appendChild(f)}}
+  {const sn=s.querySelector(".sp-snow");for(let i=0;i<14;i++){const f=document.createElement("span");f.textContent=["❄","✦","·"][i%3];f.style.left=(Math.random()*100)+"%";f.style.animationDuration=(7+Math.random()*11)+"s";f.style.animationDelay=(-Math.random()*18)+"s";f.style.fontSize=(8+Math.random()*12)+"px";sn.appendChild(f)}}
   let done=false,gone=false,speed=.35,last=performance.now();
-  const cv=$("spC"),cx=cv.getContext("2d"),stars=[],dpr=Math.min(devicePixelRatio||1,2);
+  const cv=$("spC"),cx=cv.getContext("2d"),stars=[],dpr=Math.min(devicePixelRatio||1,1.5);
   const mk=z=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:z==null?Math.random():z});
-  for(let i=0;i<150;i++)stars.push(mk());
+  for(let i=0;i<80;i++)stars.push(mk());
   const size=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr};size();addEventListener("resize",size);
   function enter(){if(done)return;done=true;try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(e){}
     try{window.__stopIntroMusic&&window.__stopIntroMusic()}catch(e){}
@@ -1245,16 +1269,7 @@ if(showSplash){
     requestAnimationFrame(frame)}
   const log=$("spLog");
   if(!rm)requestAnimationFrame(frame);else cv.style.display="none";
-  $("spTg").onclick=()=>{if(user){toast("Ты уже внутри ✦");enter()}else{try{openSheet()}catch(e){}}};
-  $("spNick").onclick=()=>{const r=$("spNickRow");r.classList.remove("hide");try{$("spNickIn").focus()}catch(e){}};
-  $("spNickGo").onclick=async()=>{
-    const v=$("spNickIn").value.trim().replace(/^https?:\/\/t\.me\//i,"").replace(/^@/,"");
-    if(!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(v)){$("spNickErr").textContent="Ник: 5–32 символа, латиница, цифры и _";return}
-    $("spNickErr").textContent="";$("spNickGo").disabled=true;
-    try{
-      await tgNickAuth(v,nickSaySplash);
-    }finally{$("spNickGo").disabled=false}
-  };
+  if(user)$("spIn").onclick=enter;else nickForm($("spNickIn"),$("spNickGo"),nickSaySplash);
   s.querySelectorAll(".sp-tile").forEach(b=>b.onclick=()=>{
     if(!user){toast("Сначала пройди вход ✦");try{const c=$("spCard");c.classList.add("nudge");setTimeout(()=>c.classList.remove("nudge"),650)}catch(e){}return}
     window.__pendTab=[b.dataset.st,b.dataset.sub||undefined];enter()});

@@ -10,7 +10,7 @@ class Disk extends ResourceLoader {
     return fs.promises.readFile(path.join(ROOT, decodeURIComponent(new URL(url).pathname.replace('/MYSPACE/', ''))));
   }
 }
-/* opt.storage — что лежит в localStorage до загрузки, opt.hash — адрес раздела, opt.fetch — ответ сети, opt.slow — скрипт, который грузится с задержкой */
+/* opt.storage — что лежит в localStorage до загрузки, opt.hash — адрес раздела, opt.fetch — ответ сети, opt.slow — скрипт, который грузится с задержкой, opt.splash — показать заставку */
 async function boot(opt = {}) {
   const errors = [], vc = new VirtualConsole();
   vc.on('jsdomError', e => { if (!/Not implemented/.test(e.message)) errors.push(String(e.detail?.stack || e.stack || e)) });
@@ -19,7 +19,7 @@ async function boot(opt = {}) {
     url: ORIGIN + (opt.hash || ''), runScripts: 'dangerously', resources: Object.assign(new Disk(), { slow: opt.slow }), pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
       Object.entries(opt.storage || {}).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v)));
-      w.sessionStorage.setItem('splash', '1');
+      if (!opt.splash) w.sessionStorage.setItem('splash', '1');
       w.matchMedia = q => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
       w.scrollTo = () => {};
       w.Element.prototype.scrollIntoView = () => {};

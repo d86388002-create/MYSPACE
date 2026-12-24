@@ -528,13 +528,16 @@
 
 <div class="modal" id="walletM"><div class="sheet"><div class="tag">MYSPACE Wallet</div><h2 style="margin:6px 0 2px">🪙 Мой кошелёк</h2><p class="muted" style="font-size:13px;margin:0">Внутренняя валюта сообщества. MC не настоящие деньги и не выводятся.</p><div id="mcGrid" class="mc-grid"></div><div class="wallet-grid"><div><b id="walBal">0</b><span>баланс XP</span></div><div><b id="walWins">0</b><span>розыгрышей</span></div><div><b id="walRew">0</b><span>наград</span></div></div><div class="tag" style="margin-top:6px">История операций</div><div class="wallet-hist" id="walHist"></div><div class="tag" style="margin-top:12px">Монеты MC · 2027</div><div id="walCoins"></div><div class="tag" style="margin-top:12px">Магазин</div><div id="shopRoot" style="margin-top:8px"></div><input type="file" id="ownFile" accept="image/*" hidden><button class="btn alt" id="walClose" type="button" style="width:100%;margin-top:12px">Закрыть</button></div></div>
 <div class="modal" id="sheetM"><div class="sheet">
-  <div id="loginPane">
-    <h3>Вход через Telegram ✈️</h3>
-    <p class="sub" style="margin:6px 0 10px">Вход через официальный Telegram-виджет. Для подтверждённых аккаунтов сайт сохраняет Telegram ID и снимок профиля, XP и бейджей в Firebase.</p>
-    <div id="tgBox" style="display:flex;justify-content:center;min-height:48px;margin:12px 0"></div>
-    <p class="sub" style="font-size:13px;margin-top:14px">Быстрый вход по нику (без проверки Telegram):</p>
-    <input type="text" id="nickIn" maxlength="33" placeholder="@username" autocapitalize="none" autocomplete="off"><div class="msg err" id="nickErr"></div>
-    <button class="btn alt" id="nickBtn">Войти по нику</button>
+  <div id="loginPane" class="lg">
+    <div class="lg-form">
+      <h3>Вход в MYSPACE</h3>
+      <p class="lg-p">Введи свой ник из Telegram. Бот проверит, что это ты. Пароль не нужен.</p>
+      <label class="lg-in"><span>@</span><input type="text" id="nickIn" maxlength="33" placeholder="твой_ник" aria-label="Ник в Telegram" autocapitalize="none" autocomplete="username" autocorrect="off" spellcheck="false" enterkeyhint="go"></label>
+      <button class="lg-btn" id="nickBtn" type="button">Войти</button>
+    </div>
+    <div class="msg err" id="nickErr" role="status"></div>
+    <div class="lg-alt"><div class="lg-or">или</div><div id="tgBox"></div></div>
+    <p class="lg-note">Сайт сохраняет твой Telegram ID, имя, XP и бейджи.</p>
   </div>
   <div id="profPane" class="hide"></div>
   <div id="profEdit" class="hide" style="margin-top:14px">
