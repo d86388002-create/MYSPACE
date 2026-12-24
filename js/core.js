@@ -1023,8 +1023,10 @@ function aiReport(text,where,author){
 }
 
 /* ---------- воспоминания ---------- */
-/* вшитые фото приложения: видны всем на каждом устройстве; ts — дата релиза */
-var MEM_SEED=["assets/seed-1.jpg","assets/seed-2.jpg","assets/seed-3.jpg"];var SEED_TS=1797638400000;
+/* 24.12.2026 владелец очистил вкладку. Более старые фото не показываем и не отправляем повторно:
+   они могли остаться в очереди на чьём-то телефоне. */
+const MEM_FROM=1798123680000;
+{const a=LOC("memories");if(Array.isArray(a)&&a.some(x=>!(Number(x.ts)>=MEM_FROM)))LS.s("loc_memories",a.filter(x=>Number(x.ts)>=MEM_FROM))}
 /* номера всех копий фото; через REST, потому что SDK скачал бы и сами картинки (до 700 КБ каждая) */
 async function memCopies(it){
   if(it.ts==null)return[];
@@ -1034,11 +1036,6 @@ async function memCopies(it){
   return (await r.json()).map(x=>x.document).filter(d=>d&&((d.fields&&d.fields.name&&d.fields.name.stringValue)||"")===(it.name||"")).map(d=>d.name.split("/").pop());
 }
 async function memDelete(it){
-  if(it&&it.uid==="seed"){
-    try{var h=LS.g("memSeedHid",[]);if(h.indexOf(it.url)<0){h.push(it.url);LS.s("memSeedHid",h)}}catch(e){}
-    regs.filter(r=>r.col==="memories").forEach(r=>r.cb(mergeLoc(r,r.cloud||view(r))));
-    return"";
-  }
   if(fb){
     try{
       const F=await fsMod();
@@ -1056,10 +1053,7 @@ async function memDelete(it){
 watch("memories",{by:"ts",n:40},list=>{
   try{
     const seen={};
-    list=list.filter(x=>{if(!x.url)return true;if(seen[x.url])return false;seen[x.url]=1;return true});
-    const hid=LS.g("memSeedHid",[]);
-    const seeded=MEM_SEED.filter(u=>hid.indexOf(u)<0&&!seen[u]).map((u,i)=>({url:u,type:"image",text:"",name:"MYSPACE",ts:SEED_TS-i,uid:"seed"}));
-    list=list.concat(seeded).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    list=list.filter(x=>{if(!(Number(x.ts)>=MEM_FROM))return false;if(!x.url)return true;if(seen[x.url])return false;seen[x.url]=1;return true}).sort((a,b)=>(b.ts||0)-(a.ts||0));
   }catch(e){}
   if(!$("t-photos").classList.contains("on"))return;
   const g=$("memGrid");$("memCnt").textContent=list.length?"Фото в архиве: "+list.length+(live?" · общие":" · только на этом устройстве"):"";
@@ -1069,7 +1063,7 @@ watch("memories",{by:"ts",n:40},list=>{
     if(src.startsWith("data:image")||src.startsWith("https://")||src.startsWith("assets/"))im.src=src;
     im.onclick=()=>{const l=$("lbBox");l.innerHTML="";const i2=document.createElement("img");i2.src=im.src;const p=document.createElement("p");p.style.cssText="text-align:center;margin-top:10px";p.textContent=it.text||"";l.append(i2,p);$("lbM").classList.add("on")};
     const bd=document.createElement("div");bd.className="bd";const p=document.createElement("p");p.textContent=it.text||"";const s=document.createElement("small");s.textContent=(it.name?it.name+" · ":"")+new Date(it.ts).toLocaleDateString("ru-RU");bd.append(p,s);
-    const own=it.uid==="seed"||(it.authUid!=null?it.authUid===fbUid:(it.uid!=null?it.uid===activityId():false));
+    const own=(it.authUid!=null?it.authUid===fbUid:(it.uid!=null?it.uid===activityId():false));
     if(canAdmin()||own){
       const del=document.createElement("button");del.type="button";del.className="mem-del";del.textContent="🗑";del.title="Удалить фото";del.setAttribute("aria-label","Удалить фото");
       del.onclick=async e=>{e.stopPropagation();if(!confirm("Удалить это фото?"))return;del.disabled=true;
@@ -1306,7 +1300,7 @@ watch("profiles",{by:"ts",n:60},list=>{publicProfiles=list;if($("t-people").clas
 watch("online",{by:"ts",n:60},list=>{onlineList=list;drawOnlineBadge();if($("t-people").classList.contains("on"))drawDirectory();drawTyping();});
 watch("notifications",{by:"ts",n:30},list=>{communityNotices=list;drawNotifications();updateNoticeBadges()});
 watch("wall",{by:"ts",n:30},list=>{communityWall=list;drawSearch()});
-watch("memories",{by:"ts",n:40},list=>{communityMemories=list;drawSearch()});
+watch("memories",{by:"ts",n:40},list=>{communityMemories=list.filter(x=>Number(x.ts)>=MEM_FROM);drawSearch()});
 function drawDirectory(){const box=$("directoryList");if(!box)return;box.innerHTML="";
   friendsRender();const all=people();
   if(!all.length){box.textContent="Пока нет публичных профилей.";return}all.slice(0,100).forEach(p=>box.appendChild(profileMarkup(p)));
