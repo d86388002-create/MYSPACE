@@ -235,3 +235,13 @@ test("вход: облако зависло — код не теряется, п
   assert.equal(k.d.getElementById("spNickIn"), null); assert.match(k.d.getElementById("spIn").textContent, /Дилшод$/);
   k.d.getElementById("spIn").click(); await wait(1400); assert.equal(k.d.getElementById("splash"), null); assert.deepEqual(k.errors, []);
 });
+
+test("вкладка воспоминаний после очистки: старые фото не видны и не уходят из очереди, новые на месте", async () => {
+  const old = { url: "https://x.supabase.co/old.jpg", name: "Аня", ts: 1797667208846, _cid: "o1" }, fresh = { url: "https://x.supabase.co/new.jpg", name: "Аня", ts: Date.now() + 1e9, _cid: "n1" };
+  const { w, d, errors } = await page({ storage: { loc_memories: [old] } });
+  assert.deepEqual([...w.eval('LOC("memories")')], []);
+  w.go("photos");
+  const draw = rows => { w.__rows = rows; w.eval('regs.filter(r=>r.col==="memories").forEach(r=>r.cb(__rows))') };
+  draw([old]); assert.equal(d.querySelectorAll("#memGrid img").length, 0); assert.match(d.getElementById("memGrid").textContent, /Пока пусто/);
+  draw([fresh, old]); assert.equal(d.querySelectorAll("#memGrid img").length, 1); assert.deepEqual(errors, []);
+});
