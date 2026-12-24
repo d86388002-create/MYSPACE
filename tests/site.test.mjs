@@ -204,3 +204,34 @@ test("удаление фото убирает все его копии, но н
   assert.match(await w.eval('window.__deny=1,window.__asked=0,memDelete({_id:"a",ts:5,name:"Аня",url:"u1"})'), /Нет прав|войди/);
   assert.equal(w.eval("__asked"), 0, "при отказе копии не ищем");
 });
+
+test("вход на заставке: шаги, отмена, сбой сервера и галочка", async () => {
+  const s = authServer(), { w, d, errors } = await page({ fetch: s.fetch, splash: true });
+  const nick = d.getElementById("spNickIn"), go = d.getElementById("spNickGo"), msg = () => d.getElementById("spNickErr"), box = msg().closest(".lg");
+  nick.value = "abc"; go.click(); await wait(20);
+  assert.match(msg().textContent, /от 5 до 32/); assert.equal(s.starts, 0);
+  nick.value = "@Dilshod_228"; nick.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter" })); await wait(100);
+  assert.ok(box.classList.contains("wait")); assert.match(msg().querySelector("a.lg-btn").href, /start=CODE1$/); assert.match(msg().textContent, /@Dilshod_228/);
+  msg().querySelector(".lg-back").click(); await wait(50);
+  assert.equal(box.classList.contains("wait"), false); assert.equal(go.disabled, false, "после отмены можно сразу ввести другой ник"); assert.equal(w.eval('LS.g("tg_code",null)'), null);
+  go.click(); await wait(100);
+  const link = msg().querySelector("a.lg-btn"), ok = w.fetch;
+  w.fetch = async () => { throw new Error("offline") };
+  for (let i = 0; i < 2; i++) { d.dispatchEvent(new w.Event("visibilitychange")); await wait(50) }
+  assert.match(msg().querySelector(".lg-s").textContent, /не отвечает/); assert.equal(msg().querySelector("a.lg-btn"), link, "кнопка бота не пересоздаётся");
+  w.fetch = ok; s.accepted = true; d.dispatchEvent(new w.Event("visibilitychange")); await wait(100);
+  assert.equal(w.eval("user&&user.telegramId"), "228"); assert.match(d.querySelector(".lg-done").textContent, /Дилшод/);
+  await wait(2100); assert.equal(d.querySelector(".lg-done"), null); assert.equal(d.getElementById("splash"), null); assert.deepEqual(errors, []);
+});
+test("вход: облако зависло — код не теряется, пока вход не закончен; знакомого пускаем без формы", async () => {
+  const s = authServer(); s.accepted = true;
+  const { w, d } = await page({ fetch: s.fetch });
+  w.eval('authLogin=()=>new Promise(r=>{window.__go=r})');
+  d.getElementById("nickIn").value = "dilshod_228"; d.getElementById("nickBtn").click(); await wait(100);
+  assert.equal(w.eval("user"), null); assert.equal(w.eval('LS.g("tg_code",null).code'), "CODE1");
+  w.eval("__go(true)"); await wait(50);
+  assert.equal(w.eval("user.telegramId"), "228"); assert.equal(w.eval('LS.g("tg_code",null)'), null);
+  const k = await page({ splash: true, storage: { user: { name: "Дилшод Б", username: "dilshod_228", telegramId: "228", verified: true } } });
+  assert.equal(k.d.getElementById("spNickIn"), null); assert.match(k.d.getElementById("spIn").textContent, /Дилшод$/);
+  k.d.getElementById("spIn").click(); await wait(1400); assert.equal(k.d.getElementById("splash"), null); assert.deepEqual(k.errors, []);
+});
